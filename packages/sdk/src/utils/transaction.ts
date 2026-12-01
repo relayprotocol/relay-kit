@@ -327,8 +327,7 @@ export async function sendTransactionSafely(
     // The websocket may have reported the deposit while the request was in flight
     if (
       !isUnseen(statusControl?.lastKnownStatus) ||
-      (!isUnseen(status) &&
-        !['success', 'failure', 'refund', 'fallback', 'error'].includes(status))
+      (!isUnseen(status) && !['success', 'refund', 'error'].includes(status))
     ) {
       return new Promise<never>(() => {})
     }

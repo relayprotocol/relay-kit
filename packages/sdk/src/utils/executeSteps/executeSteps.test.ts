@@ -1916,6 +1916,7 @@ describe('Should test WebSocket functionality', () => {
       'keep waiting on the WebSocket when Relay has seen the deposit',
       'pending'
     ],
+    ['keep waiting on the WebSocket when the status is failure', 'failure'],
     [
       'keep waiting on the WebSocket while the deposit is confirming',
       'depositing'
