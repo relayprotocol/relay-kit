@@ -104,7 +104,8 @@ export type AdaptedWallet = {
     tx: string,
     chainId: number,
     onReplaced: (replacementTxHash: string) => void,
-    onCancelled: () => void
+    onCancelled: () => void,
+    signal?: AbortSignal
   ) => Promise<
     | TransactionReceipt // evm
     | SvmReceipt // svm

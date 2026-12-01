@@ -99,6 +99,11 @@ export async function sendTransactionSafely(
     client.maxPollingAttemptsBeforeTimeout ??
     (2.5 * 60 * 1000) / pollingInterval // default to 2 minutes and 30 seconds worth of attempts
   let waitingForConfirmation = true
+  let receiptWaitFailed = false
+  let onReceiptWaitFailed = () => {}
+  const receiptWaitFailedPromise = new Promise<void>(
+    (resolve) => (onReceiptWaitFailed = resolve)
+  )
   let attemptCount = 0
   let txHash: string | undefined
 
@@ -273,10 +278,10 @@ export async function sendTransactionSafely(
   const pollForConfirmation = async (receiptController?: AbortController) => {
     isValidating?.()
 
-    // If websocket is enabled, wait for it to fail before falling back to polling
+    // If websocket is enabled, wait for it (or the receipt wait) to fail before falling back to polling
     if (onWebsocketFailed) {
       try {
-        await onWebsocketFailed()
+        await Promise.race([onWebsocketFailed(), receiptWaitFailedPromise])
         client.log(['WebSocket failed, starting polling'], LogLevel.Verbose)
       } catch (e) {
         client.log(
@@ -381,7 +386,7 @@ export async function sendTransactionSafely(
     return true
   }
 
-  const waitForTransaction = () => {
+  const waitForTransaction = (deferToStatusCheck = false) => {
     const controller = new AbortController()
     const signal = controller.signal
 
@@ -431,7 +436,8 @@ export async function sendTransactionSafely(
             }
             transactionCancelled = true
             getClient()?.log(['Transaction cancelled'], LogLevel.Verbose)
-          }
+          },
+          signal
         )
         .then((data) => {
           if (signal.aborted) {
@@ -467,6 +473,21 @@ export async function sendTransactionSafely(
                 'Ignoring receipt error, request already confirmed successful by backend',
                 error
               ],
+              LogLevel.Warn
+            )
+            return
+          }
+
+          // Without a reverted receipt, leave the outcome to the status check
+          if (
+            deferToStatusCheck &&
+            !receipt &&
+            error?.message !== 'Transaction cancelled'
+          ) {
+            receiptWaitFailed = true
+            onReceiptWaitFailed()
+            getClient()?.log(
+              ['Receipt wait failed, waiting on status check', error],
               LogLevel.Warn
             )
             return
@@ -518,10 +539,13 @@ export async function sendTransactionSafely(
     await pollForConfirmation()
   } else {
     const { promise: receiptPromise, controller: receiptController } =
-      waitForTransaction()
+      waitForTransaction(Boolean(check?.endpoint))
     const confirmationPromise = pollForConfirmation(receiptController)
 
     await Promise.race([receiptPromise, confirmationPromise])
+    if (receiptWaitFailed) {
+      await confirmationPromise
+    }
     // Same-chain intents (deposit) still need a solver fill, so only atomic
     // same-chain steps are complete once the origin receipt lands.
     const isSameChainAtomic =

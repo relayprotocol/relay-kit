@@ -5,7 +5,7 @@ import { createClient } from '../../client'
 import { executeBridge } from '../../../tests/data/executeBridge'
 import { executeSteps } from '.'
 import { MAINNET_RELAY_API } from '../../constants/servers'
-import { http } from 'viem'
+import { http, WaitForTransactionReceiptTimeoutError } from 'viem'
 import {
   mainnet,
   base,
@@ -397,6 +397,35 @@ describe('Should test the executeSteps method.', () => {
     vi.spyOn(axios, 'request').mockReset()
   })
 
+  it('Should succeed when the receipt wait fails but the status check later succeeds', async () => {
+    let statusChecks = 0
+    vi.spyOn(axios, 'request').mockImplementation((config) => {
+      if (config.url?.includes('intents/status') && statusChecks++ < 2) {
+        return Promise.resolve({ data: { status: 'waiting' }, status: 200 })
+      }
+      return Promise.resolve({
+        data: { status: 'success', txHashes: ['0x'] },
+        status: 200
+      })
+    })
+    client = createClient({
+      baseApiUrl: MAINNET_RELAY_API,
+      pollingInterval: 50,
+      maxPollingAttemptsBeforeTimeout: 10,
+      chains: relayChains
+    })
+    wallet.handleConfirmTransactionStep = vi
+      .fn()
+      .mockRejectedValue(
+        new WaitForTransactionReceiptTimeoutError({ hash: '0x' })
+      )
+
+    await expect(
+      executeSteps(1, {}, wallet, () => {}, bridgeData, undefined)
+    ).resolves.toBeDefined()
+    expect(statusChecks).toBeGreaterThan(2)
+  })
+
   it('Should throw: Solver Status Timeout', async () => {
     client = createClient({
       baseApiUrl: MAINNET_RELAY_API,
@@ -634,7 +663,10 @@ describe('Should test a signature step.', () => {
       step.items?.find((item) => item.status === 'incomplete')
     )
 
-    expect(wallet.handleSignMessageStep).toHaveBeenCalledWith(step?.items?.[0], step)
+    expect(wallet.handleSignMessageStep).toHaveBeenCalledWith(
+      step?.items?.[0],
+      step
+    )
   })
   it('Should post a signature', async () => {
     const signatureStep = bridgeData.steps.find(
