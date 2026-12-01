@@ -143,18 +143,21 @@ export async function executeSteps(
       }
     })
 
-    const hasGasLimitOption = json.steps.some(
-      (step) => stepOptions?.[step.id]?.gasLimit
-    )
-
     // Check if step's transactions can be batched and if wallet supports atomic batch (EIP-5792)
     // If so, manipulate steps to batch transactions
-    if (!hasGasLimitOption && canBatchTransactions(json.steps)) {
+    if (canBatchTransactions(json.steps)) {
       isAtomicBatchSupported = Boolean(
         wallet?.supportsAtomicBatch &&
           (await wallet?.supportsAtomicBatch(chainId))
       )
       if (isAtomicBatchSupported) {
+        json.steps.forEach((step) => {
+          if (!stepOptions?.[step.id]?.gasLimit) {
+            step.items?.forEach((stepItem) => {
+              delete stepItem.data.gas
+            })
+          }
+        })
         const batchedStep = prepareBatchTransaction(json.steps)
         json.steps = [batchedStep]
       }

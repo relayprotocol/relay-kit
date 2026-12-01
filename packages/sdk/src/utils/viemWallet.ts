@@ -9,7 +9,8 @@ import {
   fallback,
   hexToBigInt,
   http,
-  MethodNotSupportedRpcError
+  MethodNotSupportedRpcError,
+  numberToHex
 } from 'viem'
 
 // Cache for expensive RPC calls (code, balance, tx count)
@@ -266,6 +267,59 @@ export const adaptViemWallet = (
 
       if (!chain) {
         throw 'Chain not found when sending transaction'
+      }
+
+      if (items.some((item) => item.data.gas)) {
+        const account = wallet.account as Account
+        const capabilities = await wallet
+          .request({
+            method: 'wallet_getCapabilities',
+            params: [account.address]
+          })
+          .catch(() => undefined)
+        if (!(capabilities as any)?.['0x0']?.gasLimitOverride?.supported) {
+          client.log(
+            [
+              'Execute Steps: wallet does not report ERC-8132 gasLimitOverride support, the gas limit may not be applied to the batch'
+            ],
+            LogLevel.Warn
+          )
+        }
+
+        const response = await wallet.request(
+          {
+            method: 'wallet_sendCalls',
+            params: [
+              {
+                version: '2.0.0',
+                atomicRequired: false,
+                chainId: numberToHex(chainId),
+                from: account.address,
+                calls: items.map((item) => {
+                  const value = hexToBigInt((item.data.value as any) || 0)
+                  return {
+                    to: item.data.to,
+                    data: item.data.data,
+                    value: value ? numberToHex(value) : undefined,
+                    ...(item.data.gas && {
+                      capabilities: {
+                        gasLimitOverride: {
+                          value: numberToHex(hexToBigInt(item.data.gas as any)),
+                          optional: true
+                        }
+                      }
+                    })
+                  }
+                })
+              }
+            ]
+          } as any,
+          { retryCount: 0 }
+        )
+
+        return typeof response === 'string'
+          ? response
+          : (response as { id: string }).id
       }
 
       const { id } = await wallet.sendCalls({

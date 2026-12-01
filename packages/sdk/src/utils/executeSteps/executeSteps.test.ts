@@ -1368,20 +1368,32 @@ describe('Should test atomic batch transactions', () => {
   })
 
   it.each([
-    { stepOptions: undefined, batched: true },
-    { stepOptions: { deposit: { gasLimit: '250000' } }, batched: false }
+    { stepOptions: undefined, gasLimitOverrideSupported: true },
+    {
+      stepOptions: { deposit: { gasLimit: '250000' } },
+      gasLimitOverrideSupported: true
+    },
+    {
+      stepOptions: { deposit: { gasLimit: '250000' } },
+      gasLimitOverrideSupported: false
+    }
   ])(
-    'Should batch on an atomic batch wallet only without a gasLimit: %o',
-    async ({ stepOptions, batched }) => {
+    'Should send only the stepOptions gasLimit as an ERC-8132 gasLimitOverride in the batch: %o',
+    async ({ stepOptions, gasLimitOverrideSupported }) => {
       client = createClient({
         baseApiUrl: MAINNET_RELAY_API,
-        useGasFeeEstimations: true,
         chains: relayChains
       })
+      const logSpy = vi.spyOn(client, 'log')
       const request = vi.fn(async ({ method }: { method: string }) => {
         if (method === 'eth_chainId') return '0x1'
         if (method === 'wallet_getCapabilities')
-          return { '0x1': { atomic: { status: 'supported' } } }
+          return {
+            '0x0': {
+              gasLimitOverride: { supported: gasLimitOverrideSupported }
+            },
+            '0x1': { atomic: { status: 'supported' } }
+          }
         if (method === 'wallet_sendCalls') return { id: '0x' }
         return null
       })
@@ -1394,8 +1406,9 @@ describe('Should test atomic batch transactions', () => {
         transport: viem.custom({ request })
       })
       const depositData = JSON.parse(JSON.stringify(swapWithApproval))
+      depositData.steps[0].items[0].data.gas = '73112'
       depositData.steps[1].id = 'deposit'
-      lastCreatedWalletClient = undefined
+      depositData.steps[1].items[0].data.gas = '76194'
 
       await executeSteps(
         1,
@@ -1409,18 +1422,19 @@ describe('Should test atomic batch transactions', () => {
       const sendCallsRequests = request.mock.calls.filter(
         ([{ method }]) => method === 'wallet_sendCalls'
       )
-      if (batched) {
-        expect(sendCallsRequests).toHaveLength(1)
-        expect(lastCreatedWalletClient).toBeUndefined()
-      } else {
-        expect(sendCallsRequests).toHaveLength(0)
-        expect(lastCreatedWalletClient.sendTransaction).toHaveBeenCalledWith(
-          expect.objectContaining({
-            to: '0x00000000bb6dd3b0032d930f72cac8e56166d93c',
-            gas: 250000n
-          })
-        )
-      }
+      expect(sendCallsRequests).toHaveLength(1)
+      const [{ calls }] = (sendCallsRequests[0][0] as any).params
+      expect(calls).toHaveLength(2)
+      expect(calls[0].capabilities).toBeUndefined()
+      expect(calls[1].capabilities).toEqual(
+        stepOptions
+          ? { gasLimitOverride: { value: '0x3d090', optional: true } }
+          : undefined
+      )
+      const warned = logSpy.mock.calls.some(([[message]]) =>
+        String(message).includes('gasLimitOverride')
+      )
+      expect(warned).toBe(Boolean(stepOptions) && !gasLimitOverrideSupported)
     }
   )
 })
