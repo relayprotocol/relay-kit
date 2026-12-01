@@ -145,8 +145,7 @@ describe('Limit order actions', () => {
       'POST /orders': {
         order: order({ steps: [approveStep, authorizeStep] })
       },
-      [`POST /orders/${ORDER_ID}/signature`]: { order: opened },
-      'GET /orders': { orders: [opened] }
+      [`POST /orders/${ORDER_ID}/signature`]: { order: opened }
     })
     const wallet = mockWallet()
     const progress: string[][] = []
@@ -187,8 +186,7 @@ describe('Limit order actions', () => {
     const calls = relayCalls(api)
     expect(calls.map(({ method, path }) => `${method} ${path}`)).toEqual([
       'post /orders',
-      `POST /orders/${ORDER_ID}/signature`,
-      'get /orders'
+      `POST /orders/${ORDER_ID}/signature`
     ])
     expect(calls[0].headers).toMatchObject({
       'Idempotency-Key': 'retry-1',
@@ -198,7 +196,6 @@ describe('Limit order actions', () => {
     expect(JSON.parse(calls[1].data)).toMatchObject(
       authorizeStep.data.post.body
     )
-    expect(calls[2].params).toEqual({ orderId: ORDER_ID })
     expect(progress[0]).toEqual(['incomplete', 'incomplete'])
     expect(progress.at(-1)).toEqual(['complete', 'complete'])
   })
@@ -216,10 +213,28 @@ describe('Limit order actions', () => {
     expect(relayCalls(api)[0].headers).not.toHaveProperty('Idempotency-Key')
   })
 
-  it('fails when the order is not listed after its steps run', async () => {
-    mockApi({
-      [`POST /orders/${ORDER_ID}/signature`]: { order: order({}) },
+  it('returns the order its signature post opened without reading it again', async () => {
+    const opened = order({ status: 'open' })
+    const api = mockApi({
+      [`POST /orders/${ORDER_ID}/signature`]: { order: opened },
       'GET /orders': { orders: [] }
+    })
+
+    const result = await client.actions.executeOrder({
+      order: order({ steps: [authorizeStep] }),
+      wallet: mockWallet()
+    })
+
+    expect(result).toEqual(opened)
+    expect(relayCalls(api).map(({ path }) => path)).toEqual([
+      `/orders/${ORDER_ID}/signature`
+    ])
+  })
+
+  it('fails when the order is not returned or listed after its steps run', async () => {
+    mockApi({
+      [`POST /orders/${ORDER_ID}/signature`]: { ok: true },
+      'GET /orders': { orders: [order({ id: 'order_id_2', status: 'open' })] }
     })
 
     await expect(
@@ -357,6 +372,28 @@ describe('Limit order actions', () => {
     await expect(
       client.actions.signOrder({ orderId: ORDER_ID, signature: '0xsig' })
     ).resolves.toEqual(opened)
+  })
+
+  it('fails when signOrder posts a signature again and reads another order', async () => {
+    mockAdapter({
+      [`POST /orders/${ORDER_ID}/signature`]: {
+        status: 409,
+        data: {
+          message: 'Order is already signed',
+          errorCode: 'ORDER_ALREADY_SIGNED'
+        }
+      },
+      'GET /orders': {
+        status: 200,
+        data: { orders: [order({ id: 'order_id_2', status: 'open' })] }
+      }
+    })
+
+    await expect(
+      client.actions.signOrder({ orderId: ORDER_ID, signature: '0xsig' })
+    ).rejects.toMatchObject({
+      rawError: { errorCode: 'ORDER_ALREADY_SIGNED' }
+    })
   })
 
   it('still fails on a signature the order was not opened with', async () => {
