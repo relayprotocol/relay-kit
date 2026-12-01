@@ -31,8 +31,9 @@ export type ExecuteOrderParameters = {
  * order read with {@link getOrders}. An order that was already opened with the
  * same signature, such as by an earlier run, is read again instead of failing.
  * @param parameters - {@link ExecuteOrderParameters}
- * @returns The order after its steps, read again from the API
- * @throws When the order is not listed for the client's API key afterwards
+ * @returns The order after its steps: the one the signature post returned, or
+ * else the order read again from the API
+ * @throws When the order is not returned or listed for the client's API key afterwards
  */
 export async function executeOrder({
   order,
@@ -63,8 +64,14 @@ export async function executeOrder({
     if (!isAlreadySigned(error)) throw error
     alreadySigned = true
   }
-  const { orders } = await getOrders({ orderId: order.id })
-  if (!orders[0]) {
+  const updated =
+    steps
+      .flatMap((step) => step.items)
+      .find((item) => item.order?.id === order.id)?.order ??
+    (await getOrders({ orderId: order.id })).orders.find(
+      ({ id }) => id === order.id
+    )
+  if (!updated) {
     throw new Error(
       `Order ${order.id} ran its steps but is not listed for this API key`
     )
@@ -83,7 +90,7 @@ export async function executeOrder({
           }
         : step
     )
-    onProgress?.({ order: orders[0], steps })
+    onProgress?.({ order: updated, steps })
   }
-  return orders[0]
+  return updated
 }

@@ -152,6 +152,9 @@ export async function handleSignatureStepItem({
           }
         ]
       }
+      if (res.data?.order) {
+        stepItem.order = res.data.order
+      }
       setState({
         steps: [...json?.steps],
         fees: { ...json?.fees },
