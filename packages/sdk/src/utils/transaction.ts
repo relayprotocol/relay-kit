@@ -106,6 +106,9 @@ export async function sendTransactionSafely(
   )
   let attemptCount = 0
   let txHash: string | undefined
+  const isSettledByWebsocket = () =>
+    Boolean(onWebsocketFailed) &&
+    ['success', 'refund'].includes(statusControl?.lastKnownStatus ?? '')
 
   // Check if batching txs is supported and if there are multiple items to batch
   const isBatchTransaction = Boolean(
@@ -297,7 +300,8 @@ export async function sendTransactionSafely(
       waitingForConfirmation &&
       attemptCount < maximumAttempts &&
       !transactionCancelled &&
-      !confirmationError
+      !confirmationError &&
+      !isSettledByWebsocket()
     ) {
       client.log(['Polling for confirmation'], LogLevel.Verbose)
 
@@ -344,6 +348,11 @@ export async function sendTransactionSafely(
             }
           }
         }
+      }
+
+      // Drop responses that arrive after the websocket settled the request
+      if (isSettledByWebsocket()) {
+        break
       }
 
       if (res?.data?.status === 'pending' && waitingForConfirmation) {
@@ -535,7 +544,8 @@ export async function sendTransactionSafely(
     step.id === 'approve' ||
     details?.currencyOut?.currency?.chainId === 8253038
   ) {
-    await waitForTransaction().promise
+    await waitForTransaction(step.id !== 'approve' && Boolean(check?.endpoint))
+      .promise
     await pollForConfirmation()
   } else {
     const { promise: receiptPromise, controller: receiptController } =

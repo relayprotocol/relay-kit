@@ -46,18 +46,17 @@ const waitForTransactionReceiptMock = vi.fn().mockResolvedValue({
   type: 'eip1559'
 })
 
-const waitForTransactionReceipt = (args: any) => {
-  return new Promise((resolve, reject) => {
-    const receiptData = waitForTransactionReceiptMock(args)
-    resolve(receiptData)
-  })
-}
-
 let lastCreatedWalletClient: any
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
+
+vi.mock('viem/actions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('viem/actions')>()),
+  waitForTransactionReceipt: (_client: any, args: any) =>
+    waitForTransactionReceiptMock(args)
+}))
 
 vi.mock('viem', async () => {
   const viem = await vi.importActual('viem')
@@ -67,7 +66,6 @@ vi.mock('viem', async () => {
     createPublicClient: (args: any) => {
       //@ts-ignore
       const client = viem.createPublicClient(args)
-      client.waitForTransactionReceipt = waitForTransactionReceipt
       client.getBlockNumber = () => {
         return new Promise((resolve) => {
           resolve(1n)
@@ -397,34 +395,51 @@ describe('Should test the executeSteps method.', () => {
     vi.spyOn(axios, 'request').mockReset()
   })
 
-  it('Should succeed when the receipt wait fails but the status check later succeeds', async () => {
-    let statusChecks = 0
-    vi.spyOn(axios, 'request').mockImplementation((config) => {
-      if (config.url?.includes('intents/status') && statusChecks++ < 2) {
-        return Promise.resolve({ data: { status: 'waiting' }, status: 200 })
-      }
-      return Promise.resolve({
-        data: { status: 'success', txHashes: ['0x'] },
-        status: 200
+  it.each([
+    ['', 8453],
+    [' (Bitcoin destination)', 8253038]
+  ])(
+    'Should succeed when the receipt wait fails but the status check later succeeds%s',
+    async (_, destinationChainId) => {
+      bridgeData.details!.currencyOut!.currency!.chainId = destinationChainId
+      let statusChecks = 0
+      vi.spyOn(axios, 'request').mockImplementation((config) => {
+        if (config.url?.includes('intents/status') && statusChecks++ < 2) {
+          return Promise.resolve({ data: { status: 'waiting' }, status: 200 })
+        }
+        return Promise.resolve({
+          data: { status: 'success', txHashes: ['0x'] },
+          status: 200
+        })
       })
-    })
-    client = createClient({
-      baseApiUrl: MAINNET_RELAY_API,
-      pollingInterval: 50,
-      maxPollingAttemptsBeforeTimeout: 10,
-      chains: relayChains
-    })
-    wallet.handleConfirmTransactionStep = vi
-      .fn()
-      .mockRejectedValue(
-        new WaitForTransactionReceiptTimeoutError({ hash: '0x' })
-      )
+      client = createClient({
+        baseApiUrl: MAINNET_RELAY_API,
+        pollingInterval: 50,
+        maxPollingAttemptsBeforeTimeout: 10,
+        chains: relayChains
+      })
+      wallet.handleConfirmTransactionStep = vi
+        .fn()
+        .mockRejectedValue(
+          new WaitForTransactionReceiptTimeoutError({ hash: '0x' })
+        )
 
-    await expect(
-      executeSteps(1, {}, wallet, () => {}, bridgeData, undefined)
-    ).resolves.toBeDefined()
-    expect(statusChecks).toBeGreaterThan(2)
-  })
+      const result = await executeSteps(
+        1,
+        {},
+        wallet,
+        () => {},
+        bridgeData,
+        undefined
+      )
+      expect(statusChecks).toBeGreaterThan(2)
+      expect(result.steps[0].items?.[0]).toMatchObject({
+        status: 'complete',
+        checkStatus: 'success'
+      })
+      expect(result.steps[0].items?.[0].error).toBeUndefined()
+    }
+  )
 
   it('Should throw: Solver Status Timeout', async () => {
     client = createClient({
@@ -1719,6 +1734,7 @@ describe('Should test WebSocket functionality', () => {
     const result = await execution
     expect(result.error).toBeUndefined()
     expect(result.steps[0].items?.[0].status).toBe('complete')
+    expect(result.steps[0].items?.[0].checkStatus).toBe('success')
     expect(result.steps[0].items?.[0].error).toBeUndefined()
 
     // No progress update should ever have carried an error
@@ -1731,6 +1747,60 @@ describe('Should test WebSocket functionality', () => {
         )
     )
     expect(erroredUpdates).toHaveLength(0)
+  })
+
+  it('Should stay complete when the receipt wait fails before WebSocket success', async () => {
+    wallet.handleConfirmTransactionStep = vi
+      .fn()
+      .mockRejectedValue(
+        new WaitForTransactionReceiptTimeoutError({ hash: '0x' })
+      )
+    // Hold status polls until after the websocket reports success
+    const heldPolls: ((res: any) => void)[] = []
+    axiosRequestSpy.mockImplementation((config) => {
+      if (config.url?.includes('/intents/status')) {
+        return new Promise((resolve) => heldPolls.push(resolve))
+      }
+      return Promise.resolve({ data: { status: 'success' }, status: 200 })
+    })
+
+    const execution = executeSteps(
+      1,
+      {},
+      wallet,
+      () => {},
+      bridgeData,
+      undefined
+    )
+
+    await vi.waitFor(() => {
+      expect(wsConstructorSpy).toHaveBeenCalled()
+      expect(heldPolls.length).toBeGreaterThan(0)
+    })
+    mockWebSocket.onmessage?.({
+      data: JSON.stringify({
+        event: 'request.status.updated',
+        data: {
+          status: 'success',
+          txHashes: ['0x123'],
+          destinationChainId: 8453,
+          originChainId: 1
+        }
+      })
+    })
+    const result = await execution
+
+    heldPolls.forEach((resolve) =>
+      resolve({ data: { status: 'pending' }, status: 200 })
+    )
+    await delay(50)
+
+    expect(result.steps[0].items?.[0]).toMatchObject({
+      status: 'complete',
+      progressState: 'complete',
+      checkStatus: 'success'
+    })
+    expect(result.steps[0].items?.[0].error).toBeUndefined()
   })
 
   it('Should fall back to polling on WebSocket error', async () => {
