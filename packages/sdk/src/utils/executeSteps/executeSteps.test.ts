@@ -1368,48 +1368,58 @@ describe('Should test atomic batch transactions', () => {
   })
 
   it.each([
-    { atomicBatch: true, path: 'batched' },
-    { atomicBatch: false, path: 'sequential' }
+    { stepOptions: undefined, batched: true },
+    { stepOptions: { deposit: { gasLimit: '250000' } }, batched: false }
   ])(
-    'Should send the deposit gasLimit to the wallet on the $path path',
-    async ({ atomicBatch }) => {
+    'Should batch on an atomic batch wallet only without a gasLimit: %o',
+    async ({ stepOptions, batched }) => {
       client = createClient({
         baseApiUrl: MAINNET_RELAY_API,
         useGasFeeEstimations: true,
         chains: relayChains
+      })
+      const request = vi.fn(async ({ method }: { method: string }) => {
+        if (method === 'eth_chainId') return '0x1'
+        if (method === 'wallet_getCapabilities')
+          return { '0x1': { atomic: { status: 'supported' } } }
+        if (method === 'wallet_sendCalls') return { id: '0x' }
+        return null
       })
       const viem = await vi.importActual('viem')
       //@ts-ignore
       const walletClient = viem.createWalletClient({
         account: '0x03508bB71268BBA25ECaCC8F620e01866650532c',
         chain: mainnet,
-        transport: http()
-      })
-      walletClient.getChainId = vi.fn().mockResolvedValue(1)
-      walletClient.getCapabilities = vi
-        .fn()
-        .mockResolvedValue({ atomic: { status: 'supported' } })
-      walletClient.sendCalls = vi.fn().mockResolvedValue({ id: '0x' })
-      const adaptedWallet = adaptViemWallet(walletClient, {
-        disableCapabilitiesCheck: !atomicBatch
+        //@ts-ignore
+        transport: viem.custom({ request })
       })
       const depositData = JSON.parse(JSON.stringify(swapWithApproval))
       depositData.steps[1].id = 'deposit'
+      lastCreatedWalletClient = undefined
 
-      await executeSteps(1, {}, adaptedWallet, () => {}, depositData, {
-        deposit: { gasLimit: '250000' }
-      })
+      await executeSteps(
+        1,
+        {},
+        adaptViemWallet(walletClient),
+        () => {},
+        depositData,
+        stepOptions
+      )
 
-      if (atomicBatch) {
-        expect(walletClient.sendCalls).toHaveBeenCalledTimes(1)
-        const { calls } = walletClient.sendCalls.mock.calls[0][0]
-        expect(calls[0].gas).toBeUndefined()
-        expect(calls[1].gas).toBe(250000n)
+      const sendCallsRequests = request.mock.calls.filter(
+        ([{ method }]) => method === 'wallet_sendCalls'
+      )
+      if (batched) {
+        expect(sendCallsRequests).toHaveLength(1)
+        expect(lastCreatedWalletClient).toBeUndefined()
       } else {
-        expect(walletClient.sendCalls).not.toHaveBeenCalled()
-        expect(
-          lastCreatedWalletClient.sendTransaction
-        ).toHaveBeenLastCalledWith(expect.objectContaining({ gas: 250000n }))
+        expect(sendCallsRequests).toHaveLength(0)
+        expect(lastCreatedWalletClient.sendTransaction).toHaveBeenCalledWith(
+          expect.objectContaining({
+            to: '0x00000000bb6dd3b0032d930f72cac8e56166d93c',
+            gas: 250000n
+          })
+        )
       }
     }
   )

@@ -48,6 +48,7 @@ export type ExecutionStatusControl = {
  * @param newJson - Execute object containing the steps, fees, and details from Relay Quote API. Steps can be legacy steps with `items` or flat quote/v3 and Orders API steps
  * @param stepOptions - Optional configuration for specific steps (e.g., gas limits)
  * @param sharedStatusControl - Optional shared status control object for coordinating WebSocket/polling across recursive calls
+ * @param matchedStepOptionIds - stepOptions keys matched by a step so far, shared across recursive calls
  * @returns Promise<Execute> - The final execution result with updated status
  */
 
@@ -64,7 +65,8 @@ export async function executeSteps(
       gasLimit?: string
     }
   },
-  sharedStatusControl?: ExecutionStatusControl
+  sharedStatusControl?: ExecutionStatusControl,
+  matchedStepOptionIds: Set<string> = new Set()
 ): Promise<Execute> {
   const client = getClient()
 
@@ -130,34 +132,24 @@ export async function executeSteps(
 
     json.steps = normalizeSteps(json.steps, json.requestId)
 
-    if (stepOptions) {
-      json.steps.forEach((step) => {
-        const gasLimit = stepOptions[step.id]?.gasLimit
-        if (gasLimit) {
-          step.items?.forEach((stepItem) => {
-            stepItem.data.gas = gasLimit
-          })
-        }
-      })
-
-      if (!sharedStatusControl) {
-        const unmatchedStepIds = Object.keys(stepOptions).filter(
-          (stepId) => !json.steps.some((step) => step.id === stepId)
-        )
-        if (unmatchedStepIds.length > 0) {
-          client.log(
-            [
-              `Execute Steps: stepOptions ignored, no step matches: ${unmatchedStepIds.join(', ')}`
-            ],
-            LogLevel.Warn
-          )
-        }
+    json.steps.forEach((step) => {
+      const currentStepOptions = stepOptions?.[step.id]
+      if (!currentStepOptions) return
+      matchedStepOptionIds.add(step.id)
+      if (currentStepOptions.gasLimit) {
+        step.items?.forEach((stepItem) => {
+          stepItem.data.gas = currentStepOptions.gasLimit
+        })
       }
-    }
+    })
+
+    const hasGasLimitOption = json.steps.some(
+      (step) => stepOptions?.[step.id]?.gasLimit
+    )
 
     // Check if step's transactions can be batched and if wallet supports atomic batch (EIP-5792)
     // If so, manipulate steps to batch transactions
-    if (canBatchTransactions(json.steps)) {
+    if (!hasGasLimitOption && canBatchTransactions(json.steps)) {
       isAtomicBatchSupported = Boolean(
         wallet?.supportsAtomicBatch &&
           (await wallet?.supportsAtomicBatch(chainId))
@@ -201,6 +193,17 @@ export async function executeSteps(
     // There are no more incomplete steps
     if (incompleteStepIndex === -1) {
       client.log(['Execute Steps: all steps complete'], LogLevel.Verbose)
+      const unmatchedStepIds = Object.keys(stepOptions ?? {}).filter(
+        (stepId) => !matchedStepOptionIds.has(stepId)
+      )
+      if (unmatchedStepIds.length > 0) {
+        client.log(
+          [
+            `Execute Steps: stepOptions ignored, no step matches: ${unmatchedStepIds.join(', ')}`
+          ],
+          LogLevel.Warn
+        )
+      }
       // Clean up WebSocket and failure timeout if execution is complete
       statusControl.closeWebSocket?.()
       clearFailureTimeout(statusControl, client)
@@ -478,7 +481,8 @@ export async function executeSteps(
       setState,
       json,
       stepOptions,
-      statusControl
+      statusControl,
+      matchedStepOptionIds
     )
 
     // Clean up WebSocket and failure timeout if execution completes
