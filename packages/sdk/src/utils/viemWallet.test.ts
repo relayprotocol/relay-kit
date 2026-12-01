@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { createWalletClient, custom } from 'viem'
+import { createWalletClient, custom, numberToHex } from 'viem'
 import { adaptViemWallet } from './viemWallet'
 
 const INK_CHAIN_ID = 57073
@@ -17,7 +17,8 @@ vi.mock('../client.js', () => ({
         }
       }
     ],
-    log: vi.fn()
+    log: vi.fn(),
+    useGasFeeEstimations: true
   })
 }))
 
@@ -72,7 +73,10 @@ describe('adaptViemWallet disableCapabilitiesCheck', () => {
 describe('adaptViemWallet switchChain', () => {
   // EIP-1193 provider that doesn't know the chain and responds to
   // wallet_addEthereumChain with the given error (or success when undefined)
-  const buildProvider = (addChainError?: { code: number; message: string }) => ({
+  const buildProvider = (addChainError?: {
+    code: number
+    message: string
+  }) => ({
     request: vi.fn(async ({ method }: { method: string }) => {
       if (method === 'wallet_switchEthereumChain') {
         throw Object.assign(new Error('Unrecognized chain ID "0xdef1".'), {
@@ -124,5 +128,69 @@ describe('adaptViemWallet switchChain', () => {
     await expect(
       adapt(provider).switchChain(INK_CHAIN_ID)
     ).resolves.toBeUndefined()
+  })
+})
+
+describe('adaptViemWallet handleSendTransactionStep', () => {
+  const stepItem = {
+    data: {
+      from: '0x0000000000000000000000000000000000000001',
+      to: '0x0000000000000000000000000000000000000002',
+      data: '0x',
+      value: '0x0',
+      gas: numberToHex(21000),
+      maxFeePerGas: numberToHex(5_000_000_000),
+      maxPriorityFeePerGas: numberToHex(1_000_000_000)
+    }
+  } as any
+
+  const send = (error?: { code: number; message: string }) => {
+    let rejected = false
+    const request = vi.fn(async ({ method }: { method: string }) => {
+      if (method === 'eth_chainId') return numberToHex(INK_CHAIN_ID)
+      if (method === 'eth_sendTransaction') {
+        if (error && !rejected) {
+          rejected = true
+          throw Object.assign(new Error(error.message), { code: error.code })
+        }
+        return '0xabc'
+      }
+    })
+    const adapted = adaptViemWallet(
+      createWalletClient({ transport: custom({ request }, { retryCount: 0 }) })
+    )
+    const sent = () =>
+      request.mock.calls
+        .filter(([{ method }]) => method === 'eth_sendTransaction')
+        .map(([{ params }]: any) => params[0])
+    return { adapted, sent }
+  }
+
+  it('retries once without fee fields when the wallet rejects EIP-1559 params', async () => {
+    const { adapted, sent } = send({
+      code: -32603,
+      message:
+        'params specify an EIP-1559 transaction but the current network does not support EIP-1559'
+    })
+
+    await expect(
+      adapted.handleSendTransactionStep(INK_CHAIN_ID, stepItem)
+    ).resolves.toBe('0xabc')
+
+    const [first, second] = sent()
+    expect(sent()).toHaveLength(2)
+    expect(first.maxFeePerGas).toBeDefined()
+    expect(second.maxFeePerGas).toBeUndefined()
+    expect(second.maxPriorityFeePerGas).toBeUndefined()
+    expect(second.gas).toBe(stepItem.data.gas)
+  })
+
+  it('does not retry other errors', async () => {
+    const { adapted, sent } = send({ code: 4001, message: 'User rejected' })
+
+    await expect(
+      adapted.handleSendTransactionStep(INK_CHAIN_ID, stepItem)
+    ).rejects.toThrow('User rejected')
+    expect(sent()).toHaveLength(1)
   })
 })
