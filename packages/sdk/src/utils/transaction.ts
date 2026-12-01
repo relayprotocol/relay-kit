@@ -24,6 +24,7 @@ import {
   SolverStatusTimeoutError,
   TransactionConfirmationError
 } from '../errors/index.js'
+import { FAILURE_STATUS_GRACE_MS } from './executeSteps/websocketHandlers.js'
 import { getApiKeyHeader, resolveApiUrl } from './apiKey.js'
 import { repeatUntilOk } from '../utils/repeatUntilOk.js'
 import {
@@ -306,33 +307,48 @@ export async function sendTransactionSafely(
   }
 
   // While the websocket is up, a failed receipt wait doesn't start polling.
-  // Once the polling window has passed, check the status once: fail if Relay
-  // hasn't seen the deposit, fall through to polling to apply a final status or
-  // after a failed request, and otherwise keep waiting on the websocket.
+  // Once the polling window has passed, check the status: fail if Relay hasn't
+  // seen the deposit, fall through to polling to apply a final status or after
+  // a failed request, and otherwise keep waiting on the websocket. A failure
+  // status can still change, so it is rechecked once after the websocket's
+  // failure grace period unless the websocket reports in the meantime.
   let depositNotSeen = false
   const checkDepositAfterReceiptFailure = async () => {
     await receiptWaitFailedPromise
     await new Promise((resolve) =>
       setTimeout(resolve, Math.max(0, statusDeadline - Date.now()))
     )
-    if (!isUnseen(statusControl?.lastKnownStatus)) {
-      return new Promise<never>(() => {})
-    }
-    const status = check?.endpoint
-      ? await fetchStatus(check.endpoint).then(
-          (res) => res.data?.status,
-          () => 'error'
-        )
-      : 'error'
-    // The websocket may have reported the deposit while the request was in flight
-    if (
-      !isUnseen(statusControl?.lastKnownStatus) ||
-      (!isUnseen(status) && !['success', 'refund', 'error'].includes(status))
-    ) {
-      return new Promise<never>(() => {})
-    }
-    if (isUnseen(status)) {
-      depositNotSeen = true
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (!isUnseen(statusControl?.lastKnownStatus)) {
+        return new Promise<never>(() => {})
+      }
+      const status = check?.endpoint
+        ? await fetchStatus(check.endpoint).then(
+            (res) => res.data?.status,
+            () => 'error'
+          )
+        : 'error'
+      // The websocket may have reported the deposit while the request was in flight
+      if (!isUnseen(statusControl?.lastKnownStatus)) {
+        return new Promise<never>(() => {})
+      }
+      if (isUnseen(status)) {
+        depositNotSeen = true
+        return
+      }
+      if (['success', 'refund', 'error'].includes(status)) {
+        return
+      }
+      if (status !== 'failure') {
+        return new Promise<never>(() => {})
+      }
+      // A second failure falls through to polling, which fails the step
+      if (attempt === 1) {
+        return
+      }
+      await new Promise((resolve) =>
+        setTimeout(resolve, FAILURE_STATUS_GRACE_MS)
+      )
     }
   }
 

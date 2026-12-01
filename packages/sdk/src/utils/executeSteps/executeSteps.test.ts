@@ -1916,7 +1916,6 @@ describe('Should test WebSocket functionality', () => {
       'keep waiting on the WebSocket when Relay has seen the deposit',
       'pending'
     ],
-    ['keep waiting on the WebSocket when the status is failure', 'failure'],
     [
       'keep waiting on the WebSocket while the deposit is confirming',
       'depositing'
@@ -2002,6 +2001,81 @@ describe('Should test WebSocket functionality', () => {
       })
     }
   )
+
+  describe('when the status check returns failure after the polling window', () => {
+    const setup = (statuses: string[]) => {
+      client = createClient({
+        baseApiUrl: MAINNET_RELAY_API,
+        chains: relayChains,
+        pollingInterval: 50,
+        maxPollingAttemptsBeforeTimeout: 2,
+        websocket: { enabled: true, url: 'ws://test.relay.link' }
+      })
+      bridgeData.steps[0].items![0].check!.endpoint =
+        '/intents/status?requestId=0xreceiptfail'
+      wallet.handleConfirmTransactionStep = vi
+        .fn()
+        .mockRejectedValue(
+          new HttpRequestError({ url: 'https://rpc', status: 503 })
+        )
+      let calls = 0
+      axiosRequestSpy.mockImplementation((config) => {
+        const isStatus = config.url?.includes('requestId=0xreceiptfail')
+        const status = isStatus
+          ? statuses[Math.min(calls++, statuses.length - 1)]
+          : 'success'
+        return Promise.resolve({ data: { status }, status: 200 })
+      })
+      return () => calls
+    }
+    const run = () =>
+      executeSteps(1, {}, wallet, () => {}, bridgeData, undefined)
+
+    it('fails the step when the status is still failure after the grace period', async () => {
+      const statusCalls = setup(['failure'])
+      await expect(run()).rejects.toThrow('Transaction failed')
+      expect(statusCalls()).toBeGreaterThanOrEqual(2)
+    })
+
+    it('applies a refund reported after the grace period', async () => {
+      setup(['failure', 'refund'])
+      await expect(run()).rejects.toThrow('Transaction failed: Refunded')
+    })
+
+    it('follows the WebSocket when it reports during the grace period', async () => {
+      const statusCalls = setup(['failure'])
+      const execution = run()
+      await vi.waitFor(() => expect(statusCalls()).toBe(1))
+      mockWebSocket.onmessage?.({
+        data: JSON.stringify({
+          event: 'request.status.updated',
+          data: {
+            status: 'pending',
+            originChainId: 1,
+            destinationChainId: 8453
+          }
+        })
+      })
+      await delay(2500)
+      expect(statusCalls()).toBe(1)
+      mockWebSocket.onmessage?.({
+        data: JSON.stringify({
+          event: 'request.status.updated',
+          data: {
+            status: 'success',
+            txHashes: ['0x123'],
+            destinationChainId: 8453,
+            originChainId: 1
+          }
+        })
+      })
+      const result = await execution
+      expect(result.steps[0].items?.[0]).toMatchObject({
+        status: 'complete',
+        checkStatus: 'success'
+      })
+    })
+  })
 
   it('Should not fail when the WebSocket sees the deposit while the status check is in flight', async () => {
     client = createClient({

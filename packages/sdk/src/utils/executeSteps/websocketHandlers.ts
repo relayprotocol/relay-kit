@@ -4,6 +4,9 @@ import type { SetStateData } from './index.js'
 import { LogLevel } from '../logger.js'
 import type { RelayClient } from '../../client.js'
 
+// Grace period before a websocket failure status is treated as terminal
+export const FAILURE_STATUS_GRACE_MS = 2000
+
 interface WebSocketUpdateHandlerParams {
   data: RequestStatusUpdatedPayload
   stepItems: Execute['steps'][0]['items']
@@ -302,7 +305,7 @@ function handleFailureStatusWithDelay(
         LogLevel.Verbose
       )
     }
-  }, 2000) // 2 seconds
+  }, FAILURE_STATUS_GRACE_MS)
 }
 
 function updateIncompleteItems(
