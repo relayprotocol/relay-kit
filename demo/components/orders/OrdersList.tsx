@@ -169,14 +169,16 @@ export const OrdersList: FC<Props> = ({ address, onSelect, run }) => {
   const lookup = async () => {
     const id = lookupId.trim()
     if (!id) return
+    const find = (orders: Order[]) => orders.find((order) => order.id === id)
     const result = await run('getOrders', { orderId: id }, async () => {
       const response = await client!.actions.getOrders({ orderId: id })
-      if (!response.orders[0]) {
+      if (!find(response.orders)) {
         throw new Error(`No order ${id} for this API key`)
       }
       return response
     })
-    if (result?.orders[0]) onSelect(result.orders[0])
+    const found = result && find(result.orders)
+    if (found) onSelect(found)
   }
 
   const errorMessage = (orders.error as any)?.message
