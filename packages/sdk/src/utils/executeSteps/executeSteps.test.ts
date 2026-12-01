@@ -634,7 +634,10 @@ describe('Should test a signature step.', () => {
       step.items?.find((item) => item.status === 'incomplete')
     )
 
-    expect(wallet.handleSignMessageStep).toHaveBeenCalledWith(step?.items?.[0], step)
+    expect(wallet.handleSignMessageStep).toHaveBeenCalledWith(
+      step?.items?.[0],
+      step
+    )
   })
   it('Should post a signature', async () => {
     const signatureStep = bridgeData.steps.find(
@@ -1363,6 +1366,53 @@ describe('Should test atomic batch transactions', () => {
     // Sequential: reset approve, amount approve, swap
     expect(wallet.handleSendTransactionStep).toHaveBeenCalledTimes(3)
   })
+
+  it.each([
+    { atomicBatch: true, path: 'batched' },
+    { atomicBatch: false, path: 'sequential' }
+  ])(
+    'Should send the deposit gasLimit to the wallet on the $path path',
+    async ({ atomicBatch }) => {
+      client = createClient({
+        baseApiUrl: MAINNET_RELAY_API,
+        useGasFeeEstimations: true,
+        chains: relayChains
+      })
+      const viem = await vi.importActual('viem')
+      //@ts-ignore
+      const walletClient = viem.createWalletClient({
+        account: '0x03508bB71268BBA25ECaCC8F620e01866650532c',
+        chain: mainnet,
+        transport: http()
+      })
+      walletClient.getChainId = vi.fn().mockResolvedValue(1)
+      walletClient.getCapabilities = vi
+        .fn()
+        .mockResolvedValue({ atomic: { status: 'supported' } })
+      walletClient.sendCalls = vi.fn().mockResolvedValue({ id: '0x' })
+      const adaptedWallet = adaptViemWallet(walletClient, {
+        disableCapabilitiesCheck: !atomicBatch
+      })
+      const depositData = JSON.parse(JSON.stringify(swapWithApproval))
+      depositData.steps[1].id = 'deposit'
+
+      await executeSteps(1, {}, adaptedWallet, () => {}, depositData, {
+        deposit: { gasLimit: '250000' }
+      })
+
+      if (atomicBatch) {
+        expect(walletClient.sendCalls).toHaveBeenCalledTimes(1)
+        const { calls } = walletClient.sendCalls.mock.calls[0][0]
+        expect(calls[0].gas).toBeUndefined()
+        expect(calls[1].gas).toBe(250000n)
+      } else {
+        expect(walletClient.sendCalls).not.toHaveBeenCalled()
+        expect(
+          lastCreatedWalletClient.sendTransaction
+        ).toHaveBeenLastCalledWith(expect.objectContaining({ gas: 250000n }))
+      }
+    }
+  )
 })
 
 describe('Should test WebSocket functionality', () => {

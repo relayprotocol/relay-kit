@@ -130,6 +130,31 @@ export async function executeSteps(
 
     json.steps = normalizeSteps(json.steps, json.requestId)
 
+    if (stepOptions) {
+      json.steps.forEach((step) => {
+        const gasLimit = stepOptions[step.id]?.gasLimit
+        if (gasLimit) {
+          step.items?.forEach((stepItem) => {
+            stepItem.data.gas = gasLimit
+          })
+        }
+      })
+
+      if (!sharedStatusControl) {
+        const unmatchedStepIds = Object.keys(stepOptions).filter(
+          (stepId) => !json.steps.some((step) => step.id === stepId)
+        )
+        if (unmatchedStepIds.length > 0) {
+          client.log(
+            [
+              `Execute Steps: stepOptions ignored, no step matches: ${unmatchedStepIds.join(', ')}`
+            ],
+            LogLevel.Warn
+          )
+        }
+      }
+    }
+
     // Check if step's transactions can be batched and if wallet supports atomic batch (EIP-5792)
     // If so, manipulate steps to batch transactions
     if (canBatchTransactions(json.steps)) {
@@ -183,15 +208,6 @@ export async function executeSteps(
     }
 
     const step = json.steps[incompleteStepIndex]
-
-    if (stepOptions && stepOptions[step.id]) {
-      const currentStepOptions = stepOptions[step.id]
-      step.items?.forEach((stepItem) => {
-        if (currentStepOptions.gasLimit) {
-          stepItem.data.gas = currentStepOptions.gasLimit
-        }
-      })
-    }
 
     let stepItems = json.steps[incompleteStepIndex].items
 
