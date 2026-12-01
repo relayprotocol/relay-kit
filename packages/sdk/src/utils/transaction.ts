@@ -305,7 +305,8 @@ export async function sendTransactionSafely(
 
   // While the websocket is up, a failed receipt wait doesn't start polling.
   // Once the polling window has passed, check the status once: fail if Relay
-  // hasn't seen the deposit, otherwise keep waiting on the websocket.
+  // hasn't seen the deposit, keep waiting on the websocket while the request is
+  // pending, and otherwise fall through to polling to apply the status.
   let depositNotSeen = false
   const checkDepositAfterReceiptFailure = async () => {
     await receiptWaitFailedPromise
@@ -323,10 +324,12 @@ export async function sendTransactionSafely(
           () => 'error'
         )
       : 'error'
+    // The websocket may have reported the deposit while the request was in flight
+    if (!isUnseen(statusControl?.lastKnownStatus) || status === 'pending') {
+      return new Promise<never>(() => {})
+    }
     if (isUnseen(status)) {
       depositNotSeen = true
-    } else if (status !== 'error') {
-      return new Promise<never>(() => {})
     }
   }
 

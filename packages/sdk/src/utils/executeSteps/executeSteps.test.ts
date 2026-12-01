@@ -1843,7 +1843,11 @@ describe('Should test WebSocket functionality', () => {
 
   it.each([
     ['fail when Relay has not seen the deposit', 'waiting'],
-    ['keep waiting on the WebSocket when Relay has seen the deposit', 'pending']
+    [
+      'keep waiting on the WebSocket when Relay has seen the deposit',
+      'pending'
+    ],
+    ['apply a final status without waiting on the WebSocket', 'success']
   ])(
     'Should check the status once after the polling window and %s',
     async (_, status) => {
@@ -1893,6 +1897,15 @@ describe('Should test WebSocket functionality', () => {
         return
       }
 
+      if (status === 'success') {
+        const result = await execution
+        expect(result.steps[0].items?.[0]).toMatchObject({
+          status: 'complete',
+          checkStatus: 'success'
+        })
+        return
+      }
+
       await vi.waitFor(() => expect(statusPolls()).toBe(1))
       await delay(300)
       expect(statusPolls()).toBe(1)
@@ -1914,6 +1927,71 @@ describe('Should test WebSocket functionality', () => {
       })
     }
   )
+
+  it('Should not fail when the WebSocket sees the deposit while the status check is in flight', async () => {
+    client = createClient({
+      baseApiUrl: MAINNET_RELAY_API,
+      chains: relayChains,
+      pollingInterval: 50,
+      maxPollingAttemptsBeforeTimeout: 2,
+      websocket: { enabled: true, url: 'ws://test.relay.link' }
+    })
+    bridgeData.steps[0].items![0].check!.endpoint =
+      '/intents/status?requestId=0xreceiptfail'
+    wallet.handleConfirmTransactionStep = vi
+      .fn()
+      .mockRejectedValue(
+        new HttpRequestError({ url: 'https://rpc', status: 503 })
+      )
+    let resolveStatus: (value: any) => void = () => {}
+    const statusCalls = () =>
+      axiosRequestSpy.mock.calls.filter(([config]: any) =>
+        config.url?.includes('requestId=0xreceiptfail')
+      ).length
+    axiosRequestSpy.mockImplementation((config) =>
+      config.url?.includes('requestId=0xreceiptfail')
+        ? new Promise((resolve) => {
+            resolveStatus = resolve
+          })
+        : Promise.resolve({ data: {}, status: 200 })
+    )
+
+    const execution = executeSteps(
+      1,
+      {},
+      wallet,
+      () => {},
+      bridgeData,
+      undefined
+    )
+    const settled = vi.fn()
+    execution.then(settled, settled)
+
+    await vi.waitFor(() => expect(statusCalls()).toBe(1))
+    const sendStatus = (status: string) =>
+      mockWebSocket.onmessage?.({
+        data: JSON.stringify({
+          event: 'request.status.updated',
+          data: {
+            status,
+            txHashes: ['0x123'],
+            destinationChainId: 8453,
+            originChainId: 1
+          }
+        })
+      })
+    sendStatus('pending')
+    resolveStatus({ data: { status: 'waiting' }, status: 200 })
+    await delay(300)
+    expect(settled).not.toHaveBeenCalled()
+
+    sendStatus('success')
+    const result = await execution
+    expect(result.steps[0].items?.[0]).toMatchObject({
+      status: 'complete',
+      checkStatus: 'success'
+    })
+  })
 
   it('Should fall back to polling on WebSocket error', async () => {
     const stateUpdates: any[] = []
