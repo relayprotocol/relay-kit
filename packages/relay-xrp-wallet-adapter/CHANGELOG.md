@@ -1,5 +1,12 @@
 # @relayprotocol/relay-xrp-wallet-adapter
 
+## 1.0.5
+
+### Patch Changes
+
+- Updated dependencies [df832df]
+  - @relayprotocol/relay-sdk@9.0.2
+
 ## 1.0.4
 
 ### Patch Changes
