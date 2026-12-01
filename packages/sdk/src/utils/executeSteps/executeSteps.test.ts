@@ -441,6 +441,31 @@ describe('Should test the executeSteps method.', () => {
     }
   )
 
+  it('Should fail right away when the wallet reports the transaction failed', async () => {
+    let statusChecks = 0
+    vi.spyOn(axios, 'request').mockImplementation((config) => {
+      if (config.url?.includes('intents/status')) {
+        statusChecks++
+        return Promise.resolve({ data: { status: 'waiting' }, status: 200 })
+      }
+      return Promise.resolve({ data: { status: 'success' }, status: 200 })
+    })
+    client = createClient({
+      baseApiUrl: MAINNET_RELAY_API,
+      pollingInterval: 50,
+      maxPollingAttemptsBeforeTimeout: 10,
+      chains: relayChains
+    })
+    wallet.handleConfirmTransactionStep = vi
+      .fn()
+      .mockRejectedValue(new Error('Transaction failed: InstructionError'))
+
+    await expect(
+      executeSteps(1, {}, wallet, () => {}, bridgeData, undefined)
+    ).rejects.toThrow('Transaction failed: InstructionError')
+    expect(statusChecks).toBeLessThan(10)
+  })
+
   it('Should throw: Solver Status Timeout', async () => {
     client = createClient({
       baseApiUrl: MAINNET_RELAY_API,

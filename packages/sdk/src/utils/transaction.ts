@@ -487,11 +487,14 @@ export async function sendTransactionSafely(
             return
           }
 
-          // Without a reverted receipt, leave the outcome to the status check
+          // A receipt timeout or lookup miss doesn't mean the transaction failed,
+          // so leave the outcome to the status check
           if (
             deferToStatusCheck &&
-            !receipt &&
-            error?.message !== 'Transaction cancelled'
+            [
+              'WaitForTransactionReceiptTimeoutError',
+              'TransactionReceiptNotFoundError'
+            ].includes(error?.name)
           ) {
             receiptWaitFailed = true
             onReceiptWaitFailed()
