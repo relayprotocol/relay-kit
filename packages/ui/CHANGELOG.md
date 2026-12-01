@@ -1,5 +1,14 @@
 # @reservoir0x/relay-kit-ui
 
+## 13.0.3
+
+### Patch Changes
+
+- df832df: `CustomAddressModal` now warns when it cannot verify that a Solana or Eclipse recipient is a wallet (the destination RPC errors, times out, or is not configured), and requires the user to tick "I confirm this is a wallet address" before saving it. Confirmed token accounts are still blocked. `isSolanaTokenAccount` now throws on a malformed `getAccountInfo` response instead of returning `false`.
+- Updated dependencies [df832df]
+  - @relayprotocol/relay-sdk@9.0.2
+  - @relayprotocol/relay-kit-hooks@7.1.2
+
 ## 13.0.2
 
 ### Patch Changes
