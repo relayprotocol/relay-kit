@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TronWeb, utils } from 'tronweb'
+// @ts-expect-error tronweb 5.1 ships no types
+import LegacyTronWeb from 'tronweb-5.1'
 import {
   createClient,
   MAINNET_RELAY_API,
@@ -72,8 +74,8 @@ const trigger = (value: Record<string, unknown> = {}) => ({
   }
 })
 
-const setup = (reply: unknown) => {
-  const tronWeb = new TronWeb({ fullHost: 'http://127.0.0.1' })
+const setup = (reply: unknown, WalletTronWeb: typeof TronWeb = TronWeb) => {
+  const tronWeb = new WalletTronWeb({ fullHost: 'http://127.0.0.1' })
   const request = vi
     .spyOn(tronWeb.fullNode, 'request')
     .mockResolvedValue(reply as any)
@@ -113,6 +115,19 @@ describe('adaptTronWallet handleSendTransactionStep', () => {
       'post'
     )
     expect(sign).toHaveBeenCalledOnce()
+    expect(broadcast).toHaveBeenCalledOnce()
+  })
+
+  it('sends the calldata from a wallet that injects TronWeb 5.1, as OKX Wallet does', async () => {
+    const reply = makeReply(trigger())
+    const { request, broadcast, send } = setup(reply, LegacyTronWeb as any)
+
+    await expect(send()).resolves.toBe(reply.transaction.txID)
+    expect(request).toHaveBeenCalledWith(
+      'wallet/triggersmartcontract',
+      expect.objectContaining({ data: CALLDATA }),
+      'post'
+    )
     expect(broadcast).toHaveBeenCalledOnce()
   })
 
