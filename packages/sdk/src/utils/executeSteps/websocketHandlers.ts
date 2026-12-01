@@ -15,6 +15,7 @@ interface WebSocketUpdateHandlerParams {
     closeWebSocket?: () => void
     lastKnownStatus?: string
     websocketFailureTimeoutId?: ReturnType<typeof setTimeout> | null
+    abortReceiptWait?: () => void
   }
   onTerminalError?: (error: Error) => void
   onTerminalSuccess?: () => void
@@ -32,6 +33,11 @@ export function handleWebSocketUpdate({
   onTerminalSuccess
 }: WebSocketUpdateHandlerParams): void {
   statusControl.lastKnownStatus = data.status
+
+  // Relay has seen the deposit, so stop waiting on the RPC receipt
+  if (data.status && !['waiting', 'unknown'].includes(data.status)) {
+    statusControl.abortReceiptWait?.()
+  }
 
   // Clear any existing failure timeout if we receive a non-failure status
   // This handles the case where failure -> pending -> refund flow occurs

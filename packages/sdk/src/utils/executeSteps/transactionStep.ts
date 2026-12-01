@@ -39,7 +39,7 @@ export async function handleTransactionStepItem({
   incompleteStepItemIndex: number
   stepItems: Execute['steps'][0]['items']
   onWebsocketFailed: (() => Promise<void>) | null
-  statusControl?: { lastKnownStatus?: string }
+  statusControl?: { lastKnownStatus?: string; abortReceiptWait?: () => void }
 }): Promise<void> {
   if (!stepItem.data) {
     throw `Step item is missing data`

@@ -353,6 +353,38 @@ describe('Should test the executeSteps method.', () => {
     vi.spyOn(axios, 'request').mockReset()
   })
 
+  it('Should stop waiting on the receipt once polling reports the deposit', async () => {
+    let status = 'depositing'
+    vi.spyOn(axios, 'request').mockImplementation((config) =>
+      Promise.resolve({
+        data: {
+          status: config.url?.includes('intents/status') ? status : 'success'
+        },
+        status: 200
+      })
+    )
+    client = createClient({
+      baseApiUrl: MAINNET_RELAY_API,
+      pollingInterval: 10,
+      maxPollingAttemptsBeforeTimeout: 100,
+      chains: relayChains
+    })
+    wallet.handleConfirmTransactionStep = vi.fn(() => new Promise(() => {}))
+
+    const execution = executeSteps(1, {}, wallet, () => {}, bridgeData)
+
+    await vi.waitFor(() =>
+      expect(
+        vi.mocked(wallet.handleConfirmTransactionStep).mock.calls[0]?.[4]
+          ?.aborted
+      ).toBe(true)
+    )
+    status = 'success'
+    const result = await execution
+    expect(result.steps[0].items?.[0].status).toBe('complete')
+    vi.spyOn(axios, 'request').mockRestore()
+  })
+
   it('Should throw: TransactionConfirmationError', async () => {
     vi.spyOn(axios, 'request').mockRestore()
     vi.spyOn(axios, 'request').mockClear()
@@ -1726,6 +1758,43 @@ describe('Should test WebSocket functionality', () => {
     ).toBe(true)
   })
 
+  it.each(['pending', 'depositing'])(
+    'Should stop waiting on the receipt on a WebSocket %s update',
+    async (status) => {
+      const execution = executeSteps(1, {}, wallet, () => {}, bridgeData)
+      await vi.waitFor(() => {
+        expect(wsConstructorSpy).toHaveBeenCalled()
+        expect(wallet.handleConfirmTransactionStep).toHaveBeenCalled()
+      })
+      const signal: AbortSignal = vi.mocked(wallet.handleConfirmTransactionStep)
+        .mock.calls[0][4]!
+      const sendStatus = (status: string) =>
+        mockWebSocket.onmessage?.({
+          data: JSON.stringify({
+            event: 'request.status.updated',
+            data: {
+              status,
+              txHashes: ['0x123'],
+              destinationChainId: 8453,
+              originChainId: 1
+            }
+          })
+        })
+
+      sendStatus('waiting')
+      expect(signal.aborted).toBe(false)
+      sendStatus(status)
+      expect(signal.aborted).toBe(true)
+
+      sendStatus('success')
+      const result = await execution
+      expect(result.steps[0].items?.[0]).toMatchObject({
+        status: 'complete',
+        checkStatus: 'success'
+      })
+    }
+  )
+
   it('Should not fail when the RPC receipt errors after WebSocket success', async () => {
     // Make the receipt lookup controllable so we can fail it after the backend
     // has already confirmed success over the websocket
@@ -1847,6 +1916,11 @@ describe('Should test WebSocket functionality', () => {
       'keep waiting on the WebSocket when Relay has seen the deposit',
       'pending'
     ],
+    [
+      'keep waiting on the WebSocket while the deposit is confirming',
+      'depositing'
+    ],
+    ['keep waiting on the WebSocket while the fill is submitted', 'submitted'],
     ['apply a final status without waiting on the WebSocket', 'success']
   ])(
     'Should check the status once after the polling window and %s',
@@ -2175,10 +2249,11 @@ describe('Same-chain step completion.', () => {
       if (config.url?.includes('/intents/status')) {
         const status = statuses[Math.min(index, statuses.length - 1)]
         index++
-        return Promise.resolve({
+        // Respond after the mocked receipt resolves
+        return delay(5).then(() => ({
           data: { status, txHashes: ['0x'] },
           status: 200
-        }) as any
+        })) as any
       }
       return Promise.resolve({
         data: { status: 'success' },
@@ -2257,6 +2332,26 @@ describe('Same-chain step completion.', () => {
 
     expect(statusCallCount()).toBeLessThanOrEqual(1)
     expect(quote.steps[0].items?.[0].status).toBe('complete')
+  })
+
+  it('Should complete an atomic same-chain step via status when the receipt wait is aborted.', async () => {
+    mockStatusSequence(['pending', 'pending', 'success'])
+    wallet.handleConfirmTransactionStep = vi.fn(
+      (_txHash, _chainId, _onReplaced, _onCancelled, signal) =>
+        new Promise<never>((_, reject) =>
+          signal?.addEventListener('abort', () => reject(new Error('aborted')))
+        )
+    )
+
+    const quote = JSON.parse(JSON.stringify(sameChainDeposit)) as Execute
+    quote.steps[0].id = 'send'
+
+    await executeSteps(1, {}, wallet, () => {}, quote, undefined)
+
+    expect(quote.steps[0].items?.[0]).toMatchObject({
+      status: 'complete',
+      checkStatus: 'success'
+    })
   })
 })
 

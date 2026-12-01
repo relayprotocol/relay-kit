@@ -65,7 +65,7 @@ export async function sendTransactionSafely(
   setCheckStatus?: (
     checkStatus: NonNullable<Execute['steps'][0]['items']>[0]['checkStatus']
   ) => void,
-  statusControl?: { lastKnownStatus?: string }
+  statusControl?: { lastKnownStatus?: string; abortReceiptWait?: () => void }
 ) {
   const client = getClient()
   try {
@@ -106,6 +106,8 @@ export async function sendTransactionSafely(
   )
   let attemptCount = 0
   let txHash: string | undefined
+  const isUnseen = (status?: string) =>
+    !status || ['waiting', 'unknown'].includes(status)
   const isSettledByWebsocket = () =>
     Boolean(onWebsocketFailed) &&
     ['success', 'refund'].includes(statusControl?.lastKnownStatus ?? '')
@@ -305,16 +307,14 @@ export async function sendTransactionSafely(
 
   // While the websocket is up, a failed receipt wait doesn't start polling.
   // Once the polling window has passed, check the status once: fail if Relay
-  // hasn't seen the deposit, keep waiting on the websocket while the request is
-  // pending, and otherwise fall through to polling to apply the status.
+  // hasn't seen the deposit, fall through to polling to apply a final status or
+  // after a failed request, and otherwise keep waiting on the websocket.
   let depositNotSeen = false
   const checkDepositAfterReceiptFailure = async () => {
     await receiptWaitFailedPromise
     await new Promise((resolve) =>
       setTimeout(resolve, Math.max(0, statusDeadline - Date.now()))
     )
-    const isUnseen = (status?: string) =>
-      !status || ['waiting', 'unknown'].includes(status)
     if (!isUnseen(statusControl?.lastKnownStatus)) {
       return new Promise<never>(() => {})
     }
@@ -325,7 +325,11 @@ export async function sendTransactionSafely(
         )
       : 'error'
     // The websocket may have reported the deposit while the request was in flight
-    if (!isUnseen(statusControl?.lastKnownStatus) || status === 'pending') {
+    if (
+      !isUnseen(statusControl?.lastKnownStatus) ||
+      (!isUnseen(status) &&
+        !['success', 'failure', 'refund', 'fallback', 'error'].includes(status))
+    ) {
       return new Promise<never>(() => {})
     }
     if (isUnseen(status)) {
@@ -397,8 +401,8 @@ export async function sendTransactionSafely(
         break
       }
 
-      if (res?.data?.status === 'pending' && waitingForConfirmation) {
-        //we can now abort checking for the receipt as we know it's complete by the backend
+      if (!isUnseen(res?.data?.status) && waitingForConfirmation) {
+        // Relay has seen the deposit, so its status decides the outcome
         receiptController?.abort()
       }
 
@@ -440,6 +444,15 @@ export async function sendTransactionSafely(
   const waitForTransaction = (deferToStatusCheck = false) => {
     const controller = new AbortController()
     const signal = controller.signal
+
+    // Websocket updates abort the receipt wait once Relay has seen the deposit
+    const abortReceiptWait = () => controller.abort()
+    if (deferToStatusCheck && statusControl) {
+      statusControl.abortReceiptWait = abortReceiptWait
+      if (onWebsocketFailed && !isUnseen(statusControl.lastKnownStatus)) {
+        controller.abort()
+      }
+    }
 
     return {
       promise: wallet
@@ -568,6 +581,11 @@ export async function sendTransactionSafely(
               tenderlyError
             )
           }
+        })
+        .finally(() => {
+          if (statusControl?.abortReceiptWait === abortReceiptWait) {
+            statusControl.abortReceiptWait = undefined
+          }
         }),
       controller
     }
@@ -607,7 +625,8 @@ export async function sendTransactionSafely(
       !isSolverFilledStep(step)
 
     if (waitingForConfirmation) {
-      if (!isSameChainAtomic) {
+      // Without a receipt, an aborted wait completes via the status check
+      if (!isSameChainAtomic || receiptController.signal.aborted) {
         await confirmationPromise
       } else {
         waitingForConfirmation = false
