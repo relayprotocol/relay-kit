@@ -39,37 +39,37 @@ importers:
     dependencies:
       '@dynamic-labs-connectors/abstract-global-wallet-evm':
         specifier: 4.6.7
-        version: 4.6.7(479a7eaf7984b4f3b42665cdca6e8f85)
+        version: 4.6.7(e885ef0471f384feb90496c33e927a31)
       '@dynamic-labs/bitcoin':
-        specifier: 4.102.0
-        version: 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+        specifier: 4.106.0
+        version: 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
       '@dynamic-labs/eclipse':
-        specifier: 4.102.0
-        version: 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
+        specifier: 4.106.0
+        version: 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
       '@dynamic-labs/ethereum':
-        specifier: 4.102.0
-        version: 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
+        specifier: 4.106.0
+        version: 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
       '@dynamic-labs/ethereum-core':
-        specifier: 4.102.0
-        version: 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+        specifier: 4.106.0
+        version: 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
       '@dynamic-labs/sdk-react-core':
-        specifier: 4.102.0
-        version: 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+        specifier: 4.106.0
+        version: 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@dynamic-labs/solana':
-        specifier: 4.102.0
-        version: 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
+        specifier: 4.106.0
+        version: 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
       '@dynamic-labs/ton':
-        specifier: 4.102.0
-        version: 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+        specifier: 4.106.0
+        version: 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
       '@dynamic-labs/tron':
-        specifier: 4.102.0
-        version: 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+        specifier: 4.106.0
+        version: 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
       '@dynamic-labs/utils':
-        specifier: 4.102.0
-        version: 4.102.0
+        specifier: 4.106.0
+        version: 4.106.0
       '@dynamic-labs/wagmi-connector':
-        specifier: 4.102.0
-        version: 4.102.0(25922e7f5c64961cf8832ee3c8f60894)
+        specifier: 4.106.0
+        version: 4.106.0(428faa60b19e2fe279057a5af82b6426)
       '@moonpay/moonpay-react':
         specifier: ^1.8.3
         version: 1.8.9(react@19.1.1)
@@ -150,8 +150,8 @@ importers:
         version: 0.0.6(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
     devDependencies:
       '@dynamic-labs/types':
-        specifier: 4.102.0
-        version: 4.102.0
+        specifier: 4.106.0
+        version: 4.106.0
       '@types/react':
         specifier: ^19.0.0
         version: 19.1.11
@@ -235,8 +235,8 @@ importers:
         specifier: ^22.5.4
         version: 22.13.4
       bitcoinjs-lib:
-        specifier: 7.0.1
-        version: 7.0.1(typescript@5.4.5)
+        specifier: 7.0.2
+        version: 7.0.2(typescript@5.4.5)
       viem:
         specifier: '>=2.26.0'
         version: 2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
@@ -356,7 +356,7 @@ importers:
         version: 5.0.10
       tronweb-5.1:
         specifier: npm:tronweb@5.1.0
-        version: tronweb@5.1.0
+        version: tronweb@5.1.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
       vite:
         specifier: ^8.3.5
         version: 8.3.5(@types/node@22.13.4)(jiti@2.6.1)(terser@5.39.0)(yaml@2.9.1)
@@ -792,11 +792,11 @@ packages:
       '@dynamic-labs/wallet-connector-core': ^4.88.7
       '@solana/web3.js': 1.98.2
 
-  '@dynamic-labs-sdk/assert-package-version@1.41.0':
-    resolution: {integrity: sha512-8+7jzsPfnP9Oy/5u77O+m/G+/HPkoiMAeijKFw7kXdy8vaRxcEHc4NMJVEIaMXxv//2VktVetKetKTVuNpEIWQ==}
+  '@dynamic-labs-sdk/assert-package-version@1.48.0':
+    resolution: {integrity: sha512-G4SFF4i0mXuinwqIanbSyeRQIhzm3P/9jz4HHxfrBVjMY3updandgXkfz/R2bZ/OXoxEJ0ADdfeSAnyAj1woxQ==}
 
-  '@dynamic-labs-sdk/client@1.41.0':
-    resolution: {integrity: sha512-VVlg948Ro+3Ar8TMI54quy+uqhzbvpPxIqBfW58AEfbfxiLdH1LhPXLT5nURyo9PkqoIGE37whnV7mjYhDKtEQ==}
+  '@dynamic-labs-sdk/client@1.48.0':
+    resolution: {integrity: sha512-FJL9UvccLpYuQAO7g7/3wikNCVQTWNTTw85YBB4Q9A+6cuO+sx6ufhpx53f3VP0yipqZP3SR48ZP2rWrO9CR7Q==}
     peerDependencies:
       '@react-native-async-storage/async-storage': ^2.2.0
       react-native: '>=0.73.6'
@@ -815,19 +815,19 @@ packages:
       react-native-passkey:
         optional: true
 
-  '@dynamic-labs-wallet/browser-wallet-client@1.1.41':
-    resolution: {integrity: sha512-vfYVVO3im6Lh4bx6MzgkVMAdLb708lCwfM9cRUlvUIYbBfxyj+dJ3Aqv6rHHVm3mhChKRO5Hm9/Sv8/gBsoaRA==}
-
   '@dynamic-labs-wallet/browser-wallet-client@1.1.43':
     resolution: {integrity: sha512-egRI1Tkt0t/LEvip7k3xuKUABgr0s+fBt1JqkhabcMlL/YruhtKMnpvtjCB3xPQNG4UnF84DapnhUgtp7Ndd7Q==}
 
-  '@dynamic-labs-wallet/core@1.1.41':
-    resolution: {integrity: sha512-15wGfOkNoQCugwURswRm9YVJWUzsXip4UwTjBhYbpUGsu1qVVA6uPKLSiEfSPkL294bua4WNSYh0GF+9N9cAmQ==}
-    peerDependencies:
-      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2
+  '@dynamic-labs-wallet/browser-wallet-client@1.1.57':
+    resolution: {integrity: sha512-VDDyXM9X63OTNu7XRwxOsxuNDEwnUMc07HuIy1cAzEKlq00O/YDfUqbSCzSsg8bTeCOR5ThAncWOzI2k+enxaQ==}
 
   '@dynamic-labs-wallet/core@1.1.43':
     resolution: {integrity: sha512-4GYxwdFP2+ogMgFX1sYKNUovW6Km8MvMd49lf+w8+1522cs0WdPeDvkFbeYCYc5LJkUdFvDxocMM3ZjwOmkHew==}
+    peerDependencies:
+      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2
+
+  '@dynamic-labs-wallet/core@1.1.57':
+    resolution: {integrity: sha512-Bm/kkCYJs6fJYaWCCC445RBL5Xbll2+W0peSAWzz1NUpcRLLaEg//gjh0fca8cB0IycDFpzKKciu2Q9g5bZOwg==}
     peerDependencies:
       '@dynamic-labs-wallet/forward-mpc-client': 2.0.2
 
@@ -841,61 +841,61 @@ packages:
     peerDependencies:
       '@dynamic-labs-wallet/primitives': '>=0.0.336 || 0.0.1'
 
-  '@dynamic-labs-wallet/primitives@1.1.41':
-    resolution: {integrity: sha512-E09WDbsP2u6p9EEuDg9zksTQ3JsG/4YjKu8vAneZV7ZHLTCB+ASIsH0FOQx5avPqsgrMEcU6gAQWe6rEHeEejw==}
-
   '@dynamic-labs-wallet/primitives@1.1.43':
     resolution: {integrity: sha512-WgcCymcApZzdWsgdS9nMa7R1T4opi00WZLEqWNb9sGEFjAOVbtmT4Clx2och51s9zjQvtHgYRcpLnCfecAf1zA==}
 
-  '@dynamic-labs/assert-package-version@4.102.0':
-    resolution: {integrity: sha512-Fua514/hWIHQiZPulj65VTqf8AhlvdG4bc6YFRq3BmyZJDRGjznfHH7AwUskA2p3/lclxFdeIssQUBP17KE/YA==}
+  '@dynamic-labs-wallet/primitives@1.1.57':
+    resolution: {integrity: sha512-vI2m7Ex/3ptwcBFfvnX2kjL6OsSik+SnZzyR50sCx4oQjHt69sFa57PHVtRf5S1xAQOtzKdYq1slpWaYF47EQw==}
+
+  '@dynamic-labs/assert-package-version@4.106.0':
+    resolution: {integrity: sha512-HS28812BGFRp2rCvGbUdVSHZ2oWTbqP5gJbgxjXhSGM8Zyz7le32eygYDd4i6ZFMyk/Yv4kQJR2aV3tTUOarNQ==}
 
   '@dynamic-labs/assert-package-version@5.12.4':
     resolution: {integrity: sha512-mkCHJpC21oUHh0V9W+arE/XXLR1cVTL1u3tBMVJ3wPH5XqYpxnFB8sikkvtzsE5s8nveQqqH9EYKJfj4uGKOQg==}
 
-  '@dynamic-labs/bitcoin@4.102.0':
-    resolution: {integrity: sha512-nSh+GeVY/XBc2pjuV2AT6ailNhBV0/ZFHDsN5/8SfQ4dW0e0e1YrPs0NUroQAxRtmS41kQ54j5kYD32yBv/YFA==}
+  '@dynamic-labs/bitcoin@4.106.0':
+    resolution: {integrity: sha512-l2jaXI87pcI0fKbdz5IorS13UiimfwM9BF4Jaqahvmw64OzCBSfWHTAwBqsCM3ZPI3j3YBUVNC9OvC1fo4ixXQ==}
 
-  '@dynamic-labs/eclipse@4.102.0':
-    resolution: {integrity: sha512-HrENMPX65lTwjccq1l4+R3k9DXuTzFHkYDaYDdHOI5ALFydDw6D49CTo2eqeA6Xi7tkex26vd5eUCIY4P5gTvg==}
+  '@dynamic-labs/eclipse@4.106.0':
+    resolution: {integrity: sha512-/u7AlGLQGo0iSS7DeZU7nK8THt3C3E4NY+cCYwJYq8ubtI/IHKRvphr9s8h3Ubsmw7hK+AvefHUWjgdH7HuUMQ==}
 
-  '@dynamic-labs/embedded-wallet-evm@4.102.0':
-    resolution: {integrity: sha512-3vQB37k+qKnt9YjOHSjtkGEp1iAiZ2cZ4ItrnVvIV1gPhMj+l0WQiMX7OPXJLApd8mH7WTeOkhU3anrFUiJqCA==}
+  '@dynamic-labs/embedded-wallet-evm@4.106.0':
+    resolution: {integrity: sha512-j2DxKMUjlu7nlxuZXtqxCbcP3etGa0NAd7rLTLTphGLG2fF8eCT+7DFcaMun7L0gVn6jM3XsmzlHuxkZLvLmjA==}
     peerDependencies:
-      viem: ^2.45.3
+      viem: ^2.54.2
 
-  '@dynamic-labs/embedded-wallet-solana@4.102.0':
-    resolution: {integrity: sha512-bMNxusNNBIN8evgWk0PnsiVWeTEre7uA8jUUv8utgPols5Gt9pi3/16inTgcbmvgfrzbrH9zwlBxhw5JQi+wGg==}
+  '@dynamic-labs/embedded-wallet-solana@4.106.0':
+    resolution: {integrity: sha512-QW3PfnOFB8hPxnDUmJIOvZNPkQXzEYa7ansZcf4/fxCwkGLgYUtfLG/dwjei8qAuupMIVCE8CBYUIcqCvO6bzw==}
 
-  '@dynamic-labs/embedded-wallet@4.102.0':
-    resolution: {integrity: sha512-4GJhhm4CutTpWq2qHuQIVWTJ3G1AjqVwjZdPYOVI3Koz1EM1ysrnqRdzsijUCXb6Uk0HejHq7UZECInz8pBNcQ==}
+  '@dynamic-labs/embedded-wallet@4.106.0':
+    resolution: {integrity: sha512-cNiTzON0JOxx+mh4TjgxHZk0BSzPCNSJIxe15eu4I98lgEcSalzV+0o+U9uwCWuteWNZjRYX64GpntR3aA53uA==}
 
-  '@dynamic-labs/ethereum-core@4.102.0':
-    resolution: {integrity: sha512-R51zs/RZC9B3m24ibSQnNUvMzYwkh0XQCuIDX+zHw+sXDwm0vxp63W4shIbTLYKqi9CkltnD6sb4AwYgldl+OA==}
+  '@dynamic-labs/ethereum-core@4.106.0':
+    resolution: {integrity: sha512-28ObS1DjsHq/Mbg3+6hGV0vLpDe+ZbRvYPy+SVKoPA3oDRC6b5AOzHUs/MM56qtdgiIWMDP7j5WoMFSWqDFjrw==}
     peerDependencies:
-      viem: ^2.45.3
+      viem: ^2.54.2
 
-  '@dynamic-labs/ethereum-gasless-core@4.102.0':
-    resolution: {integrity: sha512-2ztUGXrwYrlx4cKuw48/dKYamueEooaJv53+BIjx0kHuVjodkzuC3YWVVQDREZuAPul5L63bMiO3LDZXSGaqEw==}
+  '@dynamic-labs/ethereum-gasless-core@4.106.0':
+    resolution: {integrity: sha512-eyOXx4UnD3MU0hde0WSaEh2C9Hi6GyfkJP/LmakmQKzICFQGDGJRUNms/mxTHCVYwEYudOk7aX9eYfJnhcCfFw==}
     peerDependencies:
-      viem: ^2.45.3
+      viem: ^2.54.2
 
-  '@dynamic-labs/ethereum@4.102.0':
-    resolution: {integrity: sha512-Hc24ebArWEEBygaIyR6AkRvd+RXNF7hbkTywtbzbjrhnGzWoKWBeX1ELAU3jGFSsS9Di3nZHZy7xe5Ni+oeMfw==}
+  '@dynamic-labs/ethereum@4.106.0':
+    resolution: {integrity: sha512-4rKI5GCIAYLUAnJsabAHYBDHwLAWyBotgpagt5YUhLS92MGArvA05fvhrOEQqAbbCJd106Wcjsbc5mVPWhQIXQ==}
     peerDependencies:
-      viem: ^2.45.3
+      viem: ^2.54.2
 
-  '@dynamic-labs/iconic@4.102.0':
-    resolution: {integrity: sha512-FlmeAt20cjRPLBv+TiSkbTNrCJZzsu4ZECwHLijtfgbeR3u6xRXiQ05iMiB+mfRQ/Vmd1FAKAktbWriiPK6vWw==}
+  '@dynamic-labs/iconic@4.106.0':
+    resolution: {integrity: sha512-nCyDBWH3e/Btdu2yzjgNVUNK8elvBP+HyioEMF8Lcvn2MSw1cOP7oJ9nRIsls/OeBrI1nrekSWSkomd2z1KEdA==}
     peerDependencies:
       react: '>=18.0.0 <20.0.0'
       react-dom: '>=18.0.0 <20.0.0'
 
-  '@dynamic-labs/locale@4.102.0':
-    resolution: {integrity: sha512-R+frXalCSpAPTmdO+oxwTodNHLA0Z8pz8VrVHQZxWouDKh6GuOGDGFr0/VSRvvzM+22GMekWl1UNq9MUV0GC/A==}
+  '@dynamic-labs/locale@4.106.0':
+    resolution: {integrity: sha512-h3/hQAuBktiX8XrTlFdqjoYoNZKpsDT9QMvqXFhDY8q+lue7w7y+52Egk1k96PNRasSDLKHBq9Hf6PbvA1hQ3w==}
 
-  '@dynamic-labs/logger@4.102.0':
-    resolution: {integrity: sha512-MySSMHZ/GMAJLGuDYzQAebOF7+9uiQLxOFa5Ib5Wj1jYFVcatKPJUIYC+d7WsqAa06/e1BE5PLab9ERpmGi/FQ==}
+  '@dynamic-labs/logger@4.106.0':
+    resolution: {integrity: sha512-QwgCoh1tgLo77SnQvpXX+Q/xAVcAfA34cfY1gzpX17jsSFE+Rjg9GRwyFFYcVvkvClmbThBCee7cp7tMEnECOQ==}
 
   '@dynamic-labs/logger@5.12.4':
     resolution: {integrity: sha512-YjhCSgarS0nsytLp/fUmkdVAxuCCCC+SXHI40a17FbfZ+jkhcRic2ghYigMulTvU74oggrP9ib7YEt5o4qJYbw==}
@@ -903,96 +903,102 @@ packages:
   '@dynamic-labs/message-transport@5.12.4':
     resolution: {integrity: sha512-6bdG2Paf1JS4mO8JGa54OMauqzi1FgA0zNKpzZycr5wCnzntEhSxrAB0qpU+uJtJrw9M40kaElExvqiaqA3MiQ==}
 
-  '@dynamic-labs/multi-wallet@4.102.0':
-    resolution: {integrity: sha512-obw+BMCg47Lb80t7E/FPJkkvXfveLF59JyKl56T1bVbR5aHNEJJx7t2x6leVRacMANMhp0aBrkPHAyRIeBrZfQ==}
+  '@dynamic-labs/multi-wallet@4.106.0':
+    resolution: {integrity: sha512-z3FK4HZ8cyDwaO1zSluZeHdUwt4LCskw8rFA/nPFkB4QfWVv10HBe8TO8NbEOFTJjNwtsSLFpNlbwNNWJRlkOg==}
 
   '@dynamic-labs/redaction@1.1.0':
     resolution: {integrity: sha512-y3ixDtS4N+ZEgQC17k3d3oyxZ5BJ+sAGvQRklXCilwYkWOMwtMc6QEx/5uHz1PS/rxWYuZk+Egr1AC5NuzZLrg==}
 
-  '@dynamic-labs/rpc-providers@4.102.0':
-    resolution: {integrity: sha512-6lcKr8Vj90uMvAQD23rQfJZR9v9/C7aU6uP1hmgI4x7TOTbK4o7ek6Kd76DlSFKN8XFcZR6cRiRW57Bglv8mhw==}
+  '@dynamic-labs/rpc-providers@4.106.0':
+    resolution: {integrity: sha512-uHBAbzmt/xkogEI/n2FiPQItjqT25EZsS5IrPa8zmjAWDEJCvZMnLFRxmXyw/SNgo7EUDGe9+AS+aQzV/J8L0w==}
 
   '@dynamic-labs/sdk-api-core@0.104.0':
     resolution: {integrity: sha512-F7yUUQ4b8Sams0/VS2cU4c+sWXEL3Zg2L2ZWPnRoRDerxVfFFgaYuMGyyRTzgndr20MPi5wTHsHLV0ApNe+suA==}
 
+  '@dynamic-labs/sdk-api-core@0.134.0':
+    resolution: {integrity: sha512-YEM1wXRZ9k3A89jGbSfPYcR+Je4sMv7J94SLYX3ZFWIfTA10XYx8KNtA0WcLZU43QAg/gCbW1W7nA/tz5wwDUw==}
+
+  '@dynamic-labs/sdk-api-core@0.142.0':
+    resolution: {integrity: sha512-4FJqUYgpB6xD29oue7BrWbBeedd4BExVEVQqFInCZ09+2IIekYqKTEOnc+09WkFguEwF3M6a4uif/5S5iviXxA==}
+
   '@dynamic-labs/sdk-api-core@0.50.0':
     resolution: {integrity: sha512-qdOdnBDB/q8zfe22jQr+4wBiKcawaLNxYJGNxMs5n+tF4jh2F98ZMv0JiJXPRc/W4jpnjgTNfEAfQErcpaxoOQ==}
 
-  '@dynamic-labs/sdk-react-core@4.102.0':
-    resolution: {integrity: sha512-fwjc1EGV9TpRu1SOeM4B8kGKQJ6aIRjF7e3egRADrTs8z9lDv0MofsFApIW0JjzU2xktIPl80PTeJ3trDSZWBA==}
+  '@dynamic-labs/sdk-react-core@4.106.0':
+    resolution: {integrity: sha512-K7yKPkda8iP3nk30RWv+xh8P48WJ8+HeMocM1aS1J9+4HD2i0VWSf1WQcmQ2dPVsArS9xKq49HjDnHhYXJxUnw==}
     peerDependencies:
       react: '>=18.0.0 <20.0.0'
       react-dom: '>=18.0.0 <20.0.0'
 
-  '@dynamic-labs/solana-core@4.102.0':
-    resolution: {integrity: sha512-6ESM5RhGlRuwFVWSSoU7PheZ5QSgqo0tzxT3cPMBBwGY9cbizvY9lm3Dr6q5GIAlFYj8fLyMsOgYlhacdNNP9Q==}
+  '@dynamic-labs/solana-core@4.106.0':
+    resolution: {integrity: sha512-InKJrrEeHZ0xDfj2N1oICDAKumuCRKWg28BtXUY/GmIHh6pJDErWTqucHDsLz39L43NK4gbdkO97ck/iVmUa5w==}
 
-  '@dynamic-labs/solana@4.102.0':
-    resolution: {integrity: sha512-YUQbJjMLxSOUs59Pn2UlC3VxJfKJL4tjlXZqaVgJ4Gk9PME7BeCqihgIEo2sr7tvdktjWVEjaoAsKDVXIFl/wQ==}
+  '@dynamic-labs/solana@4.106.0':
+    resolution: {integrity: sha512-ZDVCetLqQur56iULk0t3CNGxrnpGzgA5XRgUmDKWyIfZoe/MyLKWHlde/ZEBnZL9wVYOimPYhwfXVVJIgFq4oQ==}
 
-  '@dynamic-labs/store@4.102.0':
-    resolution: {integrity: sha512-poOupR7t2Ew80wwqKKvGhZL6AQreC+R7d0Fwrm1WRzk2zHLHa40wuWoq2wnUr/KX4RXPaVeMuFHMBtB9Xlcx4A==}
+  '@dynamic-labs/store@4.106.0':
+    resolution: {integrity: sha512-CSQU51/j3Rg1gr9eSq6RuzILxjEAq3LEQzFjXyn6/BKT3QXUxXhyRzh92Cq8QpUSu7fIM/vOmebwS/jnghzaQQ==}
 
-  '@dynamic-labs/sui-core@4.102.0':
-    resolution: {integrity: sha512-CgkB7DJcvOeSi5/AKQaQBEBB/jO6q34BOv8YVBdPSBwEst0ZJbhPUSY48jP3/bv9f+KX0SxfSs9HugcBoXwhyw==}
+  '@dynamic-labs/sui-core@4.106.0':
+    resolution: {integrity: sha512-V5nkbq+gMCub4aaSZh/6IDatoZtjaYmarJh2xySNR02bCw8nyadpjJTnh/ZSl8KQN7wjkyrFyPBVmWSfaf2/VA==}
 
-  '@dynamic-labs/ton@4.102.0':
-    resolution: {integrity: sha512-/V0tw12PHE2yZURETCr+QJOANqk1BkRbPsDsY2/YR9EUwAfxVeAFzHZ/CMADeRHvAX9mj4OnHZdknW06TejlrQ==}
+  '@dynamic-labs/ton@4.106.0':
+    resolution: {integrity: sha512-xLCJzp80xz4MFKAKsDGJpGfU0YOas8tIO6opnksV2cfYbgG/zFRcHKsbwQdCCT3/u2cucFHsoxdGrgMZs52Dbw==}
 
-  '@dynamic-labs/tron@4.102.0':
-    resolution: {integrity: sha512-AHQoBwBdxTWl2FaRyJ/xFu4j35zDkXWC/XUXh5ciCUc+QmL15i8X/6q1nHHHomEWlJAj8fJ0HvlFJ3Rh2k3N8w==}
+  '@dynamic-labs/tron@4.106.0':
+    resolution: {integrity: sha512-OjXMkKdT+VBGWaQtnal1z1VF/N3DGxetOxaYtcRB1naJfp8iOdO6pEyuv6lRIJ1LiLsVUp4a8am1RBiGNUhhUA==}
 
-  '@dynamic-labs/types@4.102.0':
-    resolution: {integrity: sha512-ixuA+6jbAg7J6klik+SBS+Tlldgi6tVn4REYGyNPmoa/tkpZJkoyJM08K4gKXB1bY/ZfqQtXWC6gg6pFu2cf2w==}
+  '@dynamic-labs/types@4.106.0':
+    resolution: {integrity: sha512-u9o03IaINrTfx8HLrmJw/6rQeC1/LKeygRZG2XRhUtGyTKjKoiAShkcPfBfXPlnx6MHD4WFYbZhkFiAqVHQ8YQ==}
 
   '@dynamic-labs/types@5.12.4':
     resolution: {integrity: sha512-vMw1xB7nUqoQ5Rw+TK81evgUM5XPEDIsByGy6KagWwuAQNLerczZu41WP4fsVcz9FQs2oKXGsXEP+EaT1CICVQ==}
 
-  '@dynamic-labs/utils@4.102.0':
-    resolution: {integrity: sha512-FwCX+4GwGIrBUUGbWG5li8ZFzLZYdkClGbLEzkr5Nr0tjDgZw6YMz3rI2N6rRq4GNbs1/5TCrzXF6JPZ64IbaQ==}
+  '@dynamic-labs/utils@4.106.0':
+    resolution: {integrity: sha512-Gcer2mA5s1ZXB6Joukap3+//V8rmqlFTtl0I7F6HnkdYB1mWE1z2K71Fv0Y3UZnJFtXJLBA3hJLRkxBUOCwNGQ==}
 
   '@dynamic-labs/utils@5.12.4':
     resolution: {integrity: sha512-R4iwuJBCP6SjgfpBTk9L+fS4u65j8oIK7mJtzQQtz53eAFKd0972bGLsavddMHrDbfwfxbpdrocyIvwGjhJktg==}
 
-  '@dynamic-labs/waas-evm@4.102.0':
-    resolution: {integrity: sha512-kWIOWdOU9HOw9W82t29GWk2i0TCtwXRtSBJMC6M1n8BOKiBZmA71r6sqYIu4/+g7NlO+c2rYC3Gtf+WghpfMVQ==}
+  '@dynamic-labs/waas-evm@4.106.0':
+    resolution: {integrity: sha512-9bVgGM05I8OiMBw/XoHTxS+H7yJw+SC3/JeNSADFXmZ7CPl28s2lbDcqDG8Ro4CAkIkWeKmhzebrVLGjjoYcUg==}
 
-  '@dynamic-labs/waas-svm@4.102.0':
-    resolution: {integrity: sha512-XZyPHP14IFXpk0mP+bhJax6lejRuKOsEVPN33zu49c8WXkj/EWxnOrbqJGERt7TvI/csjNMtv4dEn++jFcvHVw==}
+  '@dynamic-labs/waas-svm@4.106.0':
+    resolution: {integrity: sha512-uyzkr4pslqvJk1IzCUPTFC/Bompoy740OHyBrKUQv7uAKGSqmxC98Z8RB+uDfQXMI8a0o1B0mFk+8egmmkzTdw==}
 
-  '@dynamic-labs/waas@4.102.0':
-    resolution: {integrity: sha512-PIm/7mdjN3vMSFYKQv+Rk1UFLB/ZncyMcwmtocTNR/6iGvFTZ3wfIYg+2kYQCEh7R7eMjSz4m2nAPeVPd4ndnA==}
+  '@dynamic-labs/waas@4.106.0':
+    resolution: {integrity: sha512-ygmnOLLrcjdz0zQt0X3ilJT9CvkuyzXs0awNJlR1muJMnUb4HFNfuouO4GQyq8V4VA2WyHiuh1vAralWksSPyQ==}
 
-  '@dynamic-labs/wagmi-connector@4.102.0':
-    resolution: {integrity: sha512-5mTBGEsK5vpgukOe0SOTgffFggG7qLxIUnEDLvXY6Sb9GZIiJwjBEVoDRW03osUxeIzVBgkPUrBhEZVFfjF47w==}
+  '@dynamic-labs/wagmi-connector@4.106.0':
+    resolution: {integrity: sha512-WpvD9OlNe95xcZLm3lWFBG2fmhDqj6X8J932WQTadqK1FXuyz7x8ghhKgD4aR2ui+DO82f7mmj/BRRjbNFiciA==}
     peerDependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/ethereum-core': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-react-core': 4.102.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/wallet-connector-core': 4.102.0
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/ethereum-core': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-react-core': 4.106.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/wallet-connector-core': 4.106.0
       '@wagmi/core': ^2.6.4
       eventemitter3: 5.0.1
       react: '>=18.0.0 <20.0.0'
-      viem: ^2.45.3
+      viem: ^2.54.2
       wagmi: ^2.14.11
 
-  '@dynamic-labs/wallet-book@4.102.0':
-    resolution: {integrity: sha512-P9rg/Yic7FiCKY92Waw89LVCvNO4Uk572hmjBuKUwRE5RChpibUH9p8tLHo3tBju0S6Js16pkA9wrF1A6pHKOw==}
+  '@dynamic-labs/wallet-book@4.106.0':
+    resolution: {integrity: sha512-hAdvtI5Mgsec0fSMl1SrKe17vC9Cq8X1K0JdgnmZNK61/+26rXGcTgmX28qPKxyZ55vpEyXLgEQpvvzP55NYag==}
     peerDependencies:
       react: '>=18.0.0 <20.0.0'
       react-dom: '>=18.0.0 <20.0.0'
 
-  '@dynamic-labs/wallet-connect@4.102.0':
-    resolution: {integrity: sha512-CNy7b2GNefahdBLuGPbFti1lSWASeFOSNLBwwGinArnf1/TKrK/q4u0IJgtBWbHhJLyb7sK2Yk08ryN+2mbjPQ==}
+  '@dynamic-labs/wallet-connect@4.106.0':
+    resolution: {integrity: sha512-yiIiEKIY43jOvQ+2S/tYQrXn7T9YaYAFC3OYiiQRwhLbcqQDiqDObzAMKYfDdBt8+HJMHh13T7S6T455+/Fiaw==}
 
-  '@dynamic-labs/wallet-connector-core@4.102.0':
-    resolution: {integrity: sha512-BgXPf3+5OIBrQHN9KejHkchwlSyEs62KQanXqruzYHTQsDQ+eIjNh8RFXOnKFaZSj7uLn+O+HlAls8mdY6ubSA==}
+  '@dynamic-labs/wallet-connector-core@4.106.0':
+    resolution: {integrity: sha512-LsrxMUOVrPl3vbnds/eqeU0AOVqJk/RiUIf72cRdg7h2zMcg5sprv9vjcS77xyAgqy4kB8bfvTYBWC6fTbWJAg==}
 
-  '@dynamic-labs/webauthn@4.102.0':
-    resolution: {integrity: sha512-ZtjUgOLUJD4MFDQi2ab8d8d+OQRN+ObG2KaLrTprmzXMoh6w+hkqAuqQIydgLeUL8E7tYIQxst5Z0mztnSa4vQ==}
+  '@dynamic-labs/webauthn@4.106.0':
+    resolution: {integrity: sha512-jjbvMmiocvt802QecW7c3hcqr30xIUSotnVOfJFnnDj6OqnDBKZf8gy4FNqJEq+5pBKgU57y92ub+EibsEBmZA==}
 
   '@ecies/ciphers@0.2.6':
     resolution: {integrity: sha512-patgsRPKGkhhoBjETV4XxD0En4ui5fbX0hzayqI3M8tvNMGUoUvmyYAIWwlxBc1KX5cturfqByYdj5bYGRpN9g==}
@@ -1232,10 +1238,6 @@ packages:
 
   '@hpke/common@1.10.1':
     resolution: {integrity: sha512-moJwhmtLtuxiUzzNp1jpfBfx8yefKoO9D/RCR9dmwrnc7qjJqId1rEtQz+lSlU5cabX8daToMSx/7HayXOiaFw==}
-    engines: {node: '>=16.0.0'}
-
-  '@hpke/common@1.7.1':
-    resolution: {integrity: sha512-/PBcoBsgr/bWBwJfAF1vKFBRa8tFu1g7mSuCDgpjBlRABXvLbWSF07Rb4rI5PlO8Ng16pjgvI7fgHzaLyZ9lmw==}
     engines: {node: '>=16.0.0'}
 
   '@hpke/core@1.9.0':
@@ -3310,9 +3312,9 @@ packages:
     resolution: {integrity: sha512-Tp4MHJYcdWD846PH//2r+Mu4wz1/ZU/fr9av1UWFiaYQ2t2TPLDiZxjLw54AAEpMqlEHemwCgiRiAmjR1NDdTQ==}
     engines: {node: '>=18'}
 
-  '@walletconnect/core@2.21.5':
-    resolution: {integrity: sha512-CxGbio1TdCkou/TYn8X6Ih1mUX3UtFTk+t618/cIrT3VX5IjQW09n9I/pVafr7bQbBtm9/ATr7ugUEMrLu5snA==}
-    engines: {node: '>=18'}
+  '@walletconnect/core@2.21.10':
+    resolution: {integrity: sha512-azWSsDeUZupqK0E8V85w7toNYVm/uzLtxhNv28dvNMtUf8aKlww3DilQxP9T2HZ3z+3n0ocuRzi0nfktjsaHyw==}
+    engines: {node: '>=18.20.8'}
 
   '@walletconnect/core@2.21.7':
     resolution: {integrity: sha512-q/Au5Ne3g4R+q4GvHR5cvRd3+ha00QZCZiCs058lmy+eDbiZd0YsautvTPJ5a2guD6UaS1k/w5e1JHgixdcgLA==}
@@ -3401,9 +3403,8 @@ packages:
     resolution: {integrity: sha512-QaXzmPsMnKGV6tc4UcdnQVNOz4zyXgarvdIQibJ4L3EmLat73r5ZVl4c0cCOcoaV7rgM9Wbphgu5E/7jNcd3Zg==}
     deprecated: 'Reliability and performance improvements. See: https://github.com/WalletConnect/walletconnect-monorepo/releases'
 
-  '@walletconnect/sign-client@2.21.5':
-    resolution: {integrity: sha512-IAs/IqmE1HVL9EsvqkNRU4NeAYe//h9NwqKi7ToKYZv4jhcC3BBemUD1r8iQJSTHMhO41EKn1G9/DiBln3ZiwQ==}
-    deprecated: 'Reliability and performance improvements. See: https://github.com/WalletConnect/walletconnect-monorepo/releases'
+  '@walletconnect/sign-client@2.21.10':
+    resolution: {integrity: sha512-ZXpMhgxWehPXyL9Lfzg61Q+89rSoG4XQgAqA90UEB94BHuG9SSOjnmPCK3TZeil70E66ekwAOvO7kphnhQGd5A==}
 
   '@walletconnect/sign-client@2.21.7':
     resolution: {integrity: sha512-9k/JEl9copR6nXRhqnmzWz2Zk1hiWysH+o6bp6Cqo8TgDUrZoMLBZMZ6qbo+2HLI54V02kKf0Vg8M81nNFOpjQ==}
@@ -3424,8 +3425,8 @@ packages:
   '@walletconnect/types@2.21.1':
     resolution: {integrity: sha512-UeefNadqP6IyfwWC1Yi7ux+ljbP2R66PLfDrDm8izmvlPmYlqRerJWJvYO4t0Vvr9wrG4Ko7E0c4M7FaPKT/sQ==}
 
-  '@walletconnect/types@2.21.5':
-    resolution: {integrity: sha512-kpTXbenKeMdaz6mgMN/jKaHHbu6mdY3kyyrddzE/mthOd2KLACVrZr7hrTf+Fg2coPVen5d1KKyQjyECEdzOCw==}
+  '@walletconnect/types@2.21.10':
+    resolution: {integrity: sha512-9oSvgxv1hE5aS+j4aHS9YgKeq50BP4iMh49tjubTW5574cBWqmt1bXfQhZddSTbq9OirwLSegl6W36itkzryBQ==}
 
   '@walletconnect/types@2.21.7':
     resolution: {integrity: sha512-kyGnFje4Iq+XGkZZcSoAIrJWBE4BeghVW4O7n9e1MhUyeOOtO55M/kcqceNGYrvwjHvdN+Kf+aoLnKC0zKlpbQ==}
@@ -3460,8 +3461,8 @@ packages:
   '@walletconnect/utils@2.21.1':
     resolution: {integrity: sha512-VPZvTcrNQCkbGOjFRbC24mm/pzbRMUq2DSQoiHlhh0X1U7ZhuIrzVtAoKsrzu6rqjz0EEtGxCr3K1TGRqDG4NA==}
 
-  '@walletconnect/utils@2.21.5':
-    resolution: {integrity: sha512-RSPSxPvGMuvfGhd5au1cf9cmHB/KVVLFotJR9ltisjFABGtH2215U5oaVp+a7W18QX37aemejRkvacqOELVySA==}
+  '@walletconnect/utils@2.21.10':
+    resolution: {integrity: sha512-LC5hmP3uxVoMyw7Ibea1JQdE98FTb7jZie60qiaybmaIsg/ApEUosU5uCLTFRJwEWUip2p3sJTb0n/3pU+yR/Q==}
 
   '@walletconnect/utils@2.21.7':
     resolution: {integrity: sha512-qyaclTgcFf9AwVuoV8CLLg8wfH3nX7yZdpylNkDqCpS7wawQL9zmFFTaGgma8sQrCsd3Sd9jUIymcpRvCJnSTw==}
@@ -3749,12 +3750,12 @@ packages:
   bitcoin-address-validation@3.0.0:
     resolution: {integrity: sha512-R1X1c9EdgjgjTpjshjk5e16TbgF7HYasxBcu7l5ScWMxVs53845vMUg5PvnQ/R/3h8Grly6Y52DgH6/77gazLQ==}
 
-  bitcoinjs-lib@6.1.5:
-    resolution: {integrity: sha512-yuf6xs9QX/E8LWE2aMJPNd0IxGofwfuVOiYdNUESkc+2bHHVKjhJd8qewqapeoolh9fihzHGoDCB5Vkr57RZCQ==}
+  bitcoinjs-lib@6.1.9:
+    resolution: {integrity: sha512-En4bd8fh45xWJwRIxSPaGjoydr45BIQ0haKZBcKPQIJBPyB/wB+FJH+57dcWg2KD+k5hAV9Ii2uJksyAsT4tCg==}
     engines: {node: '>=8.0.0'}
 
-  bitcoinjs-lib@7.0.1:
-    resolution: {integrity: sha512-vwEmpL5Tpj0I0RBdNkcDMXePoaYSTeKY6mL6/l5esbnTs+jGdPDuLp4NY1hSh6Zk5wSgePygZ4Wx5JJao30Pww==}
+  bitcoinjs-lib@7.0.2:
+    resolution: {integrity: sha512-ugLk9SR+2gvhpNA7kqQL1eVDKyBNo/rbr+df72nrZj4OOdZvQRHDVtyogPGXAU2MLQimLL7EbUdz95QGh6Th5Q==}
     engines: {node: '>=18.0.0'}
 
   blakejs@1.2.1:
@@ -5580,16 +5581,16 @@ packages:
     resolution: {integrity: sha512-qFOyK5PjiWZd+QQIh+1jhdb9LpxTF0qs7Pm8o5QHYZ0M3vKqSqzsZaEB6oWlxZ+q2sJBMI/Ktgd2N5ZwQoRHfg==}
     engines: {node: '>= 0.4'}
 
-  ox@0.12.4:
-    resolution: {integrity: sha512-+P+C7QzuwPV8lu79dOwjBKfB2CbnbEXe/hfyyrff1drrO1nOOj3Hc87svHfcW1yneRr3WXaKr6nz11nq+/DF9Q==}
+  ox@0.14.29:
+    resolution: {integrity: sha512-M5j87Ec4V99MQdRct/g09eWXW60g6zhHTUs1lr4deUtrPDnezBdCJTgKd7pxqTpSZBFveV0ALi9jMMuT1qKyNg==}
     peerDependencies:
       typescript: '>=5.4.0'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  ox@0.14.29:
-    resolution: {integrity: sha512-M5j87Ec4V99MQdRct/g09eWXW60g6zhHTUs1lr4deUtrPDnezBdCJTgKd7pxqTpSZBFveV0ALi9jMMuT1qKyNg==}
+  ox@0.14.67:
+    resolution: {integrity: sha512-6v6UlwgsmiyTujZp0aVDuN8uIBAtl/QZadBADFRZ2zp1+CM9TqDzd+rPKJ5PYvWPlCvz8JvoO9dTr42+1PhBhA==}
     peerDependencies:
       typescript: '>=5.4.0'
     peerDependenciesMeta:
@@ -6879,19 +6880,30 @@ packages:
       typescript:
         optional: true
 
-  viem@2.46.3:
-    resolution: {integrity: sha512-2LJS+Hyh2sYjHXQtzfv1kU9pZx9dxFzvoU/ZKIcn0FNtOU0HQuIICuYdWtUDFHaGXbAdVo8J1eCvmjkL9JVGwg==}
+  viem@2.52.2:
+    resolution: {integrity: sha512-HSU12p5aD/kAPZfrlbCUqdiP4P/c6hQ9AhfTS51VbLUQIjkWd1d5EjrCx/SCxZ0zhZVRn4Iv5X5WDqXPG8Ubew==}
     peerDependencies:
       typescript: '>=5.0.4'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  viem@2.52.2:
-    resolution: {integrity: sha512-HSU12p5aD/kAPZfrlbCUqdiP4P/c6hQ9AhfTS51VbLUQIjkWd1d5EjrCx/SCxZ0zhZVRn4Iv5X5WDqXPG8Ubew==}
+  viem@2.54.2:
+    resolution: {integrity: sha512-o0+5dEAUekBMTbixXy2mKbSDPnwsCJ+8+mOeMBDjkuS9iM4fcr3yKUWb2zlOy2NKInkg3anl1W11sxYspLiXig==}
     peerDependencies:
       typescript: '>=5.0.4'
     peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  viem@2.58.6:
+    resolution: {integrity: sha512-dBxl7nsHrENzD3HR/wOeeH2NcfXSwoEibTSZKJR7kcQOyqIDa50O27H2JU2ZMAQqS1QrEojaYCy6dLWIsdb9cA==}
+    peerDependencies:
+      mppx: '>=0.17.0'
+      typescript: '>=5.0.4'
+    peerDependenciesMeta:
+      mppx:
+        optional: true
       typescript:
         optional: true
 
@@ -7250,6 +7262,9 @@ packages:
   zod@4.0.5:
     resolution: {integrity: sha512-/5UuuRPStvHXu7RS+gmvRf4NXrNxpSllGwDnCBcJZtQsKrviYXm54yDGV2KYNLT5kq0lHGcl7lqWJLgSaG+tgA==}
 
+  zod@4.6.6:
+    resolution: {integrity: sha512-4UmzQUF5fxvfcYHlbjBmejU+w+hbDnWFx4aS8kBx7nPBHcO2SqPbpAG8snbdg+Xse4pRefR98hgjFgIMCI/UhA==}
+
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
@@ -7533,11 +7548,12 @@ snapshots:
     dependencies:
       '@noble/hashes': 1.8.0
       clsx: 1.2.1
-      eventemitter3: 5.0.1
-      preact: 10.26.2
+      eventemitter3: 5.0.4
+      preact: 10.29.8
       viem: 2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
     transitivePeerDependencies:
       - bufferutil
+      - preact-render-to-string
       - typescript
       - utf-8-validate
       - zod
@@ -7566,24 +7582,24 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.2': {}
 
-  '@dynamic-labs-connectors/abstract-global-wallet-evm@4.6.7(479a7eaf7984b4f3b42665cdca6e8f85)':
+  '@dynamic-labs-connectors/abstract-global-wallet-evm@4.6.7(e885ef0471f384feb90496c33e927a31)':
     dependencies:
       '@abstract-foundation/agw-client': 1.6.2(abitype@1.2.3(typescript@5.4.5)(zod@3.25.76))(typescript@5.4.5)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/ethereum': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
-      '@dynamic-labs/ethereum-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/ethereum': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
+      '@dynamic-labs/ethereum-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@privy-io/cross-app-connect': 0.2.2(@wagmi/core@2.17.3(@tanstack/query-core@5.66.4)(@types/react@19.1.11)(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)))(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
       viem: 2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
     transitivePeerDependencies:
       - abitype
       - typescript
 
-  '@dynamic-labs-connectors/base-account-evm@4.7.1(@dynamic-labs/ethereum-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)))(@dynamic-labs/wallet-connector-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(@types/react@19.1.11)(bufferutil@4.0.9)(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
+  '@dynamic-labs-connectors/base-account-evm@4.7.1(@dynamic-labs/ethereum-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)))(@dynamic-labs/wallet-connector-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(@types/react@19.1.11)(bufferutil@4.0.9)(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
     dependencies:
       '@base-org/account': 1.1.1(@types/react@19.1.11)(bufferutil@4.0.9)(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(zod@3.25.76)
-      '@dynamic-labs/ethereum-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/ethereum-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       viem: 2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
     transitivePeerDependencies:
       - '@types/react'
@@ -7595,12 +7611,12 @@ snapshots:
       - utf-8-validate
       - zod
 
-  ? '@dynamic-labs-connectors/metamask-evm@4.7.1(@dynamic-labs/ethereum-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)))(@dynamic-labs/ethereum@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76))(@dynamic-labs/wallet-connector-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))'
+  ? '@dynamic-labs-connectors/metamask-evm@4.7.1(@dynamic-labs/ethereum-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)))(@dynamic-labs/ethereum@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76))(@dynamic-labs/wallet-connector-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))'
   : dependencies:
-      '@dynamic-labs/ethereum': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
-      '@dynamic-labs/ethereum-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/ethereum': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
+      '@dynamic-labs/ethereum-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@metamask/connect-evm': 2.1.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
       '@metamask/connect-multichain': 1.1.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
       viem: 2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
@@ -7611,11 +7627,11 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@dynamic-labs-connectors/metamask-solana@4.7.1(@dynamic-labs/solana-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10))(@dynamic-labs/wallet-connector-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(@solana/web3.js@1.98.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(utf-8-validate@5.0.10)':
+  '@dynamic-labs-connectors/metamask-solana@4.7.1(@dynamic-labs/solana-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10))(@dynamic-labs/wallet-connector-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(@solana/web3.js@1.98.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(utf-8-validate@5.0.10)':
     dependencies:
-      '@dynamic-labs/solana-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/solana-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@metamask/connect-solana': 2.1.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
       '@solana/web3.js': 1.98.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)
       bs58: 6.0.0
@@ -7626,19 +7642,19 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@dynamic-labs-sdk/assert-package-version@1.41.0': {}
+  '@dynamic-labs-sdk/assert-package-version@1.48.0': {}
 
-  '@dynamic-labs-sdk/client@1.41.0(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)':
+  '@dynamic-labs-sdk/client@1.48.0(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)':
     dependencies:
-      '@dynamic-labs-sdk/assert-package-version': 1.41.0
-      '@dynamic-labs-wallet/browser-wallet-client': 1.1.41(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
-      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      '@dynamic-labs/sdk-api-core': 0.104.0
+      '@dynamic-labs-sdk/assert-package-version': 1.48.0
+      '@dynamic-labs-wallet/browser-wallet-client': 1.1.57(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      '@dynamic-labs/sdk-api-core': 0.142.0
       '@simplewebauthn/browser': 13.1.0
       ably: 2.17.1(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       buffer: 6.0.3
       eventemitter3: 5.0.1
-      zod: 4.0.5
+      zod: 4.6.6
     transitivePeerDependencies:
       - '@dynamic-labs-wallet/primitives'
       - bufferutil
@@ -7648,9 +7664,9 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@dynamic-labs-wallet/browser-wallet-client@1.1.41(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))':
+  '@dynamic-labs-wallet/browser-wallet-client@1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))':
     dependencies:
-      '@dynamic-labs-wallet/core': 1.1.41(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      '@dynamic-labs-wallet/core': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
       '@dynamic-labs/logger': 5.12.4
       '@dynamic-labs/message-transport': 5.12.4
     transitivePeerDependencies:
@@ -7658,9 +7674,9 @@ snapshots:
       - debug
       - supports-color
 
-  '@dynamic-labs-wallet/browser-wallet-client@1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))':
+  '@dynamic-labs-wallet/browser-wallet-client@1.1.57(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))':
     dependencies:
-      '@dynamic-labs-wallet/core': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      '@dynamic-labs-wallet/core': 1.1.57(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
       '@dynamic-labs/logger': 5.12.4
       '@dynamic-labs/message-transport': 5.12.4
     transitivePeerDependencies:
@@ -7668,20 +7684,9 @@ snapshots:
       - debug
       - supports-color
 
-  '@dynamic-labs-wallet/core@1.1.41(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))':
+  '@dynamic-labs-wallet/core@1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))':
     dependencies:
-      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      '@dynamic-labs-wallet/primitives': 1.1.41
-      '@dynamic-labs/sdk-api-core': 0.50.0
-      axios: 1.20.0
-      uuid: 11.1.0
-    transitivePeerDependencies:
-      - debug
-      - supports-color
-
-  '@dynamic-labs-wallet/core@1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))':
-    dependencies:
-      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
       '@dynamic-labs-wallet/primitives': 1.1.43
       '@dynamic-labs/sdk-api-core': 0.50.0
       axios: 1.20.0
@@ -7690,13 +7695,24 @@ snapshots:
       - debug
       - supports-color
 
-  '@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10)':
+  '@dynamic-labs-wallet/core@1.1.57(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))':
     dependencies:
-      '@dynamic-labs-wallet/forward-mpc-shared': 0.7.2(@dynamic-labs-wallet/primitives@1.1.43)
-      '@dynamic-labs-wallet/primitives': 1.1.43
+      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      '@dynamic-labs-wallet/primitives': 1.1.57
+      '@dynamic-labs/sdk-api-core': 0.134.0
+      axios: 1.20.0
+      uuid: 11.1.1
+    transitivePeerDependencies:
+      - debug
+      - supports-color
+
+  '@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10)':
+    dependencies:
+      '@dynamic-labs-wallet/forward-mpc-shared': 0.7.2(@dynamic-labs-wallet/primitives@1.1.57)
+      '@dynamic-labs-wallet/primitives': 1.1.57
       '@evervault/wasm-attestation-bindings': 0.3.1
       '@noble/hashes': 2.0.1
-      eventemitter3: 5.0.1
+      eventemitter3: 5.0.4
       fp-ts: 2.16.11
       isows: 1.0.7(ws@8.21.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))
       ws: 8.21.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
@@ -7704,47 +7720,46 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@dynamic-labs-wallet/forward-mpc-shared@0.7.2(@dynamic-labs-wallet/primitives@1.1.43)':
+  '@dynamic-labs-wallet/forward-mpc-shared@0.7.2(@dynamic-labs-wallet/primitives@1.1.57)':
     dependencies:
-      '@dynamic-labs-wallet/primitives': 1.1.43
+      '@dynamic-labs-wallet/primitives': 1.1.57
       '@noble/ciphers': 0.4.1
       '@noble/hashes': 2.0.1
       '@noble/post-quantum': 0.5.2
       fp-ts: 2.16.11
       io-ts: 2.2.22(fp-ts@2.16.11)
 
-  '@dynamic-labs-wallet/primitives@1.1.41': {}
-
   '@dynamic-labs-wallet/primitives@1.1.43': {}
 
-  '@dynamic-labs/assert-package-version@4.102.0':
+  '@dynamic-labs-wallet/primitives@1.1.57': {}
+
+  '@dynamic-labs/assert-package-version@4.106.0':
     dependencies:
-      '@dynamic-labs/logger': 4.102.0
+      '@dynamic-labs/logger': 4.106.0
 
   '@dynamic-labs/assert-package-version@5.12.4':
     dependencies:
       '@dynamic-labs/logger': 5.12.4
 
-  '@dynamic-labs/bitcoin@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
+  '@dynamic-labs/bitcoin@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
     dependencies:
       '@bitcoinerlab/secp256k1': 1.1.1
       '@btckit/types': 0.0.19
-      '@dynamic-labs-wallet/browser-wallet-client': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
-      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/waas': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs-wallet/browser-wallet-client': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/waas': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@wallet-standard/app': 1.0.1
       '@wallet-standard/base': 1.0.1
-      bitcoinjs-lib: 6.1.5
+      bitcoinjs-lib: 6.1.9
       ecpair: 2.1.0
       eventemitter3: 5.0.1
-      jsontokens: 4.0.1
       sats-connect: 4.2.1(typescript@5.4.5)
     transitivePeerDependencies:
       - '@dynamic-labs-wallet/primitives'
@@ -7767,17 +7782,17 @@ snapshots:
       - utf-8-validate
       - viem
 
-  '@dynamic-labs/eclipse@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
+  '@dynamic-labs/eclipse@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/solana': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
-      '@dynamic-labs/solana-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/solana': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
+      '@dynamic-labs/solana-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@solana/web3.js': 1.98.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)
       '@wallet-standard/base': 1.0.1
     transitivePeerDependencies:
@@ -7819,17 +7834,17 @@ snapshots:
       - viem
       - zod
 
-  '@dynamic-labs/embedded-wallet-evm@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
+  '@dynamic-labs/embedded-wallet-evm@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/embedded-wallet': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs/ethereum-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs/webauthn': 4.102.0
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/embedded-wallet': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/ethereum-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/webauthn': 4.106.0
       '@turnkey/api-key-stamper': 0.4.7
       '@turnkey/iframe-stamper': 2.5.0
       '@turnkey/viem': 0.13.0(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
@@ -7853,24 +7868,24 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@dynamic-labs/embedded-wallet-solana@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
+  '@dynamic-labs/embedded-wallet-solana@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
     dependencies:
-      '@dynamic-labs-sdk/client': 1.41.0(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/embedded-wallet': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/solana-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs/webauthn': 4.102.0
+      '@dynamic-labs-sdk/client': 1.48.0(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/embedded-wallet': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/solana-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/webauthn': 4.106.0
       '@solana/web3.js': 1.98.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)
       '@turnkey/iframe-stamper': 2.5.0
       '@turnkey/solana': 1.0.42(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
       '@turnkey/webauthn-stamper': 0.5.1
-      viem: 2.46.3(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      viem: 2.54.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
     transitivePeerDependencies:
       - '@dynamic-labs-wallet/primitives'
       - '@react-native-async-storage/async-storage'
@@ -7890,15 +7905,15 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@dynamic-labs/embedded-wallet@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)':
+  '@dynamic-labs/embedded-wallet@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs/webauthn': 4.102.0
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/webauthn': 4.106.0
       '@turnkey/api-key-stamper': 0.4.7
       '@turnkey/http': 3.10.0
       '@turnkey/iframe-stamper': 2.5.0
@@ -7919,16 +7934,16 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@dynamic-labs/ethereum-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
+  '@dynamic-labs/ethereum-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       viem: 2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
     transitivePeerDependencies:
       - '@dynamic-labs-wallet/primitives'
@@ -7945,17 +7960,17 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@dynamic-labs/ethereum-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
+  '@dynamic-labs/ethereum-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.58.6(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      viem: 2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      viem: 2.58.6(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
     transitivePeerDependencies:
       - '@dynamic-labs-wallet/primitives'
       - '@react-native-async-storage/async-storage'
@@ -7971,29 +7986,29 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@dynamic-labs/ethereum-gasless-core@4.102.0(viem@2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
+  '@dynamic-labs/ethereum-gasless-core@4.106.0(viem@2.58.6(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      viem: 2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      viem: 2.58.6(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
 
-  '@dynamic-labs/ethereum@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
+  '@dynamic-labs/ethereum@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
     dependencies:
       '@coinbase/wallet-sdk': 4.3.7(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
-      '@dynamic-labs-connectors/base-account-evm': 4.7.1(@dynamic-labs/ethereum-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)))(@dynamic-labs/wallet-connector-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(@types/react@19.1.11)(bufferutil@4.0.9)(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
-      '@dynamic-labs-connectors/metamask-evm': 4.7.1(@dynamic-labs/ethereum-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)))(@dynamic-labs/ethereum@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76))(@dynamic-labs/wallet-connector-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/embedded-wallet-evm': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
-      '@dynamic-labs/ethereum-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/waas-evm': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connect': 4.102.0(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs-connectors/base-account-evm': 4.7.1(@dynamic-labs/ethereum-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)))(@dynamic-labs/wallet-connector-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(@types/react@19.1.11)(bufferutil@4.0.9)(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
+      '@dynamic-labs-connectors/metamask-evm': 4.7.1(@dynamic-labs/ethereum-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)))(@dynamic-labs/ethereum@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76))(@dynamic-labs/wallet-connector-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/embedded-wallet-evm': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
+      '@dynamic-labs/ethereum-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/waas-evm': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connect': 4.106.0(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@walletconnect/ethereum-provider': 2.23.2(@types/react@19.1.11)(bufferutil@4.0.9)(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
       buffer: 6.0.3
       eventemitter3: 5.0.1
@@ -8026,6 +8041,8 @@ snapshots:
       - fastestsmallesttextencoderdecoder
       - immer
       - ioredis
+      - mppx
+      - preact-render-to-string
       - react
       - react-dom
       - react-native
@@ -8039,10 +8056,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@dynamic-labs/iconic@4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)':
+  '@dynamic-labs/iconic@4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
       react: 19.1.1
       react-dom: 19.1.1(react@19.1.1)
       sharp: 0.35.5(@types/node@22.13.4)
@@ -8050,9 +8067,9 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@dynamic-labs/locale@4.102.0(react-dom@19.1.1(react@19.1.1))(react@19.1.1)':
+  '@dynamic-labs/locale@4.106.0(react-dom@19.1.1(react@19.1.1))(react@19.1.1)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
+      '@dynamic-labs/assert-package-version': 4.106.0
       i18next: 23.4.6
       react-i18next: 13.5.0(i18next@23.4.6)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
     transitivePeerDependencies:
@@ -8060,7 +8077,7 @@ snapshots:
       - react-dom
       - react-native
 
-  '@dynamic-labs/logger@4.102.0':
+  '@dynamic-labs/logger@4.106.0':
     dependencies:
       eventemitter3: 5.0.1
 
@@ -8077,15 +8094,15 @@ snapshots:
       '@vue/reactivity': 3.5.17
       eventemitter3: 5.0.1
 
-  '@dynamic-labs/multi-wallet@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)':
+  '@dynamic-labs/multi-wallet@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       tslib: 2.4.1
     transitivePeerDependencies:
       - '@dynamic-labs-wallet/primitives'
@@ -8104,32 +8121,36 @@ snapshots:
 
   '@dynamic-labs/redaction@1.1.0': {}
 
-  '@dynamic-labs/rpc-providers@4.102.0':
+  '@dynamic-labs/rpc-providers@4.106.0':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/types': 4.102.0
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/types': 4.106.0
 
   '@dynamic-labs/sdk-api-core@0.104.0': {}
 
+  '@dynamic-labs/sdk-api-core@0.134.0': {}
+
+  '@dynamic-labs/sdk-api-core@0.142.0': {}
+
   '@dynamic-labs/sdk-api-core@0.50.0': {}
 
-  '@dynamic-labs/sdk-react-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)':
+  '@dynamic-labs/sdk-react-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)':
     dependencies:
-      '@dynamic-labs-sdk/client': 1.41.0(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs-wallet/browser-wallet-client': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
-      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/iconic': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/locale': 4.102.0(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/multi-wallet': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/store': 4.102.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs-sdk/client': 1.48.0(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs-wallet/browser-wallet-client': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/iconic': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/locale': 4.106.0(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/multi-wallet': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/store': 4.106.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@hcaptcha/react-hcaptcha': 1.4.4(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
       '@marsidev/react-turnstile': 1.5.2(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
       '@thumbmarkjs/thumbmarkjs': 0.16.0
@@ -8159,15 +8180,15 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@dynamic-labs/solana-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)':
+  '@dynamic-labs/solana-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@solana/spl-token': 0.4.14(@solana/web3.js@1.98.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(typescript@5.4.5)(utf-8-validate@5.0.10)
       '@solana/web3.js': 1.98.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)
       eventemitter3: 5.0.1
@@ -8189,29 +8210,29 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@dynamic-labs/solana@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
+  '@dynamic-labs/solana@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
     dependencies:
-      '@dynamic-labs-connectors/metamask-solana': 4.7.1(@dynamic-labs/solana-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10))(@dynamic-labs/wallet-connector-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(@solana/web3.js@1.98.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/embedded-wallet-solana': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/solana-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/waas-svm': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connect': 4.102.0(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs-connectors/metamask-solana': 4.7.1(@dynamic-labs/solana-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10))(@dynamic-labs/wallet-connector-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10))(@solana/web3.js@1.98.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10))(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/embedded-wallet-solana': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/solana-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/waas-svm': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connect': 4.106.0(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@solana/web3.js': 1.98.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)
       '@wallet-standard/app': 1.0.1
       '@wallet-standard/base': 1.0.1
       '@wallet-standard/experimental-features': 0.1.1
       '@wallet-standard/features': 1.0.3
-      '@walletconnect/sign-client': 2.21.5(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
-      '@walletconnect/types': 2.21.5
-      '@walletconnect/utils': 2.21.5(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@walletconnect/sign-client': 2.21.10(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@walletconnect/types': 2.21.10
+      '@walletconnect/utils': 2.21.10(typescript@5.4.5)(zod@3.25.76)
       bs58: 5.0.0
       eventemitter3: 5.0.1
       tweetnacl: 1.0.3
@@ -8254,21 +8275,21 @@ snapshots:
       - viem
       - zod
 
-  '@dynamic-labs/store@4.102.0':
+  '@dynamic-labs/store@4.106.0':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
 
-  '@dynamic-labs/sui-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)':
+  '@dynamic-labs/sui-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@mysten/sui': 1.45.2(typescript@5.4.5)
       '@mysten/wallet-standard': 0.19.9(typescript@5.4.5)
       text-encoding: 0.7.0
@@ -8290,17 +8311,17 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@dynamic-labs/ton@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
+  '@dynamic-labs/ton@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
     dependencies:
-      '@dynamic-labs-sdk/client': 1.41.0(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/waas': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs-sdk/client': 1.48.0(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/waas': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@ton/core': 0.62.0(@ton/crypto@3.3.0)
       '@ton/crypto': 3.3.0
       '@ton/ton': 16.0.0(@ton/core@0.62.0(@ton/crypto@3.3.0))(@ton/crypto@3.3.0)
@@ -8327,13 +8348,13 @@ snapshots:
       - utf-8-validate
       - viem
 
-  '@dynamic-labs/tron@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
+  '@dynamic-labs/tron@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@tronweb3/tronwallet-abstract-adapter': 1.1.10(bufferutil@4.0.9)(utf-8-validate@5.0.10)
       '@tronweb3/tronwallet-adapters': 1.2.17(@types/react@19.1.11)(bufferutil@4.0.9)(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
       tronweb: 6.5.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
@@ -8361,6 +8382,7 @@ snapshots:
       - debug
       - encoding
       - ioredis
+      - preact-render-to-string
       - react
       - react-dom
       - react-native
@@ -8373,22 +8395,22 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@dynamic-labs/types@4.102.0':
+  '@dynamic-labs/types@4.106.0':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
 
   '@dynamic-labs/types@5.12.4':
     dependencies:
       '@dynamic-labs/assert-package-version': 5.12.4
       '@dynamic-labs/sdk-api-core': 0.104.0
 
-  '@dynamic-labs/utils@4.102.0':
+  '@dynamic-labs/utils@4.106.0':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/types': 4.102.0
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/types': 4.106.0
       buffer: 6.0.3
       eventemitter3: 5.0.1
       tldts: 6.0.16
@@ -8403,18 +8425,18 @@ snapshots:
       eventemitter3: 5.0.1
       tldts: 6.0.16
 
-  '@dynamic-labs/waas-evm@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
+  '@dynamic-labs/waas-evm@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/ethereum-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/ethereum-gasless-core': 4.102.0(viem@2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/waas': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      viem: 2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/ethereum-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.58.6(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/ethereum-gasless-core': 4.106.0(viem@2.58.6(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/waas': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.58.6(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      viem: 2.58.6(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
     transitivePeerDependencies:
       - '@dynamic-labs-wallet/primitives'
       - '@gql.tada/svelte-support'
@@ -8425,6 +8447,7 @@ snapshots:
       - debug
       - encoding
       - fastestsmallesttextencoderdecoder
+      - mppx
       - react
       - react-dom
       - react-native
@@ -8436,21 +8459,22 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@dynamic-labs/waas-svm@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
+  '@dynamic-labs/waas-svm@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/embedded-wallet-solana': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/solana-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/waas': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/embedded-wallet-solana': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/solana-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/waas': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@solana/web3.js': 1.98.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)
       bs58: 5.0.0
       eventemitter3: 5.0.1
+      tweetnacl: 1.0.3
     transitivePeerDependencies:
       - '@dynamic-labs-wallet/primitives'
       - '@gql.tada/svelte-support'
@@ -8473,21 +8497,21 @@ snapshots:
       - viem
       - zod
 
-  '@dynamic-labs/waas@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
+  '@dynamic-labs/waas@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
     dependencies:
-      '@dynamic-labs-sdk/client': 1.41.0(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs-wallet/browser-wallet-client': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
-      '@dynamic-labs-wallet/core': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
-      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/ethereum-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/solana-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
-      '@dynamic-labs/sui-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs-sdk/client': 1.48.0(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs-wallet/browser-wallet-client': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      '@dynamic-labs-wallet/core': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/ethereum-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/solana-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
+      '@dynamic-labs/sui-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
     transitivePeerDependencies:
       - '@dynamic-labs-wallet/primitives'
       - '@gql.tada/svelte-support'
@@ -8509,21 +8533,21 @@ snapshots:
       - utf-8-validate
       - viem
 
-  '@dynamic-labs/waas@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
+  '@dynamic-labs/waas@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.58.6(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))':
     dependencies:
-      '@dynamic-labs-sdk/client': 1.41.0(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs-wallet/browser-wallet-client': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
-      '@dynamic-labs-wallet/core': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
-      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/ethereum-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/solana-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
-      '@dynamic-labs/sui-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs-sdk/client': 1.48.0(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs-wallet/browser-wallet-client': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      '@dynamic-labs-wallet/core': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/ethereum-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.58.6(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/solana-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(fastestsmallesttextencoderdecoder@1.0.22)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
+      '@dynamic-labs/sui-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
     transitivePeerDependencies:
       - '@dynamic-labs-wallet/primitives'
       - '@gql.tada/svelte-support'
@@ -8545,27 +8569,27 @@ snapshots:
       - utf-8-validate
       - viem
 
-  '@dynamic-labs/wagmi-connector@4.102.0(25922e7f5c64961cf8832ee3c8f60894)':
+  '@dynamic-labs/wagmi-connector@4.106.0(428faa60b19e2fe279057a5af82b6426)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/ethereum-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-react-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/wallet-connector-core': 4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/ethereum-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-react-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(@types/react@19.1.11)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/wallet-connector-core': 4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
       '@wagmi/core': 2.17.3(@tanstack/query-core@5.66.4)(@types/react@19.1.11)(react@19.1.1)(typescript@5.4.5)(use-sync-external-store@1.4.0(react@19.1.1))(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))
       eventemitter3: 5.0.1
       react: 19.1.1
       viem: 2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
       wagmi: 2.15.6(@tanstack/query-core@5.66.4)(@tanstack/react-query@5.66.9(react@19.1.1))(@types/react@19.1.11)(bufferutil@4.0.9)(react@19.1.1)(typescript@5.4.5)(utf-8-validate@5.0.10)(viem@2.29.4(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76))(zod@3.25.76)
 
-  '@dynamic-labs/wallet-book@4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)':
+  '@dynamic-labs/wallet-book@4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/iconic': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/iconic': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
       eventemitter3: 5.0.1
       react: 19.1.1
       react-dom: 19.1.1(react@19.1.1)
@@ -8574,12 +8598,12 @@ snapshots:
     transitivePeerDependencies:
       - '@types/node'
 
-  '@dynamic-labs/wallet-connect@4.102.0(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
+  '@dynamic-labs/wallet-connect@4.106.0(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
       '@walletconnect/keyvaluestorage': 1.1.1
-      '@walletconnect/sign-client': 2.21.5(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@walletconnect/sign-client': 2.21.10(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -8604,19 +8628,19 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@dynamic-labs/wallet-connector-core@4.102.0(@dynamic-labs-wallet/primitives@1.1.43)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)':
+  '@dynamic-labs/wallet-connector-core@4.106.0(@dynamic-labs-wallet/primitives@1.1.57)(@types/node@22.13.4)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)':
     dependencies:
-      '@dynamic-labs-sdk/client': 1.41.0(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
-      '@dynamic-labs-wallet/browser-wallet-client': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
-      '@dynamic-labs-wallet/core': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
-      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.43)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
-      '@dynamic-labs/rpc-providers': 4.102.0
-      '@dynamic-labs/sdk-api-core': 0.104.0
-      '@dynamic-labs/types': 4.102.0
-      '@dynamic-labs/utils': 4.102.0
-      '@dynamic-labs/wallet-book': 4.102.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
+      '@dynamic-labs-sdk/client': 1.48.0(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)(utf-8-validate@5.0.10)
+      '@dynamic-labs-wallet/browser-wallet-client': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      '@dynamic-labs-wallet/core': 1.1.43(@dynamic-labs-wallet/forward-mpc-client@2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      '@dynamic-labs-wallet/forward-mpc-client': 2.0.2(@dynamic-labs-wallet/primitives@1.1.57)(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
+      '@dynamic-labs/rpc-providers': 4.106.0
+      '@dynamic-labs/sdk-api-core': 0.142.0
+      '@dynamic-labs/types': 4.106.0
+      '@dynamic-labs/utils': 4.106.0
+      '@dynamic-labs/wallet-book': 4.106.0(@types/node@22.13.4)(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
       eventemitter3: 5.0.1
     transitivePeerDependencies:
       - '@dynamic-labs-wallet/primitives'
@@ -8633,10 +8657,10 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@dynamic-labs/webauthn@4.102.0':
+  '@dynamic-labs/webauthn@4.106.0':
     dependencies:
-      '@dynamic-labs/assert-package-version': 4.102.0
-      '@dynamic-labs/logger': 4.102.0
+      '@dynamic-labs/assert-package-version': 4.106.0
+      '@dynamic-labs/logger': 4.106.0
       '@simplewebauthn/browser': 13.1.0
       '@simplewebauthn/types': 12.0.0
 
@@ -9052,12 +9076,10 @@ snapshots:
 
   '@hpke/chacha20poly1305@1.6.1':
     dependencies:
-      '@hpke/common': 1.7.1
+      '@hpke/common': 1.10.1
       '@noble/ciphers': 1.3.0
 
   '@hpke/common@1.10.1': {}
-
-  '@hpke/common@1.7.1': {}
 
   '@hpke/core@1.9.0':
     dependencies:
@@ -9065,13 +9087,13 @@ snapshots:
 
   '@hpke/dhkem-x25519@1.6.1':
     dependencies:
-      '@hpke/common': 1.7.1
+      '@hpke/common': 1.10.1
       '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
 
   '@hpke/dhkem-x448@1.6.1':
     dependencies:
-      '@hpke/common': 1.7.1
+      '@hpke/common': 1.10.1
       '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
 
@@ -9345,7 +9367,7 @@ snapshots:
       buffer: 6.0.3
       cross-fetch: 4.1.0
       eciesjs: 0.4.17
-      eventemitter3: 5.0.1
+      eventemitter3: 5.0.4
       pako: 2.1.0
       uuid: 11.1.1
       ws: 8.21.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
@@ -11707,10 +11729,11 @@ snapshots:
       '@tronweb3/tronwallet-abstract-adapter': 1.1.13(bufferutil@4.0.9)(utf-8-validate@5.0.10)
       buffer: 6.0.3
       eventemitter3: 4.0.7
-      preact: 10.26.2
+      preact: 10.29.8
     transitivePeerDependencies:
       - bufferutil
       - debug
+      - preact-render-to-string
       - supports-color
       - utf-8-validate
 
@@ -11836,6 +11859,7 @@ snapshots:
       - debug
       - encoding
       - ioredis
+      - preact-render-to-string
       - react
       - supports-color
       - typescript
@@ -12378,7 +12402,7 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@walletconnect/core@2.21.5(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
+  '@walletconnect/core@2.21.10(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
     dependencies:
       '@walletconnect/heartbeat': 1.2.2
       '@walletconnect/jsonrpc-provider': 1.0.14
@@ -12391,8 +12415,8 @@ snapshots:
       '@walletconnect/relay-auth': 1.1.0
       '@walletconnect/safe-json': 1.0.2
       '@walletconnect/time': 1.0.2
-      '@walletconnect/types': 2.21.5
-      '@walletconnect/utils': 2.21.5(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@walletconnect/types': 2.21.10
+      '@walletconnect/utils': 2.21.10(typescript@5.4.5)(zod@3.25.76)
       '@walletconnect/window-getters': 1.0.1
       es-toolkit: 1.39.3
       events: 3.3.0
@@ -12832,16 +12856,16 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@walletconnect/sign-client@2.21.5(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
+  '@walletconnect/sign-client@2.21.10(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
     dependencies:
-      '@walletconnect/core': 2.21.5(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@walletconnect/core': 2.21.10(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
       '@walletconnect/events': 1.0.1
       '@walletconnect/heartbeat': 1.2.2
       '@walletconnect/jsonrpc-utils': 1.0.8
       '@walletconnect/logger': 2.1.2
       '@walletconnect/time': 1.0.2
-      '@walletconnect/types': 2.21.5
-      '@walletconnect/utils': 2.21.5(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@walletconnect/types': 2.21.10
+      '@walletconnect/utils': 2.21.10(typescript@5.4.5)(zod@3.25.76)
       events: 3.3.0
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -13032,7 +13056,7 @@ snapshots:
       - ioredis
       - uploadthing
 
-  '@walletconnect/types@2.21.5':
+  '@walletconnect/types@2.21.10':
     dependencies:
       '@walletconnect/events': 1.0.1
       '@walletconnect/heartbeat': 1.2.2
@@ -13425,11 +13449,11 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@walletconnect/utils@2.21.5(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
+  '@walletconnect/utils@2.21.10(typescript@5.4.5)(zod@3.25.76)':
     dependencies:
       '@msgpack/msgpack': 3.1.2
       '@noble/ciphers': 1.3.0
-      '@noble/curves': 1.9.2
+      '@noble/curves': 1.9.7
       '@noble/hashes': 1.8.0
       '@scure/base': 1.2.6
       '@walletconnect/jsonrpc-utils': 1.0.8
@@ -13438,15 +13462,14 @@ snapshots:
       '@walletconnect/relay-auth': 1.1.0
       '@walletconnect/safe-json': 1.0.2
       '@walletconnect/time': 1.0.2
-      '@walletconnect/types': 2.21.5
+      '@walletconnect/types': 2.21.10
       '@walletconnect/window-getters': 1.0.1
       '@walletconnect/window-metadata': 1.0.1
       blakejs: 1.2.1
       bs58: 6.0.0
       detect-browser: 5.3.0
-      query-string: 7.1.3
+      ox: 0.9.3(typescript@5.4.5)(zod@3.25.76)
       uint8arrays: 3.1.1
-      viem: 2.31.0(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -13463,12 +13486,10 @@ snapshots:
       - '@vercel/blob'
       - '@vercel/kv'
       - aws4fetch
-      - bufferutil
       - db0
       - ioredis
       - typescript
       - uploadthing
-      - utf-8-validate
       - zod
 
   '@walletconnect/utils@2.21.7(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76)':
@@ -13910,7 +13931,7 @@ snapshots:
       bech32: 2.0.0
       sha256-uint8array: 0.10.7
 
-  bitcoinjs-lib@6.1.5:
+  bitcoinjs-lib@6.1.9:
     dependencies:
       '@noble/hashes': 1.8.0
       bech32: 2.0.0
@@ -13919,7 +13940,7 @@ snapshots:
       typeforce: 1.18.0
       varuint-bitcoin: 1.1.2
 
-  bitcoinjs-lib@7.0.1(typescript@5.4.5):
+  bitcoinjs-lib@7.0.2(typescript@5.4.5):
     dependencies:
       '@noble/hashes': 1.8.0
       bech32: 2.0.0
@@ -15171,7 +15192,7 @@ snapshots:
   hpke-js@1.6.1:
     dependencies:
       '@hpke/chacha20poly1305': 1.6.1
-      '@hpke/common': 1.7.1
+      '@hpke/common': 1.10.1
       '@hpke/core': 1.9.0
       '@hpke/dhkem-x25519': 1.6.1
       '@hpke/dhkem-x448': 1.6.1
@@ -16026,21 +16047,6 @@ snapshots:
       object-keys: 1.1.1
       safe-push-apply: 1.0.0
 
-  ox@0.12.4(typescript@5.4.5)(zod@3.25.76):
-    dependencies:
-      '@adraffy/ens-normalize': 1.11.1
-      '@noble/ciphers': 1.3.0
-      '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
-      '@scure/bip32': 1.7.0
-      '@scure/bip39': 1.6.0
-      abitype: 1.2.3(typescript@5.4.5)(zod@3.25.76)
-      eventemitter3: 5.0.1
-    optionalDependencies:
-      typescript: 5.4.5
-    transitivePeerDependencies:
-      - zod
-
   ox@0.14.29(typescript@5.4.5)(zod@3.22.4):
     dependencies:
       '@adraffy/ens-normalize': 1.11.1
@@ -16057,6 +16063,21 @@ snapshots:
       - zod
 
   ox@0.14.29(typescript@5.4.5)(zod@3.25.76):
+    dependencies:
+      '@adraffy/ens-normalize': 1.11.1
+      '@noble/ciphers': 1.3.0
+      '@noble/curves': 1.9.1
+      '@noble/hashes': 1.8.0
+      '@scure/bip32': 1.7.0
+      '@scure/bip39': 1.6.0
+      abitype: 1.2.3(typescript@5.4.5)(zod@3.25.76)
+      eventemitter3: 5.0.1
+    optionalDependencies:
+      typescript: 5.4.5
+    transitivePeerDependencies:
+      - zod
+
+  ox@0.14.67(typescript@5.4.5)(zod@3.25.76):
     dependencies:
       '@adraffy/ens-normalize': 1.11.1
       '@noble/ciphers': 1.3.0
@@ -17061,7 +17082,7 @@ snapshots:
 
   tree-kill@1.2.2: {}
 
-  tronweb@5.1.0:
+  tronweb@5.1.0(bufferutil@4.0.9)(utf-8-validate@5.0.10):
     dependencies:
       '@babel/runtime': 7.26.10
       '@tronweb3/google-protobuf': 3.21.4
@@ -17412,23 +17433,6 @@ snapshots:
       - utf-8-validate
       - zod
 
-  viem@2.46.3(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76):
-    dependencies:
-      '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
-      '@scure/bip32': 1.7.0
-      '@scure/bip39': 1.6.0
-      abitype: 1.2.3(typescript@5.4.5)(zod@3.25.76)
-      isows: 1.0.7(ws@8.18.3(bufferutil@4.0.9)(utf-8-validate@5.0.10))
-      ox: 0.12.4(typescript@5.4.5)(zod@3.25.76)
-      ws: 8.18.3(bufferutil@4.0.9)(utf-8-validate@5.0.10)
-    optionalDependencies:
-      typescript: 5.4.5
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
-      - zod
-
   viem@2.52.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.22.4):
     dependencies:
       '@noble/curves': 1.9.1
@@ -17456,6 +17460,40 @@ snapshots:
       isows: 1.0.7(ws@8.20.1(bufferutil@4.0.9)(utf-8-validate@5.0.10))
       ox: 0.14.29(typescript@5.4.5)(zod@3.25.76)
       ws: 8.20.1(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+    optionalDependencies:
+      typescript: 5.4.5
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+      - zod
+
+  viem@2.54.2(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76):
+    dependencies:
+      '@noble/curves': 1.9.1
+      '@noble/hashes': 1.8.0
+      '@scure/bip32': 1.7.0
+      '@scure/bip39': 1.6.0
+      abitype: 1.2.3(typescript@5.4.5)(zod@3.25.76)
+      isows: 1.0.7(ws@8.21.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      ox: 0.14.29(typescript@5.4.5)(zod@3.25.76)
+      ws: 8.21.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
+    optionalDependencies:
+      typescript: 5.4.5
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+      - zod
+
+  viem@2.58.6(bufferutil@4.0.9)(typescript@5.4.5)(utf-8-validate@5.0.10)(zod@3.25.76):
+    dependencies:
+      '@noble/curves': 1.9.1
+      '@noble/hashes': 1.8.0
+      '@scure/bip32': 1.7.0
+      '@scure/bip39': 1.6.0
+      abitype: 1.2.3(typescript@5.4.5)(zod@3.25.76)
+      isows: 1.0.7(ws@8.21.0(bufferutil@4.0.9)(utf-8-validate@5.0.10))
+      ox: 0.14.67(typescript@5.4.5)(zod@3.25.76)
+      ws: 8.21.0(bufferutil@4.0.9)(utf-8-validate@5.0.10)
     optionalDependencies:
       typescript: 5.4.5
     transitivePeerDependencies:
@@ -17783,6 +17821,8 @@ snapshots:
   zod@3.25.76: {}
 
   zod@4.0.5: {}
+
+  zod@4.6.6: {}
 
   zod@4.6.7:
     optional: true
