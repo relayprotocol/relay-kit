@@ -1,6 +1,7 @@
 import {
   getClient,
   LogLevel,
+  TransactionFailedError,
   type AdaptedWallet,
   type LvmReceipt
 } from '@relayprotocol/relay-sdk'
@@ -157,7 +158,8 @@ const pollLighterTransaction = async (
       ) {
         const label =
           numericStatus === LIGHTER_TX_STATUS.FAILED ? 'failed' : 'rejected'
-        throw new Error(
+        throw new TransactionFailedError(
+          txHash,
           `Lighter transaction ${label}: ${tx.message ?? 'unknown error'}`
         )
       }

@@ -1,7 +1,8 @@
 import {
   type AdaptedWallet,
   LogLevel,
-  getClient
+  getClient,
+  TransactionFailedError
 } from '@relayprotocol/relay-sdk'
 import { TonClient } from '@ton/ton'
 import {
@@ -155,7 +156,10 @@ export const adaptTonWallet = (
               ['TON transaction failed', match.description],
               LogLevel.Verbose
             )
-            throw new Error('TON transaction failed')
+            throw new TransactionFailedError(
+              externalMessageHash,
+              'TON transaction failed'
+            )
           }
           return { hash: match.hash, lt: match.lt }
         }

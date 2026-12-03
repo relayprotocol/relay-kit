@@ -24,6 +24,7 @@ import {
   SolverStatusTimeoutError,
   TransactionConfirmationError
 } from '../errors/index.js'
+import { FAILURE_STATUS_GRACE_MS } from './executeSteps/websocketHandlers.js'
 import { getApiKeyHeader, resolveApiUrl } from './apiKey.js'
 import { repeatUntilOk } from '../utils/repeatUntilOk.js'
 import {
@@ -65,7 +66,7 @@ export async function sendTransactionSafely(
   setCheckStatus?: (
     checkStatus: NonNullable<Execute['steps'][0]['items']>[0]['checkStatus']
   ) => void,
-  statusControl?: { lastKnownStatus?: string }
+  statusControl?: { lastKnownStatus?: string; abortReceiptWait?: () => void }
 ) {
   const client = getClient()
   try {
@@ -99,8 +100,18 @@ export async function sendTransactionSafely(
     client.maxPollingAttemptsBeforeTimeout ??
     (2.5 * 60 * 1000) / pollingInterval // default to 2 minutes and 30 seconds worth of attempts
   let waitingForConfirmation = true
+  let receiptWaitFailed = false
+  let onReceiptWaitFailed = () => {}
+  const receiptWaitFailedPromise = new Promise<void>(
+    (resolve) => (onReceiptWaitFailed = resolve)
+  )
   let attemptCount = 0
   let txHash: string | undefined
+  const isUnseen = (status?: string) =>
+    !status || ['waiting', 'unknown'].includes(status)
+  const isSettledByWebsocket = () =>
+    Boolean(onWebsocketFailed) &&
+    ['success', 'refund'].includes(statusControl?.lastKnownStatus ?? '')
 
   // Check if batching txs is supported and if there are multiple items to batch
   const isBatchTransaction = Boolean(
@@ -167,6 +178,7 @@ export async function sendTransactionSafely(
   setTxHashes([
     { txHash: txHash, chainId: chainId, isBatchTx: isBatchTransaction }
   ])
+  const statusDeadline = Date.now() + maximumAttempts * pollingInterval
 
   //Set up internal functions
   const validate = (res: AxiosResponse<any, any>) => {
@@ -269,6 +281,77 @@ export async function sendTransactionSafely(
     return false
   }
 
+  const fetchStatus = (endpoint: string) => {
+    // Override v2 status endpoint to v3 to get 'submitted' status
+    if (endpoint.includes('/intents/status') && !endpoint.includes('/v3')) {
+      endpoint = endpoint.replace('/intents/status', '/intents/status/v3')
+    }
+
+    if (
+      client.source &&
+      !endpoint.includes('referrer') &&
+      check?.method === 'GET'
+    ) {
+      endpoint = endpoint.includes('?')
+        ? `${endpoint}&referrer=${client.source}`
+        : `${endpoint}?referrer=${client.source}`
+    }
+    return axios.request({
+      url: resolveApiUrl(request.baseURL!, endpoint),
+      method: check?.method,
+      headers: {
+        ...getApiKeyHeader(client, request.baseURL),
+        ...headers
+      }
+    })
+  }
+
+  // While the websocket is up, a failed receipt wait doesn't start polling.
+  // Once the polling window has passed, check the status: fail if Relay hasn't
+  // seen the deposit, fall through to polling to apply a final status or after
+  // a failed request, and otherwise keep waiting on the websocket. A failure
+  // status can still change, so it is rechecked once after the websocket's
+  // failure grace period unless the websocket reports in the meantime.
+  let depositNotSeen = false
+  const checkDepositAfterReceiptFailure = async () => {
+    await receiptWaitFailedPromise
+    await new Promise((resolve) =>
+      setTimeout(resolve, Math.max(0, statusDeadline - Date.now()))
+    )
+    for (let attempt = 0; attempt < 2; attempt++) {
+      if (!isUnseen(statusControl?.lastKnownStatus)) {
+        return new Promise<never>(() => {})
+      }
+      const status = check?.endpoint
+        ? await fetchStatus(check.endpoint).then(
+            (res) => res.data?.status,
+            () => 'error'
+          )
+        : 'error'
+      // The websocket may have reported the deposit while the request was in flight
+      if (!isUnseen(statusControl?.lastKnownStatus)) {
+        return new Promise<never>(() => {})
+      }
+      if (isUnseen(status)) {
+        depositNotSeen = true
+        return
+      }
+      if (['success', 'refund', 'error'].includes(status)) {
+        return
+      }
+      if (status !== 'failure') {
+        return new Promise<never>(() => {})
+      }
+      // A second failure falls through to polling, which fails the step
+      if (attempt === 1) {
+        return
+      }
+      await new Promise((resolve) =>
+        setTimeout(resolve, FAILURE_STATUS_GRACE_MS)
+      )
+    }
+  }
+
   // Poll the confirmation url to confirm the transaction went through
   const pollForConfirmation = async (receiptController?: AbortController) => {
     isValidating?.()
@@ -276,7 +359,10 @@ export async function sendTransactionSafely(
     // If websocket is enabled, wait for it to fail before falling back to polling
     if (onWebsocketFailed) {
       try {
-        await onWebsocketFailed()
+        await Promise.race([
+          onWebsocketFailed(),
+          checkDepositAfterReceiptFailure()
+        ])
         client.log(['WebSocket failed, starting polling'], LogLevel.Verbose)
       } catch (e) {
         client.log(
@@ -285,6 +371,13 @@ export async function sendTransactionSafely(
         )
         return
       }
+      if (depositNotSeen) {
+        throw new DepositTransactionTimeoutError(
+          txHash as Address,
+          step.requestId ?? '',
+          1
+        )
+      }
     }
 
     // Start polling
@@ -292,38 +385,15 @@ export async function sendTransactionSafely(
       waitingForConfirmation &&
       attemptCount < maximumAttempts &&
       !transactionCancelled &&
-      !confirmationError
+      !confirmationError &&
+      !isSettledByWebsocket()
     ) {
       client.log(['Polling for confirmation'], LogLevel.Verbose)
 
       let res: AxiosResponse<any, any> | undefined
       if (check?.endpoint) {
-        let endpoint = check?.endpoint
-
-        // Override v2 status endpoint to v3 to get 'submitted' status
-        if (endpoint.includes('/intents/status') && !endpoint.includes('/v3')) {
-          endpoint = endpoint.replace('/intents/status', '/intents/status/v3')
-        }
-
-        if (
-          client.source &&
-          !endpoint.includes('referrer') &&
-          check?.method === 'GET'
-        ) {
-          endpoint = endpoint.includes('?')
-            ? `${endpoint}&referrer=${client.source}`
-            : `${endpoint}?referrer=${client.source}`
-        }
-        const checkUrl = resolveApiUrl(request.baseURL!, endpoint)
         try {
-          res = await axios.request({
-            url: checkUrl,
-            method: check?.method,
-            headers: {
-              ...getApiKeyHeader(client, request.baseURL),
-              ...headers
-            }
-          })
+          res = await fetchStatus(check.endpoint)
         } catch (e) {
           getClient()?.log(
             ['Execute Steps: Polling for confirmation api error', e],
@@ -341,8 +411,13 @@ export async function sendTransactionSafely(
         }
       }
 
-      if (res?.data?.status === 'pending' && waitingForConfirmation) {
-        //we can now abort checking for the receipt as we know it's complete by the backend
+      // Drop responses that arrive after the websocket settled the request
+      if (isSettledByWebsocket()) {
+        break
+      }
+
+      if (!isUnseen(res?.data?.status) && waitingForConfirmation) {
+        // Relay has seen the deposit, so its status decides the outcome
         receiptController?.abort()
       }
 
@@ -381,9 +456,18 @@ export async function sendTransactionSafely(
     return true
   }
 
-  const waitForTransaction = () => {
+  const waitForTransaction = (deferToStatusCheck = false) => {
     const controller = new AbortController()
     const signal = controller.signal
+
+    // Websocket updates abort the receipt wait once Relay has seen the deposit
+    const abortReceiptWait = () => controller.abort()
+    if (deferToStatusCheck && statusControl) {
+      statusControl.abortReceiptWait = abortReceiptWait
+      if (onWebsocketFailed && !isUnseen(statusControl.lastKnownStatus)) {
+        controller.abort()
+      }
+    }
 
     return {
       promise: wallet
@@ -431,7 +515,8 @@ export async function sendTransactionSafely(
             }
             transactionCancelled = true
             getClient()?.log(['Transaction cancelled'], LogLevel.Verbose)
-          }
+          },
+          signal
         )
         .then((data) => {
           if (signal.aborted) {
@@ -472,6 +557,23 @@ export async function sendTransactionSafely(
             return
           }
 
+          // Unless the wallet confirmed the transaction failed on-chain, a receipt
+          // error is an RPC problem and the status check decides the outcome
+          if (
+            deferToStatusCheck &&
+            !receipt &&
+            error?.name !== 'TransactionFailedError' &&
+            error?.message !== 'Transaction cancelled'
+          ) {
+            receiptWaitFailed = true
+            onReceiptWaitFailed()
+            getClient()?.log(
+              ['Receipt wait failed, waiting on status check', error],
+              LogLevel.Warn
+            )
+            return
+          }
+
           let tenderlyError: TenderlyErrorInfo | null = null
 
           if (receipt && (receipt as TransactionReceipt).transactionHash) {
@@ -494,6 +596,11 @@ export async function sendTransactionSafely(
               tenderlyError
             )
           }
+        })
+        .finally(() => {
+          if (statusControl?.abortReceiptWait === abortReceiptWait) {
+            statusControl.abortReceiptWait = undefined
+          }
         }),
       controller
     }
@@ -514,14 +621,18 @@ export async function sendTransactionSafely(
     step.id === 'approve' ||
     details?.currencyOut?.currency?.chainId === 8253038
   ) {
-    await waitForTransaction().promise
+    await waitForTransaction(step.id !== 'approve' && Boolean(check?.endpoint))
+      .promise
     await pollForConfirmation()
   } else {
     const { promise: receiptPromise, controller: receiptController } =
-      waitForTransaction()
+      waitForTransaction(Boolean(check?.endpoint))
     const confirmationPromise = pollForConfirmation(receiptController)
 
     await Promise.race([receiptPromise, confirmationPromise])
+    if (receiptWaitFailed) {
+      await confirmationPromise
+    }
     // Same-chain intents (deposit) still need a solver fill, so only atomic
     // same-chain steps are complete once the origin receipt lands.
     const isSameChainAtomic =
@@ -529,7 +640,8 @@ export async function sendTransactionSafely(
       !isSolverFilledStep(step)
 
     if (waitingForConfirmation) {
-      if (!isSameChainAtomic) {
+      // Without a receipt, an aborted wait completes via the status check
+      if (!isSameChainAtomic || receiptController.signal.aborted) {
         await confirmationPromise
       } else {
         waitingForConfirmation = false

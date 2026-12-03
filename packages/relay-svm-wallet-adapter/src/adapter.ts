@@ -11,6 +11,7 @@ import {
 import {
   LogLevel,
   getClient,
+  TransactionFailedError,
   type AdaptedWallet,
   type TransactionStepItem
 } from '@relayprotocol/relay-sdk'
@@ -165,7 +166,10 @@ export const adaptSolanaWallet = (
       })
 
       if (result.value.err) {
-        throw new Error(`Transaction failed: ${result.value.err}`)
+        throw new TransactionFailedError(
+          txHash,
+          `Transaction failed: ${result.value.err}`
+        )
       }
 
       return {

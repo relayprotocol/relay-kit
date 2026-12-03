@@ -2,6 +2,7 @@ import { TronWeb, utils } from 'tronweb'
 import {
   getClient,
   LogLevel,
+  TransactionFailedError,
   type AdaptedWallet
 } from '@relayprotocol/relay-sdk'
 
@@ -126,7 +127,10 @@ export const adaptTronWallet = (
             if (success) {
               return info
             } else {
-              throw new Error(`Transaction reverted: ${result}`)
+              throw new TransactionFailedError(
+                txId,
+                `Transaction reverted: ${result}`
+              )
             }
           }
           // Not enough confs yet — keep polling (even if reverted; caller may still want N confs)
