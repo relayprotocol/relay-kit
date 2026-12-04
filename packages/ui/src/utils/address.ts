@@ -32,8 +32,11 @@ export const isWalletVmTypeCompatible = (
     return true
   }
 
-  // Hyperliquid uses EVM-style addresses/wallets for signing.
-  return chainVmType === 'hypevm' && walletVmType === 'evm'
+  // Hyperliquid and Atlas use EVM-style addresses/wallets for signing.
+  return (
+    (chainVmType === 'hypevm' || chainVmType === 'atlasvm') &&
+    walletVmType === 'evm'
+  )
 }
 
 export const isChainVmTypeSupported = (
@@ -44,7 +47,7 @@ export const isChainVmTypeSupported = (
     return true
   }
 
-  if (chainVmType === 'hypevm') {
+  if (chainVmType === 'hypevm' || chainVmType === 'atlasvm') {
     return supportedWalletVMs.includes('evm')
   }
 
@@ -53,7 +56,7 @@ export const isChainVmTypeSupported = (
   )
 }
 
-// Lighter chains are destination-only, and chains without deposit address
+// Lighter and Atlas chains are destination-only, and chains without deposit address
 // support need a connected wallet VM to be used as the origin
 export const isOriginChainSupported = (
   chain?: RelayChain,
@@ -63,7 +66,7 @@ export const isOriginChainSupported = (
     return true
   }
 
-  if (chain.vmType === 'lvm') {
+  if (chain.vmType === 'lvm' || chain.vmType === 'atlasvm') {
     return false
   }
 
@@ -88,7 +91,12 @@ export const isValidAddress = (
   }
 
   if (address) {
-    if (vmType === 'evm' || vmType === 'hypevm' || !vmType) {
+    if (
+      vmType === 'evm' ||
+      vmType === 'hypevm' ||
+      vmType === 'atlasvm' ||
+      !vmType
+    ) {
       return isAddress(address)
     } else if (vmType === 'svm') {
       if (chainId && connector) {
@@ -182,7 +190,7 @@ export function addressesEqual(
   b?: string
 ): boolean {
   if (!a || !b) return false
-  if (vmType === 'evm' || vmType === 'hypevm') {
+  if (vmType === 'evm' || vmType === 'hypevm' || vmType === 'atlasvm') {
     return a.toLowerCase() === b.toLowerCase()
   }
   return a === b
