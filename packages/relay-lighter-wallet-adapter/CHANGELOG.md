@@ -1,5 +1,12 @@
 # @relayprotocol/relay-lighter-wallet-adapter
 
+## 4.0.12
+
+### Patch Changes
+
+- Updated dependencies [f05b882]
+  - @relayprotocol/relay-sdk@9.0.3
+
 ## 4.0.11
 
 ### Patch Changes

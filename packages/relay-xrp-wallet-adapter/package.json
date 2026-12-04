@@ -1,6 +1,6 @@
 {
     "name": "@relayprotocol/relay-xrp-wallet-adapter",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "description": "An XRP Ledger wallet adapter for use in @relayprotocol/relay-sdk",
     "type": "module",
     "source": "./src/index.ts",
