@@ -28,7 +28,7 @@ export type ExecuteActionParameters = {
 /**
  * Execute crosschain using Relay
  * @param data.quote A Relay quote retrieved using {@link getQuote}
- * @param data.depositGasLimit A gas limit to use in base units (wei, etc)
+ * @param data.depositGasLimit A gas limit to use in base units (wei, etc). Not applied when the wallet batches the approval and deposit (EIP-5792)
  * @param data.wallet Wallet object that adheres to the AdaptedWakket interface or a viem WalletClient
  * @param data.onProgress Callback to update UI state as execution progresses
  * @param abortController Optional AbortController to cancel the execution

@@ -634,10 +634,7 @@ describe('Should test a signature step.', () => {
       step.items?.find((item) => item.status === 'incomplete')
     )
 
-    expect(wallet.handleSignMessageStep).toHaveBeenCalledWith(
-      step?.items?.[0],
-      step
-    )
+    expect(wallet.handleSignMessageStep).toHaveBeenCalledWith(step?.items?.[0], step)
   })
   it('Should post a signature', async () => {
     const signatureStep = bridgeData.steps.find(
@@ -1367,76 +1364,21 @@ describe('Should test atomic batch transactions', () => {
     expect(wallet.handleSendTransactionStep).toHaveBeenCalledTimes(3)
   })
 
-  it.each([
-    { stepOptions: undefined, gasLimitOverrideSupported: true },
-    {
-      stepOptions: { deposit: { gasLimit: '250000' } },
-      gasLimitOverrideSupported: true
-    },
-    {
-      stepOptions: { deposit: { gasLimit: '250000' } },
-      gasLimitOverrideSupported: false
-    }
-  ])(
-    'Should send only the stepOptions gasLimit as an ERC-8132 gasLimitOverride in the batch: %o',
-    async ({ stepOptions, gasLimitOverrideSupported }) => {
-      client = createClient({
-        baseApiUrl: MAINNET_RELAY_API,
-        chains: relayChains
-      })
-      const logSpy = vi.spyOn(client, 'log')
-      const request = vi.fn(async ({ method }: { method: string }) => {
-        if (method === 'eth_chainId') return '0x1'
-        if (method === 'wallet_getCapabilities')
-          return {
-            '0x0': {
-              gasLimitOverride: { supported: gasLimitOverrideSupported }
-            },
-            '0x1': { atomic: { status: 'supported' } }
-          }
-        if (method === 'wallet_sendCalls') return { id: '0x' }
-        return null
-      })
-      const viem = await vi.importActual('viem')
-      //@ts-ignore
-      const walletClient = viem.createWalletClient({
-        account: '0x03508bB71268BBA25ECaCC8F620e01866650532c',
-        chain: mainnet,
-        //@ts-ignore
-        transport: viem.custom({ request })
-      })
-      const depositData = JSON.parse(JSON.stringify(swapWithApproval))
-      depositData.steps[0].items[0].data.gas = '73112'
-      depositData.steps[1].id = 'deposit'
-      depositData.steps[1].items[0].data.gas = '76194'
+  it('Should warn that gasLimit is not applied when batching', async () => {
+    const logSpy = vi.spyOn(client, 'log')
+    swapData.steps[1].id = 'deposit'
 
-      await executeSteps(
-        1,
-        {},
-        adaptViemWallet(walletClient),
-        () => {},
-        depositData,
-        stepOptions
-      )
+    await executeSteps(1, {}, wallet, () => {}, swapData, {
+      deposit: { gasLimit: '250000' }
+    })
 
-      const sendCallsRequests = request.mock.calls.filter(
-        ([{ method }]) => method === 'wallet_sendCalls'
+    expect(wallet.handleBatchTransactionStep).toHaveBeenCalledTimes(1)
+    expect(
+      logSpy.mock.calls.some(([[message]]) =>
+        String(message).includes('gasLimit is not applied')
       )
-      expect(sendCallsRequests).toHaveLength(1)
-      const [{ calls }] = (sendCallsRequests[0][0] as any).params
-      expect(calls).toHaveLength(2)
-      expect(calls[0].capabilities).toBeUndefined()
-      expect(calls[1].capabilities).toEqual(
-        stepOptions
-          ? { gasLimitOverride: { value: '0x3d090', optional: true } }
-          : undefined
-      )
-      const warned = logSpy.mock.calls.some(([[message]]) =>
-        String(message).includes('gasLimitOverride')
-      )
-      expect(warned).toBe(Boolean(stepOptions) && !gasLimitOverrideSupported)
-    }
-  )
+    ).toBe(true)
+  })
 })
 
 describe('Should test WebSocket functionality', () => {

@@ -48,7 +48,6 @@ export type ExecutionStatusControl = {
  * @param newJson - Execute object containing the steps, fees, and details from Relay Quote API. Steps can be legacy steps with `items` or flat quote/v3 and Orders API steps
  * @param stepOptions - Optional configuration for specific steps (e.g., gas limits)
  * @param sharedStatusControl - Optional shared status control object for coordinating WebSocket/polling across recursive calls
- * @param matchedStepOptionIds - stepOptions keys matched by a step so far, shared across recursive calls
  * @returns Promise<Execute> - The final execution result with updated status
  */
 
@@ -65,8 +64,7 @@ export async function executeSteps(
       gasLimit?: string
     }
   },
-  sharedStatusControl?: ExecutionStatusControl,
-  matchedStepOptionIds: Set<string> = new Set()
+  sharedStatusControl?: ExecutionStatusControl
 ): Promise<Execute> {
   const client = getClient()
 
@@ -132,17 +130,6 @@ export async function executeSteps(
 
     json.steps = normalizeSteps(json.steps, json.requestId)
 
-    json.steps.forEach((step) => {
-      const currentStepOptions = stepOptions?.[step.id]
-      if (!currentStepOptions) return
-      matchedStepOptionIds.add(step.id)
-      if (currentStepOptions.gasLimit) {
-        step.items?.forEach((stepItem) => {
-          stepItem.data.gas = currentStepOptions.gasLimit
-        })
-      }
-    })
-
     // Check if step's transactions can be batched and if wallet supports atomic batch (EIP-5792)
     // If so, manipulate steps to batch transactions
     if (canBatchTransactions(json.steps)) {
@@ -151,13 +138,14 @@ export async function executeSteps(
           (await wallet?.supportsAtomicBatch(chainId))
       )
       if (isAtomicBatchSupported) {
-        json.steps.forEach((step) => {
-          if (!stepOptions?.[step.id]?.gasLimit) {
-            step.items?.forEach((stepItem) => {
-              delete stepItem.data.gas
-            })
-          }
-        })
+        if (json.steps.some((step) => stepOptions?.[step.id]?.gasLimit)) {
+          client.log(
+            [
+              'Execute Steps: gasLimit is not applied when transactions are batched'
+            ],
+            LogLevel.Warn
+          )
+        }
         const batchedStep = prepareBatchTransaction(json.steps)
         json.steps = [batchedStep]
       }
@@ -196,17 +184,6 @@ export async function executeSteps(
     // There are no more incomplete steps
     if (incompleteStepIndex === -1) {
       client.log(['Execute Steps: all steps complete'], LogLevel.Verbose)
-      const unmatchedStepIds = Object.keys(stepOptions ?? {}).filter(
-        (stepId) => !matchedStepOptionIds.has(stepId)
-      )
-      if (unmatchedStepIds.length > 0) {
-        client.log(
-          [
-            `Execute Steps: stepOptions ignored, no step matches: ${unmatchedStepIds.join(', ')}`
-          ],
-          LogLevel.Warn
-        )
-      }
       // Clean up WebSocket and failure timeout if execution is complete
       statusControl.closeWebSocket?.()
       clearFailureTimeout(statusControl, client)
@@ -214,6 +191,15 @@ export async function executeSteps(
     }
 
     const step = json.steps[incompleteStepIndex]
+
+    if (stepOptions && stepOptions[step.id]) {
+      const currentStepOptions = stepOptions[step.id]
+      step.items?.forEach((stepItem) => {
+        if (currentStepOptions.gasLimit) {
+          stepItem.data.gas = currentStepOptions.gasLimit
+        }
+      })
+    }
 
     let stepItems = json.steps[incompleteStepIndex].items
 
@@ -484,8 +470,7 @@ export async function executeSteps(
       setState,
       json,
       stepOptions,
-      statusControl,
-      matchedStepOptionIds
+      statusControl
     )
 
     // Clean up WebSocket and failure timeout if execution completes
