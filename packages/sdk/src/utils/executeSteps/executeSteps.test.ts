@@ -1363,6 +1363,22 @@ describe('Should test atomic batch transactions', () => {
     // Sequential: reset approve, amount approve, swap
     expect(wallet.handleSendTransactionStep).toHaveBeenCalledTimes(3)
   })
+
+  it('Should warn that gasLimit is not applied when batching', async () => {
+    const logSpy = vi.spyOn(client, 'log')
+    swapData.steps[1].id = 'deposit'
+
+    await executeSteps(1, {}, wallet, () => {}, swapData, {
+      deposit: { gasLimit: '250000' }
+    })
+
+    expect(wallet.handleBatchTransactionStep).toHaveBeenCalledTimes(1)
+    expect(
+      logSpy.mock.calls.some(([[message]]) =>
+        String(message).includes('gasLimit is not applied')
+      )
+    ).toBe(true)
+  })
 })
 
 describe('Should test WebSocket functionality', () => {
