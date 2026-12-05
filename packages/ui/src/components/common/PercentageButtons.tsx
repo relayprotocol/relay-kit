@@ -2,7 +2,11 @@ import { type FC } from 'react'
 import { Button, Flex } from '../primitives/index.js'
 import type { ChainVM, RelayChain } from '@relayprotocol/relay-sdk'
 import type { PublicClient } from 'viem'
-import { getMaxAmount } from '../../utils/maxAmount.js'
+import {
+  convertDecimalsRoundUp,
+  getMaxAmount,
+  isGasCurrencyErc20
+} from '../../utils/maxAmount.js'
 import { cn } from '../../utils/cn.js'
 
 type PercentageButtonsProps = {
@@ -17,6 +21,7 @@ type PercentageButtonsProps = {
   fromChain?: RelayChain
   publicClient?: PublicClient | null
   isFromNative?: boolean
+  fromToken?: { address: string; decimals: number }
   variant?: 'desktop' | 'mobile'
   percentages?: number[]
   buttonClassName?: string
@@ -29,6 +34,7 @@ export const PercentageButtons: FC<PercentageButtonsProps> = ({
   fromChain,
   publicClient,
   isFromNative,
+  fromToken,
   variant = 'desktop',
   percentages = [20, 50],
   buttonClassName: customButtonClassName
@@ -60,26 +66,40 @@ export const PercentageButtons: FC<PercentageButtonsProps> = ({
     const supportsNativeGasBuffer =
       fromChain.vmType === 'evm' || fromChain.vmType === 'svm'
 
+    const nativeDecimals = fromChain.currency?.decimals
+    const isFromGasCurrencyErc20 =
+      !isFromNative &&
+      nativeDecimals !== undefined &&
+      isGasCurrencyErc20(fromChain.id, fromToken?.address)
+    const paysGasFromBalance = !!isFromNative || isFromGasCurrencyErc20
+
     let feeBufferAmount: bigint = 0n
-    if (isFromNative && supportsNativeGasBuffer && getFeeBufferAmount) {
+    if (paysGasFromBalance && supportsNativeGasBuffer && getFeeBufferAmount) {
       feeBufferAmount = await getFeeBufferAmount(
         fromChain.vmType,
         fromChain.id,
         balance,
         publicClient ?? null
       )
+      if (isFromGasCurrencyErc20 && fromToken && nativeDecimals !== undefined) {
+        feeBufferAmount = convertDecimalsRoundUp(
+          feeBufferAmount,
+          nativeDecimals,
+          fromToken.decimals
+        )
+      }
     }
 
     const finalMaxAmount = getMaxAmount(
       balance,
-      !!isFromNative,
+      paysGasFromBalance,
       feeBufferAmount
     )
 
     onPercentageClick(
       finalMaxAmount,
       'max',
-      isFromNative ? feeBufferAmount : 0n
+      paysGasFromBalance ? feeBufferAmount : 0n
     )
   }
 
