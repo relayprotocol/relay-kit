@@ -316,7 +316,8 @@ const SwapWidget: FC<SwapWidgetProps> = ({
             if (isUsdInputMode && conversionRate) {
               const numericTokenAmount = Number(formattedAmount)
               if (!isNaN(numericTokenAmount)) {
-                const usdEquivalent = numericTokenAmount * conversionRate
+                const usdEquivalent =
+                  Math.floor(numericTokenAmount * conversionRate * 100) / 100
                 setUsdInputValue(usdEquivalent.toFixed(2))
               }
             }
