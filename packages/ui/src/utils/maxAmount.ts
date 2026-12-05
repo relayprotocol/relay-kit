@@ -48,17 +48,17 @@ export const getExecutionBuffer = (amount: bigint): bigint => {
 }
 
 /**
- * Returns the amount to populate when MAX is clicked. Native tokens keep an
- * execution buffer plus the gas fee buffer; other tokens use the full balance
- * since gas is paid in the native token.
+ * Returns the amount to populate when MAX is clicked. Tokens that pay gas from
+ * the same balance (native tokens and gas-currency ERC-20s) keep an execution
+ * buffer plus the gas fee buffer; other tokens use the full balance.
  */
 export const getMaxAmount = (
   balance: bigint,
-  isFromNative: boolean,
+  paysGasFromBalance: boolean,
   feeBufferAmount: bigint = 0n
 ): bigint => {
   if (balance <= 0n) return 0n
-  if (!isFromNative) return balance
+  if (!paysGasFromBalance) return balance
 
   const totalBufferAmount = getExecutionBuffer(balance) + feeBufferAmount
   return balance > totalBufferAmount ? balance - totalBufferAmount : 0n

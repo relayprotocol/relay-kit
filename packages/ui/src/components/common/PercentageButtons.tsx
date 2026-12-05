@@ -66,8 +66,11 @@ export const PercentageButtons: FC<PercentageButtonsProps> = ({
     const supportsNativeGasBuffer =
       fromChain.vmType === 'evm' || fromChain.vmType === 'svm'
 
+    const nativeDecimals = fromChain.currency?.decimals
     const isFromGasCurrencyErc20 =
-      !isFromNative && isGasCurrencyErc20(fromChain.id, fromToken?.address)
+      !isFromNative &&
+      nativeDecimals !== undefined &&
+      isGasCurrencyErc20(fromChain.id, fromToken?.address)
     const paysGasFromBalance = !!isFromNative || isFromGasCurrencyErc20
 
     let feeBufferAmount: bigint = 0n
@@ -78,10 +81,10 @@ export const PercentageButtons: FC<PercentageButtonsProps> = ({
         balance,
         publicClient ?? null
       )
-      if (isFromGasCurrencyErc20 && fromToken) {
+      if (isFromGasCurrencyErc20 && fromToken && nativeDecimals !== undefined) {
         feeBufferAmount = convertDecimalsRoundUp(
           feeBufferAmount,
-          fromChain.currency?.decimals ?? 18,
+          nativeDecimals,
           fromToken.decimals
         )
       }
