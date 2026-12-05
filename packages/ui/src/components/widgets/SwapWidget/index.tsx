@@ -1021,6 +1021,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                                   fromChain={fromChain}
                                   publicClient={publicClient}
                                   isFromNative={isFromNative}
+                                  fromToken={fromToken}
                                   variant="desktop"
                                 />
                               </Box>
@@ -1055,6 +1056,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                               fromChain={fromChain}
                               publicClient={publicClient}
                               isFromNative={isFromNative}
+                              fromToken={fromToken}
                               variant="mobile"
                             />
                           </Box>
