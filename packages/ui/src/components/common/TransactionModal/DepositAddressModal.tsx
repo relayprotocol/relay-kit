@@ -17,6 +17,7 @@ import { formatBN } from '../../../utils/numbers.js'
 import { extractQuoteId } from '../../../utils/quote.js'
 import { WaitingForDepositStep } from './steps/WaitingForDepositStep.js'
 import { DepositAddressValidatingStep } from './steps/DepositAddressValidatingStep.js'
+import { RefundAddressStep } from './steps/RefundAddressStep.js'
 
 type DepositAddressModalProps = {
   open: boolean
@@ -157,7 +158,8 @@ const InnerDepositAddressModal: FC<InnerDepositAddressModalProps> = ({
   depositAddress,
   executionStatus,
   isLoadingTransaction,
-  requestId
+  requestId,
+  setRefundTo
 }) => {
   const details = quote?.details
 
@@ -196,8 +198,16 @@ const InnerDepositAddressModal: FC<InnerDepositAddressModalProps> = ({
         className={`relay:w-full relay:h-full ${isWaitingForDeposit ? 'relay:gap-3' : 'relay:gap-4'}`}
       >
         <Text style="h6" className="relay:mb-2">
-          {isWaitingForDeposit ? 'Manual Transfer' : 'Trade Details'}
+          {progressStep === TransactionProgressStep.RefundAddress
+            ? 'Add a refund address'
+            : isWaitingForDeposit
+              ? 'Manual Transfer'
+              : 'Trade Details'}
         </Text>
+
+        {progressStep === TransactionProgressStep.RefundAddress ? (
+          <RefundAddressStep chain={fromChain} onSubmit={setRefundTo} />
+        ) : null}
 
         {progressStep === TransactionProgressStep.WaitingForDeposit ? (
           <WaitingForDepositStep
