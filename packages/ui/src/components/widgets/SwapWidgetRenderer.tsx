@@ -30,7 +30,11 @@ import { useAccount, useWalletClient } from 'wagmi'
 import { useCapabilities } from 'wagmi/experimental'
 import type { Token } from '../../types/index.js'
 import { useQueryClient } from '@tanstack/react-query'
-import type { ChainVM, Execute } from '@relayprotocol/relay-sdk'
+import {
+  getDeadAddress,
+  type ChainVM,
+  type Execute
+} from '@relayprotocol/relay-sdk'
 import {
   calculatePriceTimeEstimate,
   calculateRelayerFeeProportionUsd,
@@ -538,7 +542,12 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
               ? true
               : undefined,
           refundTo:
-            refundTo ?? (fromToken?.chainId === 1337 ? address : undefined),
+            refundTo ??
+            (useDepositAddress
+              ? getDeadAddress(fromChain?.vmType, fromChain?.id)
+              : fromToken?.chainId === 1337
+                ? address
+                : undefined),
           slippageTolerance: slippageTolerance,
           topupGas: gasTopUpEnabled && gasTopUpRequired,
           ...(linkedWallet?.vmType === 'bvm' && wallet?.metadata?.publicKey

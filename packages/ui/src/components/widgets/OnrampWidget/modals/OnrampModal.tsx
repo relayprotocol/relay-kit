@@ -35,8 +35,11 @@ import { ErrorStep } from '../../../common/TransactionModal/steps/ErrorStep.js'
 import { errorToJSON } from '../../../../utils/errors.js'
 import { useAccount } from 'wagmi'
 import { mainnet } from 'viem/chains'
+import { RefundAddressStep } from '../../../common/TransactionModal/steps/RefundAddressStep.js'
+import { Text } from '../../../primitives/index.js'
 
 export enum OnrampStep {
+  RefundAddress,
   Confirming,
   Moonpay,
   Processing,
@@ -126,6 +129,8 @@ export const OnrampModal: FC<OnrampModalProps> = ({
   const [passthroughExternalId, setPassthroughExternalId] = useState<
     string | undefined
   >()
+  const [enteredRefundTo, setEnteredRefundTo] = useState<string>()
+  const quoteRefundTo = refundTo ?? enteredRefundTo
 
   useEffect(() => {
     if (!open) {
@@ -135,12 +140,15 @@ export const OnrampModal: FC<OnrampModalProps> = ({
       setMoonPayIdAppended(false)
       setSwapError(null)
       setPassthroughExternalId(undefined)
+      setEnteredRefundTo(undefined)
     } else {
       if (isPassthrough) {
         setStep(OnrampStep.Moonpay)
         setPassthroughExternalId(
           `${recipient ? recipient.slice(recipient.length - 5) : ''}${Date.now()}`
         )
+      } else if (!quoteRefundTo) {
+        setStep(OnrampStep.RefundAddress)
       }
       onAnalyticEvent?.(EventNames.ONRAMP_MODAL_OPEN, {
         isPassthrough
@@ -171,7 +179,7 @@ export const OnrampModal: FC<OnrampModalProps> = ({
           : parseUnits(`${ethAmount}`, fromToken.decimals).toString(),
       user: getDeadAddress(),
       recipient,
-      refundTo
+      refundTo: quoteRefundTo
     },
     undefined,
     undefined,
@@ -186,6 +194,7 @@ export const OnrampModal: FC<OnrampModalProps> = ({
           fromToken &&
           !isPassthrough &&
           recipient !== undefined &&
+          quoteRefundTo !== undefined &&
           open
       )
     }
@@ -431,6 +440,20 @@ export const OnrampModal: FC<OnrampModalProps> = ({
       }}
       className="relay:overflow-hidden relay:p-4 relay:!max-w-[412px] max-[520px]:!relay-max-w-[unset]"
     >
+      {step === OnrampStep.RefundAddress ? (
+        <>
+          <Text style="h6" className="relay:mb-4">
+            Add a refund address
+          </Text>
+          <RefundAddressStep
+            chain={fromChain}
+            onSubmit={(address) => {
+              setEnteredRefundTo(address)
+              setStep(OnrampStep.Confirming)
+            }}
+          />
+        </>
+      ) : null}
       {step === OnrampStep.Confirming ? (
         <OnrampConfirmingStep
           toToken={toToken}
