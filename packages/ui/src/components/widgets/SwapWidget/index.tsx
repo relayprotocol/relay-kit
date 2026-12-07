@@ -316,7 +316,8 @@ const SwapWidget: FC<SwapWidgetProps> = ({
             if (isUsdInputMode && conversionRate) {
               const numericTokenAmount = Number(formattedAmount)
               if (!isNaN(numericTokenAmount)) {
-                const usdEquivalent = numericTokenAmount * conversionRate
+                const usdEquivalent =
+                  Math.floor(numericTokenAmount * conversionRate * 100) / 100
                 setUsdInputValue(usdEquivalent.toFixed(2))
               }
             }
@@ -1021,6 +1022,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                                   fromChain={fromChain}
                                   publicClient={publicClient}
                                   isFromNative={isFromNative}
+                                  fromToken={fromToken}
                                   variant="desktop"
                                 />
                               </Box>
@@ -1055,6 +1057,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                               fromChain={fromChain}
                               publicClient={publicClient}
                               isFromNative={isFromNative}
+                              fromToken={fromToken}
                               variant="mobile"
                             />
                           </Box>
