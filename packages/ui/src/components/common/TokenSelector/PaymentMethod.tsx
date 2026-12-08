@@ -129,9 +129,11 @@ const PaymentMethod: FC<PaymentMethodProps> = ({
     if (!multiWalletSupportEnabled && context === 'from') {
       chains = chains.filter((chain) => chain.vmType === 'evm')
     }
-    // Lighter chains are destination-only
+    // Lighter and Atlas chains are destination-only
     if (context === 'from') {
-      chains = chains.filter((chain) => chain.vmType !== 'lvm')
+      chains = chains.filter(
+        (chain) => chain.vmType !== 'lvm' && chain.vmType !== 'atlasvm'
+      )
     }
     if (isReceivingDepositAddress) {
       chains = chains.filter(
