@@ -1,5 +1,15 @@
 # @reservoir0x/relay-sdk
 
+## 9.1.0
+
+### Minor Changes
+
+- c9f9362: Stop marking a swap as failed when the transaction receipt can't be fetched (an RPC rate limit, 5xx, timeout or flaky node on any chain); Relay's status check now decides the outcome. A step still fails right away when the receipt shows a revert or the wallet adapter confirms an on-chain failure, which adapters now report with the new `TransactionFailedError` export (the SVM, Tron, TON, Lighter and XRP adapters throw it). While the status websocket is connected, a receipt error no longer starts status polling: the SDK keeps waiting on the websocket and checks the status once when the polling window ends, failing with `DepositTransactionTimeoutError` only if Relay hasn't seen the deposit. `handleConfirmTransactionStep` takes an optional `AbortSignal`, which the viem adapter uses to stop polling for the receipt once Relay's status (websocket or polling) shows it has seen the deposit.
+
+### Patch Changes
+
+- 97ccb4f: Retry the deposit or approval without `maxFeePerGas` and `maxPriorityFeePerGas` when the wallet rejects it with "the current network does not support EIP-1559" (seen with MetaMask on BNB Chain, Polygon and Elysium), so the wallet estimates the fees instead of the transaction failing.
+
 ## 9.0.4
 
 ### Patch Changes
