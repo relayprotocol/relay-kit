@@ -42,6 +42,7 @@ import { sha256 } from '../../../utils/hashing.js'
 import { get15MinuteInterval } from '../../../utils/time.js'
 
 export enum TransactionProgressStep {
+  RefundAddress,
   WaitingForDeposit,
   Validating,
   Success,
@@ -68,6 +69,7 @@ export type ChildrenProps = {
   isLoadingTransaction: boolean
   toChain?: RelayChain | null
   timeEstimate?: { time: number; formattedTime: string }
+  setRefundTo: Dispatch<SetStateAction<string | undefined>>
 }
 
 type Props = {
@@ -116,6 +118,8 @@ export const DepositAddressModalRenderer: FC<Props> = ({
     TransactionProgressStep.WaitingForDeposit
   )
   const [swapError, setSwapError] = useState<Error | null>(null)
+  const [enteredRefundTo, setEnteredRefundTo] = useState<string>()
+  const quoteRefundTo = refundTo ?? enteredRefundTo
 
   const relayClient = useRelayClient()
   const providerOptionsContext = useContext(ProviderOptionsContext)
@@ -135,6 +139,13 @@ export const DepositAddressModalRenderer: FC<Props> = ({
   )
 
   useEffect(() => {
+    if (open) {
+      onAnalyticEvent?.(EventNames.DEPOSIT_ADDRESS_MODAL_OPEN)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open])
+
+  useEffect(() => {
     if (!open) {
       if (quote) {
         onAnalyticEvent?.(EventNames.DEPOSIT_ADDRESS_MODAL_CLOSED)
@@ -143,9 +154,11 @@ export const DepositAddressModalRenderer: FC<Props> = ({
       setQuoteData(null)
       setFetchingQuote(false)
       setQuoteError(null)
+      setEnteredRefundTo(undefined)
+    } else if (!quoteRefundTo) {
+      setProgressStep(TransactionProgressStep.RefundAddress)
     } else {
       setProgressStep(TransactionProgressStep.WaitingForDeposit)
-      onAnalyticEvent?.(EventNames.DEPOSIT_ADDRESS_MODAL_OPEN)
       const quoteParameters: Parameters<typeof queryQuote>['1'] =
         fromToken && toToken
           ? {
@@ -163,7 +176,7 @@ export const DepositAddressModalRenderer: FC<Props> = ({
               ).toString(),
               referrer: relayClient?.source ?? undefined,
               useDepositAddress: true,
-              refundTo
+              refundTo: quoteRefundTo
             }
           : undefined
       const interval = get15MinuteInterval()
@@ -233,7 +246,7 @@ export const DepositAddressModalRenderer: FC<Props> = ({
         })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open])
+  }, [open, quoteRefundTo])
 
   const { data: executionStatus } = useDepositAddressStatus(
     depositAddress ? { depositAddress } : undefined,
@@ -384,7 +397,8 @@ export const DepositAddressModalRenderer: FC<Props> = ({
         executionStatus,
         isLoadingTransaction,
         toChain,
-        timeEstimate
+        timeEstimate,
+        setRefundTo: setEnteredRefundTo
       })}
     </>
   )

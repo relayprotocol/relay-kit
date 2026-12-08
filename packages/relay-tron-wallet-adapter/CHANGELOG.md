@@ -1,5 +1,27 @@
 # @relayprotocol/relay-tron-wallet-adapter
 
+## 10.0.13
+
+### Patch Changes
+
+- Updated dependencies [aa0c8c4]
+  - @relayprotocol/relay-sdk@9.0.4
+
+## 10.0.12
+
+### Patch Changes
+
+- Updated dependencies [f05b882]
+  - @relayprotocol/relay-sdk@9.0.3
+
+## 10.0.11
+
+### Patch Changes
+
+- 2e78c9c: Fix Tron transactions from OKX Wallet being sent without their calldata and reverting on chain. `adaptTronWallet` now posts the calldata to the node's `wallet/triggersmartcontract` directly instead of through the wallet's injected TronWeb, whose builds before 5.3 (OKX Wallet ships 5.1) dropped it. The reply is still checked against the request before signing.
+- Updated dependencies [df832df]
+  - @relayprotocol/relay-sdk@9.0.2
+
 ## 10.0.10
 
 ### Patch Changes

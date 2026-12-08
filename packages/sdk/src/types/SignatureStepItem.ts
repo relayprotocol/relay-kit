@@ -6,6 +6,7 @@ export type SignatureStepItem = Pick<
   | 'orderIds'
   | 'orderIndexes'
   | 'orderData'
+  | 'order'
   | 'progressState'
   | 'txHashes'
   | 'internalTxHashes'

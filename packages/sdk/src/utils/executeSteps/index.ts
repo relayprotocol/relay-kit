@@ -33,6 +33,7 @@ export type ExecutionStatusControl = {
   websocketConnected: boolean
   closeWebSocket: undefined | (() => void)
   lastKnownStatus: undefined | string
+  abortReceiptWait?: () => void
   websocketFailureTimeoutId?: ReturnType<typeof setTimeout> | null
 }
 
@@ -138,6 +139,14 @@ export async function executeSteps(
           (await wallet?.supportsAtomicBatch(chainId))
       )
       if (isAtomicBatchSupported) {
+        if (json.steps.some((step) => stepOptions?.[step.id]?.gasLimit)) {
+          client.log(
+            [
+              'Execute Steps: gasLimit is not applied when transactions are batched'
+            ],
+            LogLevel.Warn
+          )
+        }
         const batchedStep = prepareBatchTransaction(json.steps)
         json.steps = [batchedStep]
       }

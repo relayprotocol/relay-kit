@@ -1,5 +1,36 @@
 # @reservoir0x/relay-kit-ui
 
+## 13.1.0
+
+### Minor Changes
+
+- 94eaf72: Ask for a refund address before deposit-address swaps and MoonPay onramps. Deposit-address quotes that need a destination swap require `refundTo`, so the deposit address and onramp modals now open on a step where the user enters an address on the origin chain, validated for that chain's VM. Funds are returned there if the order can't be completed. Pass the `refundTo` prop to `SwapWidget` or `OnrampWidget` to skip the step.
+
+### Patch Changes
+
+- 340bc4e: Support Zero / Atlas (`atlasvm`) as a destination: Atlas recipients accept EVM addresses, and the connected EVM wallet can be picked as the recipient. Atlas is no longer offered as an origin until signing native Atlas transfers is supported.
+- 83bd2e9: MAX now leaves room for gas on ERC-20s that share their balance with the chain's gas currency (USDC on Arc, USDT0 on Stable), so those deposits no longer revert for insufficient balance.
+- Updated dependencies [aa0c8c4]
+  - @relayprotocol/relay-sdk@9.0.4
+  - @relayprotocol/relay-kit-hooks@7.1.4
+
+## 13.0.4
+
+### Patch Changes
+
+- Updated dependencies [f05b882]
+  - @relayprotocol/relay-sdk@9.0.3
+  - @relayprotocol/relay-kit-hooks@7.1.3
+
+## 13.0.3
+
+### Patch Changes
+
+- df832df: `CustomAddressModal` now warns when it cannot verify that a Solana or Eclipse recipient is a wallet (the destination RPC errors, times out, or is not configured), and requires the user to tick "I confirm this is a wallet address" before saving it. Confirmed token accounts are still blocked. `isSolanaTokenAccount` now throws on a malformed `getAccountInfo` response instead of returning `false`.
+- Updated dependencies [df832df]
+  - @relayprotocol/relay-sdk@9.0.2
+  - @relayprotocol/relay-kit-hooks@7.1.2
+
 ## 13.0.2
 
 ### Patch Changes

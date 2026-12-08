@@ -28,7 +28,7 @@ export async function signOrder({
     return order
   } catch (error) {
     const order = isAlreadySigned(error)
-      ? (await getOrders({ orderId })).orders[0]
+      ? (await getOrders({ orderId })).orders.find(({ id }) => id === orderId)
       : undefined
     if (!order) throw error
     return order

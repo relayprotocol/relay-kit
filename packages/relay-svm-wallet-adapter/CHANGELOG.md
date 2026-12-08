@@ -1,5 +1,26 @@
 # @reservoir0x/relay-svm-wallet-adapter
 
+## 23.0.8
+
+### Patch Changes
+
+- Updated dependencies [aa0c8c4]
+  - @relayprotocol/relay-sdk@9.0.4
+
+## 23.0.7
+
+### Patch Changes
+
+- Updated dependencies [f05b882]
+  - @relayprotocol/relay-sdk@9.0.3
+
+## 23.0.6
+
+### Patch Changes
+
+- Updated dependencies [df832df]
+  - @relayprotocol/relay-sdk@9.0.2
+
 ## 23.0.5
 
 ### Patch Changes

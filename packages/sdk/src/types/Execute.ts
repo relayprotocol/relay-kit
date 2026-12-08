@@ -6,7 +6,7 @@ import type {
   XrpReceipt
 } from '../types/index.js'
 import type { paths } from './api.js'
-import type { OrderStepId } from './Order.js'
+import type { Order, OrderStepId } from './Order.js'
 import type { AxiosRequestConfig } from 'axios'
 import type { TransactionReceipt } from 'viem'
 
@@ -103,6 +103,7 @@ export type Execute = {
         orderId: string
         orderIndex: string
       }[]
+      order?: Order
       isValidatingSignature?: boolean
     }[]
   }[]

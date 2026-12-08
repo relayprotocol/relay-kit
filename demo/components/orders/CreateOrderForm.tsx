@@ -319,7 +319,7 @@ export const CreateOrderForm: FC<Props> = ({
         })
         await switchWalletChain(wallet!, order.originChainId)
         return client!.actions.executeOrder({
-          order: orders[0] ?? order,
+          order: orders.find(({ id }) => id === order.id) ?? order,
           wallet: wallet!,
           onProgress
         })

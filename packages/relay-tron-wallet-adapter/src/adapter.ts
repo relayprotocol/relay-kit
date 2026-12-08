@@ -1,7 +1,8 @@
-import { TronWeb } from 'tronweb'
+import { TronWeb, utils } from 'tronweb'
 import {
   getClient,
   LogLevel,
+  TransactionFailedError,
   type AdaptedWallet
 } from '@relayprotocol/relay-sdk'
 
@@ -36,32 +37,41 @@ export const adaptTronWallet = (
       // TRON node expects hex strings WITHOUT "0x"
       const strip0x = (s: string) => (s.startsWith('0x') ? s.slice(2) : s)
 
-      const ownerAddress = stepItem.data.parameter?.owner_address
-      const contractAddress = stepItem.data.parameter?.contract_address
-      const options = {
-        input: strip0x(stepItem.data.parameter?.data!),
+      const body = {
+        owner_address: TronWeb.address.toHex(
+          stepItem.data.parameter?.owner_address!
+        ),
+        contract_address: TronWeb.address.toHex(
+          stepItem.data.parameter?.contract_address!
+        ),
+        data: strip0x(stepItem.data.parameter?.data!),
         // Native TRX amount rides in call_value, not calldata
-        callValue: stepItem.data.parameter?.call_value ?? 0,
-        feeLimit: 30_000_000
+        call_value: stepItem.data.parameter?.call_value ?? 0,
+        fee_limit: 30_000_000,
+        visible: false
       }
 
-      client.log(
-        [
-          'Building Tron Transaction',
-          { ownerAddress, contractAddress, ...options }
-        ],
-        LogLevel.Verbose
-      )
+      client.log(['Building Tron Transaction', body], LogLevel.Verbose)
 
-      // 1) Build via the node. tronweb rebuilds the transaction from these
-      // args and throws if the node's reply doesn't match before we sign it.
-      const res = await tronWeb.transactionBuilder.triggerSmartContract(
-        contractAddress!,
-        '',
-        options,
-        [],
-        ownerAddress
+      // 1) Ask the node to build the transaction from raw calldata. Wallets
+      // inject their own tronweb, and builds before 5.3 (OKX Wallet ships
+      // 5.1) drop calldata passed to triggerSmartContract, so post it directly.
+      const res = await tronWeb.fullNode.request<any>(
+        'wallet/triggersmartcontract',
+        body,
+        'post'
       )
+      if (!res?.transaction) {
+        const reason = res?.result?.message
+          ? Buffer.from(res.result.message, 'hex').toString()
+          : res?.Error || 'Unknown trigger error'
+        throw new Error(`Trigger failed: ${reason}`)
+      }
+      // Rebuild the transaction from the request with this package's tronweb
+      // and refuse a reply that doesn't match it before we sign it.
+      if (!utils.transaction.txCheckWithArgs(res.transaction, body, {})) {
+        throw new Error('Invalid transaction')
+      }
 
       //2) Send the transaction
       const signed = await tronWeb.trx.sign(res.transaction)
@@ -117,7 +127,10 @@ export const adaptTronWallet = (
             if (success) {
               return info
             } else {
-              throw new Error(`Transaction reverted: ${result}`)
+              throw new TransactionFailedError(
+                txId,
+                `Transaction reverted: ${result}`
+              )
             }
           }
           // Not enough confs yet — keep polling (even if reverted; caller may still want N confs)

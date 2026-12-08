@@ -1,5 +1,27 @@
 # @reservoir0x/relay-bitcoin-wallet-adapter
 
+## 21.0.13
+
+### Patch Changes
+
+- Updated dependencies [aa0c8c4]
+  - @relayprotocol/relay-sdk@9.0.4
+
+## 21.0.12
+
+### Patch Changes
+
+- 398c7f0: `@relayprotocol/relay-bitcoin-wallet-adapter` now depends on `bitcoinjs-lib` 7.0.2, up from 7.0.1, which fixes CVE-2026-107846 (`Block.checkMerkleRoot` accepting duplicated Merkle tree nodes). The adapter only handles PSBTs and never calls the block validation APIs, so behavior is unchanged; the bump clears the advisory from dependency scans.
+- Updated dependencies [f05b882]
+  - @relayprotocol/relay-sdk@9.0.3
+
+## 21.0.11
+
+### Patch Changes
+
+- Updated dependencies [df832df]
+  - @relayprotocol/relay-sdk@9.0.2
+
 ## 21.0.10
 
 ### Patch Changes

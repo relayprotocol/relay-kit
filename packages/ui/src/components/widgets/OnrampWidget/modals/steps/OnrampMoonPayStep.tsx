@@ -127,6 +127,7 @@ export const OnrampMoonPayStep: FC<OnrampMoonPayStepProps> = ({
     },
     {
       enabled:
+        step !== OnrampStep.RefundAddress &&
         step !== OnrampStep.Confirming &&
         step !== OnrampStep.Error &&
         step !== OnrampStep.Success,

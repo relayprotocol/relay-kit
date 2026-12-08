@@ -1,5 +1,23 @@
 # @reservoir0x/relay-sdk
 
+## 9.0.4
+
+### Patch Changes
+
+- aa0c8c4: `executeSteps` now logs a warning when a `gasLimit` step option (such as `depositGasLimit`) is set and the wallet batches the approval and deposit with EIP-5792, since the limit is not applied to batched transactions.
+
+## 9.0.3
+
+### Patch Changes
+
+- f05b882: `executeOrder` now returns the order from the `POST /orders/{orderId}/signature` response and reads `GET /orders` again only when that response has no order. An empty read no longer makes `executeOrder` fail for an order its signature opened. `executeOrder` and `signOrder` now return only an order whose `id` matches the requested order. Signature step items expose the order a step post returns as `order`.
+
+## 9.0.2
+
+### Patch Changes
+
+- df832df: `CustomAddressModal` now warns when it cannot verify that a Solana or Eclipse recipient is a wallet (the destination RPC errors, times out, or is not configured), and requires the user to tick "I confirm this is a wallet address" before saving it. Confirmed token accounts are still blocked. `isSolanaTokenAccount` now throws on a malformed `getAccountInfo` response instead of returning `false`.
+
 ## 9.0.1
 
 ### Patch Changes

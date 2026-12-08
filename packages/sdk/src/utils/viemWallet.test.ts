@@ -1,8 +1,26 @@
-import { describe, it, expect, vi } from 'vitest'
-import { createWalletClient, custom, numberToHex } from 'viem'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import {
+  createWalletClient,
+  custom,
+  numberToHex,
+  TransactionReceiptNotFoundError,
+  WaitForTransactionReceiptTimeoutError
+} from 'viem'
 import { adaptViemWallet } from './viemWallet'
 
 const INK_CHAIN_ID = 57073
+
+let waitForReceiptOverride: ((...args: any[]) => Promise<any>) | undefined
+vi.mock('viem/actions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('viem/actions')>()
+  return {
+    ...actual,
+    waitForTransactionReceipt: (...args: any[]) =>
+      (waitForReceiptOverride ?? (actual.waitForTransactionReceipt as any))(
+        ...args
+      )
+  }
+})
 
 vi.mock('../client.js', () => ({
   getClient: () => ({
@@ -17,6 +35,7 @@ vi.mock('../client.js', () => ({
         }
       }
     ],
+    confirmationPollingInterval: 10,
     log: vi.fn(),
     useGasFeeEstimations: true
   })
@@ -206,5 +225,75 @@ describe('adaptViemWallet handleSendTransactionStep', () => {
       adapted.handleSendTransactionStep(INK_CHAIN_ID, stepItem)
     ).rejects.toThrow('User rejected')
     expect(sent()).toHaveLength(1)
+  })
+})
+
+describe('adaptViemWallet handleConfirmTransactionStep', () => {
+  const hash =
+    '0x1111111111111111111111111111111111111111111111111111111111111111'
+
+  // RPC where the transaction is known but its receipt is only returned once `mined` is set
+  const buildRpc = () => {
+    let blockNumber = 1
+    const rpc = {
+      mined: false,
+      request: vi.fn(async ({ method }: { method: string }) => {
+        if (method === 'eth_blockNumber')
+          return `0x${(blockNumber++).toString(16)}`
+        if (method === 'eth_getTransactionByHash')
+          return {
+            hash,
+            from: '0x0000000000000000000000000000000000000001',
+            nonce: '0x1',
+            blockNumber: null
+          }
+        if (method === 'eth_getBlockByNumber')
+          return { number: '0x1', transactions: [] }
+        if (method === 'eth_getTransactionReceipt')
+          return rpc.mined
+            ? { transactionHash: hash, status: '0x1', logs: [] }
+            : null
+        return null
+      })
+    }
+    return rpc
+  }
+
+  const confirm = (rpc: ReturnType<typeof buildRpc>, signal?: AbortSignal) =>
+    adaptViemWallet(
+      createWalletClient({ transport: custom(rpc) })
+    ).handleConfirmTransactionStep(hash, INK_CHAIN_ID, vi.fn(), vi.fn(), signal)
+
+  afterEach(() => {
+    waitForReceiptOverride = undefined
+  })
+
+  it.each([
+    new WaitForTransactionReceiptTimeoutError({ hash }),
+    new TransactionReceiptNotFoundError({ hash })
+  ])(
+    'returns the receipt when the wait fails with $name but the transaction was mined',
+    async (error) => {
+      const rpc = buildRpc()
+      rpc.mined = true
+      waitForReceiptOverride = vi.fn().mockRejectedValue(error)
+
+      await expect(confirm(rpc)).resolves.toMatchObject({ status: 'success' })
+    }
+  )
+
+  it('stops waiting and polling the RPC once aborted', async () => {
+    const rpc = buildRpc()
+    const controller = new AbortController()
+    const promise = confirm(rpc, controller.signal)
+
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    controller.abort()
+    await expect(promise).rejects.toThrow('Transaction confirmation aborted')
+
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    const callCount = rpc.request.mock.calls.length
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(rpc.request.mock.calls.length).toBe(callCount)
   })
 })
