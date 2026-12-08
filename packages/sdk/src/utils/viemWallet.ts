@@ -9,8 +9,11 @@ import {
   fallback,
   hexToBigInt,
   http,
-  MethodNotSupportedRpcError
+  MethodNotSupportedRpcError,
+  TransactionReceiptNotFoundError,
+  WaitForTransactionReceiptTimeoutError
 } from 'viem'
+import { waitForTransactionReceipt } from 'viem/actions'
 
 // Cache for expensive RPC calls (code, balance, tx count)
 interface EOACacheEntry {
@@ -143,7 +146,8 @@ export const adaptViemWallet = (
       txHash,
       chainId,
       onReplaced,
-      onCancelled
+      onCancelled,
+      signal
     ) => {
       const client = getClient()
       const chain = client.chains.find((chain) => chain.id === chainId)
@@ -160,18 +164,50 @@ export const adaptViemWallet = (
         pollingInterval: client.confirmationPollingInterval
       })
 
-      const receipt = await viemClient.waitForTransactionReceipt({
-        hash: txHash as Address,
-        onReplaced: (replacement) => {
-          if (replacement.reason === 'cancelled') {
-            onCancelled()
-            throw Error('Transaction cancelled')
-          }
-          onReplaced(replacement.transaction.hash)
-        }
-      })
+      // Lookups throw once aborted, which makes viem stop polling for the receipt
+      const abortError = new Error('Transaction confirmation aborted')
+      const guard = <T extends (...args: any[]) => any>(fn: T) =>
+        ((...args: any[]) => {
+          if (signal?.aborted) throw abortError
+          return fn(...args)
+        }) as T
+      const abortableClient = viemClient.extend((c) => ({
+        getTransaction: guard<typeof c.getTransaction>(c.getTransaction),
+        getTransactionReceipt: guard(c.getTransactionReceipt)
+      }))
 
-      return receipt
+      try {
+        return await Promise.race([
+          waitForTransactionReceipt(abortableClient, {
+            hash: txHash as Address,
+            onReplaced: (replacement) => {
+              if (replacement.reason === 'cancelled') {
+                onCancelled()
+                throw Error('Transaction cancelled')
+              }
+              onReplaced(replacement.transaction.hash)
+            }
+          }),
+          new Promise<never>((_, reject) =>
+            signal?.addEventListener('abort', () => reject(abortError), {
+              once: true
+            })
+          )
+        ])
+      } catch (error) {
+        if (
+          !(error instanceof WaitForTransactionReceiptTimeoutError) &&
+          !(error instanceof TransactionReceiptNotFoundError)
+        ) {
+          throw error
+        }
+        // Check once more whether the transaction was mined before failing
+        return await viemClient
+          .getTransactionReceipt({ hash: txHash as Address })
+          .catch(() => {
+            throw error
+          })
+      }
     },
     switchChain: async (chainId: number) => {
       try {
