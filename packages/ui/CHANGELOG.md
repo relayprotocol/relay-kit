@@ -1,5 +1,19 @@
 # @reservoir0x/relay-kit-ui
 
+## 13.1.0
+
+### Minor Changes
+
+- 94eaf72: Ask for a refund address before deposit-address swaps and MoonPay onramps. Deposit-address quotes that need a destination swap require `refundTo`, so the deposit address and onramp modals now open on a step where the user enters an address on the origin chain, validated for that chain's VM. Funds are returned there if the order can't be completed. Pass the `refundTo` prop to `SwapWidget` or `OnrampWidget` to skip the step.
+
+### Patch Changes
+
+- 340bc4e: Support Zero / Atlas (`atlasvm`) as a destination: Atlas recipients accept EVM addresses, and the connected EVM wallet can be picked as the recipient. Atlas is no longer offered as an origin until signing native Atlas transfers is supported.
+- 83bd2e9: MAX now leaves room for gas on ERC-20s that share their balance with the chain's gas currency (USDC on Arc, USDT0 on Stable), so those deposits no longer revert for insufficient balance.
+- Updated dependencies [aa0c8c4]
+  - @relayprotocol/relay-sdk@9.0.4
+  - @relayprotocol/relay-kit-hooks@7.1.4
+
 ## 13.0.4
 
 ### Patch Changes
