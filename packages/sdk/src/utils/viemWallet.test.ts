@@ -144,13 +144,19 @@ describe('adaptViemWallet handleSendTransactionStep', () => {
     }
   } as any
 
-  const send = (error?: { code: number; message: string }) => {
-    let rejected = false
+  const eip1559Error = {
+    code: -32603,
+    message:
+      'params specify an EIP-1559 transaction but the current network does not support EIP-1559'
+  }
+
+  // Each send rejects with the next error in order, then sends succeed
+  const send = (...errors: { code: number; message: string }[]) => {
     const request = vi.fn(async ({ method }: { method: string }) => {
       if (method === 'eth_chainId') return numberToHex(INK_CHAIN_ID)
       if (method === 'eth_sendTransaction') {
-        if (error && !rejected) {
-          rejected = true
+        const error = errors.shift()
+        if (error) {
           throw Object.assign(new Error(error.message), { code: error.code })
         }
         return '0xabc'
@@ -167,11 +173,7 @@ describe('adaptViemWallet handleSendTransactionStep', () => {
   }
 
   it('retries once without fee fields when the wallet rejects EIP-1559 params', async () => {
-    const { adapted, sent } = send({
-      code: -32603,
-      message:
-        'params specify an EIP-1559 transaction but the current network does not support EIP-1559'
-    })
+    const { adapted, sent } = send(eip1559Error)
 
     await expect(
       adapted.handleSendTransactionStep(INK_CHAIN_ID, stepItem)
@@ -183,6 +185,18 @@ describe('adaptViemWallet handleSendTransactionStep', () => {
     expect(second.maxFeePerGas).toBeUndefined()
     expect(second.maxPriorityFeePerGas).toBeUndefined()
     expect(second.gas).toBe(stepItem.data.gas)
+  })
+
+  it('surfaces the error when the retry is rejected too', async () => {
+    const { adapted, sent } = send(eip1559Error, {
+      code: 4001,
+      message: 'User rejected'
+    })
+
+    await expect(
+      adapted.handleSendTransactionStep(INK_CHAIN_ID, stepItem)
+    ).rejects.toThrow('User rejected')
+    expect(sent()).toHaveLength(2)
   })
 
   it('does not retry other errors', async () => {
