@@ -101,6 +101,7 @@ export async function sendTransactionSafely(
     (2.5 * 60 * 1000) / pollingInterval // default to 2 minutes and 30 seconds worth of attempts
   let waitingForConfirmation = true
   let receiptWaitFailed = false
+  let depositSeen = false
   let onReceiptWaitFailed = () => {}
   const receiptWaitFailedPromise = new Promise<void>(
     (resolve) => (onReceiptWaitFailed = resolve)
@@ -418,6 +419,7 @@ export async function sendTransactionSafely(
 
       if (!isUnseen(res?.data?.status) && waitingForConfirmation) {
         // Relay has seen the deposit, so its status decides the outcome
+        depositSeen = true
         receiptController?.abort()
       }
 
@@ -434,7 +436,7 @@ export async function sendTransactionSafely(
     }
 
     if (attemptCount >= maximumAttempts) {
-      if (receipt) {
+      if (receipt || depositSeen) {
         throw new SolverStatusTimeoutError(
           txHash as Address,
           step.requestId ?? '',

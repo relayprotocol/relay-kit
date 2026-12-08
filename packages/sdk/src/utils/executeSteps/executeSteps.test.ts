@@ -511,6 +511,33 @@ describe('Should test the executeSteps method.', () => {
     expect(statusChecks).toBeLessThan(10)
   })
 
+  it('Should throw: Solver Status Timeout when Relay saw the deposit before the receipt', async () => {
+    vi.spyOn(axios, 'request').mockImplementation((config) =>
+      Promise.resolve({
+        data: {
+          status: config.url?.includes('intents/status')
+            ? 'depositing'
+            : 'success'
+        },
+        status: 200
+      })
+    )
+    client = createClient({
+      baseApiUrl: MAINNET_RELAY_API,
+      pollingInterval: 10,
+      maxPollingAttemptsBeforeTimeout: 2,
+      chains: relayChains
+    })
+    wallet.handleConfirmTransactionStep = vi.fn(() => new Promise(() => {}))
+
+    await expect(
+      executeSteps(1, {}, wallet, () => {}, bridgeData, undefined)
+    ).rejects.toThrow(
+      `Failed to receive a successful response for solver status check with hash '0x' and request id '0xabc' after 2 attempt(s).`
+    )
+    vi.spyOn(axios, 'request').mockRestore()
+  })
+
   it('Should throw: Solver Status Timeout', async () => {
     client = createClient({
       baseApiUrl: MAINNET_RELAY_API,
