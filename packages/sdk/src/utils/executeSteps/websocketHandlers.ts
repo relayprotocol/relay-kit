@@ -4,6 +4,9 @@ import type { SetStateData } from './index.js'
 import { LogLevel } from '../logger.js'
 import type { RelayClient } from '../../client.js'
 
+// Grace period before a websocket failure status is treated as terminal
+export const FAILURE_STATUS_GRACE_MS = 2000
+
 interface WebSocketUpdateHandlerParams {
   data: RequestStatusUpdatedPayload
   stepItems: Execute['steps'][0]['items']
@@ -15,6 +18,7 @@ interface WebSocketUpdateHandlerParams {
     closeWebSocket?: () => void
     lastKnownStatus?: string
     websocketFailureTimeoutId?: ReturnType<typeof setTimeout> | null
+    abortReceiptWait?: () => void
   }
   onTerminalError?: (error: Error) => void
   onTerminalSuccess?: () => void
@@ -32,6 +36,11 @@ export function handleWebSocketUpdate({
   onTerminalSuccess
 }: WebSocketUpdateHandlerParams): void {
   statusControl.lastKnownStatus = data.status
+
+  // Relay has seen the deposit, so stop waiting on the RPC receipt
+  if (data.status && !['waiting', 'unknown'].includes(data.status)) {
+    statusControl.abortReceiptWait?.()
+  }
 
   // Clear any existing failure timeout if we receive a non-failure status
   // This handles the case where failure -> pending -> refund flow occurs
@@ -296,7 +305,7 @@ function handleFailureStatusWithDelay(
         LogLevel.Verbose
       )
     }
-  }, 2000) // 2 seconds
+  }, FAILURE_STATUS_GRACE_MS)
 }
 
 function updateIncompleteItems(

@@ -5,7 +5,12 @@ import { createClient } from '../../client'
 import { executeBridge } from '../../../tests/data/executeBridge'
 import { executeSteps } from '.'
 import { MAINNET_RELAY_API } from '../../constants/servers'
-import { http } from 'viem'
+import {
+  http,
+  HttpRequestError,
+  WaitForTransactionReceiptTimeoutError
+} from 'viem'
+import { TransactionFailedError } from '../../errors'
 import {
   mainnet,
   base,
@@ -46,18 +51,17 @@ const waitForTransactionReceiptMock = vi.fn().mockResolvedValue({
   type: 'eip1559'
 })
 
-const waitForTransactionReceipt = (args: any) => {
-  return new Promise((resolve, reject) => {
-    const receiptData = waitForTransactionReceiptMock(args)
-    resolve(receiptData)
-  })
-}
-
 let lastCreatedWalletClient: any
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
+
+vi.mock('viem/actions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('viem/actions')>()),
+  waitForTransactionReceipt: (_client: any, args: any) =>
+    waitForTransactionReceiptMock(args)
+}))
 
 vi.mock('viem', async () => {
   const viem = await vi.importActual('viem')
@@ -67,7 +71,6 @@ vi.mock('viem', async () => {
     createPublicClient: (args: any) => {
       //@ts-ignore
       const client = viem.createPublicClient(args)
-      client.waitForTransactionReceipt = waitForTransactionReceipt
       client.getBlockNumber = () => {
         return new Promise((resolve) => {
           resolve(1n)
@@ -350,6 +353,38 @@ describe('Should test the executeSteps method.', () => {
     vi.spyOn(axios, 'request').mockReset()
   })
 
+  it('Should stop waiting on the receipt once polling reports the deposit', async () => {
+    let status = 'depositing'
+    vi.spyOn(axios, 'request').mockImplementation((config) =>
+      Promise.resolve({
+        data: {
+          status: config.url?.includes('intents/status') ? status : 'success'
+        },
+        status: 200
+      })
+    )
+    client = createClient({
+      baseApiUrl: MAINNET_RELAY_API,
+      pollingInterval: 10,
+      maxPollingAttemptsBeforeTimeout: 100,
+      chains: relayChains
+    })
+    wallet.handleConfirmTransactionStep = vi.fn(() => new Promise(() => {}))
+
+    const execution = executeSteps(1, {}, wallet, () => {}, bridgeData)
+
+    await vi.waitFor(() =>
+      expect(
+        vi.mocked(wallet.handleConfirmTransactionStep).mock.calls[0]?.[4]
+          ?.aborted
+      ).toBe(true)
+    )
+    status = 'success'
+    const result = await execution
+    expect(result.steps[0].items?.[0].status).toBe('complete')
+    vi.spyOn(axios, 'request').mockRestore()
+  })
+
   it('Should throw: TransactionConfirmationError', async () => {
     vi.spyOn(axios, 'request').mockRestore()
     vi.spyOn(axios, 'request').mockClear()
@@ -395,6 +430,112 @@ describe('Should test the executeSteps method.', () => {
     vi.spyOn(axios, 'request').mockRestore()
     vi.spyOn(axios, 'request').mockClear()
     vi.spyOn(axios, 'request').mockReset()
+  })
+
+  it.each([
+    [
+      'times out',
+      8453,
+      new WaitForTransactionReceiptTimeoutError({ hash: '0x' })
+    ],
+    [
+      'is rate limited (Bitcoin destination)',
+      8253038,
+      new HttpRequestError({ url: 'https://rpc', status: 429 })
+    ]
+  ])(
+    'Should succeed when the receipt wait %s but the status check later succeeds',
+    async (_, destinationChainId, receiptError) => {
+      bridgeData.details!.currencyOut!.currency!.chainId = destinationChainId
+      let statusChecks = 0
+      vi.spyOn(axios, 'request').mockImplementation((config) => {
+        if (config.url?.includes('intents/status') && statusChecks++ < 2) {
+          return Promise.resolve({ data: { status: 'waiting' }, status: 200 })
+        }
+        return Promise.resolve({
+          data: { status: 'success', txHashes: ['0x'] },
+          status: 200
+        })
+      })
+      client = createClient({
+        baseApiUrl: MAINNET_RELAY_API,
+        pollingInterval: 50,
+        maxPollingAttemptsBeforeTimeout: 10,
+        chains: relayChains
+      })
+      wallet.handleConfirmTransactionStep = vi
+        .fn()
+        .mockRejectedValue(receiptError)
+
+      const result = await executeSteps(
+        1,
+        {},
+        wallet,
+        () => {},
+        bridgeData,
+        undefined
+      )
+      expect(statusChecks).toBeGreaterThan(2)
+      expect(result.steps[0].items?.[0]).toMatchObject({
+        status: 'complete',
+        checkStatus: 'success'
+      })
+      expect(result.steps[0].items?.[0].error).toBeUndefined()
+    }
+  )
+
+  it('Should fail right away when the wallet reports the transaction failed', async () => {
+    let statusChecks = 0
+    vi.spyOn(axios, 'request').mockImplementation((config) => {
+      if (config.url?.includes('intents/status')) {
+        statusChecks++
+        return Promise.resolve({ data: { status: 'waiting' }, status: 200 })
+      }
+      return Promise.resolve({ data: { status: 'success' }, status: 200 })
+    })
+    client = createClient({
+      baseApiUrl: MAINNET_RELAY_API,
+      pollingInterval: 50,
+      maxPollingAttemptsBeforeTimeout: 10,
+      chains: relayChains
+    })
+    wallet.handleConfirmTransactionStep = vi
+      .fn()
+      .mockRejectedValue(
+        new TransactionFailedError('0x', 'Transaction failed: InstructionError')
+      )
+
+    await expect(
+      executeSteps(1, {}, wallet, () => {}, bridgeData, undefined)
+    ).rejects.toThrow('Transaction failed: InstructionError')
+    expect(statusChecks).toBeLessThan(10)
+  })
+
+  it('Should throw: Solver Status Timeout when Relay saw the deposit before the receipt', async () => {
+    vi.spyOn(axios, 'request').mockImplementation((config) =>
+      Promise.resolve({
+        data: {
+          status: config.url?.includes('intents/status')
+            ? 'depositing'
+            : 'success'
+        },
+        status: 200
+      })
+    )
+    client = createClient({
+      baseApiUrl: MAINNET_RELAY_API,
+      pollingInterval: 10,
+      maxPollingAttemptsBeforeTimeout: 2,
+      chains: relayChains
+    })
+    wallet.handleConfirmTransactionStep = vi.fn(() => new Promise(() => {}))
+
+    await expect(
+      executeSteps(1, {}, wallet, () => {}, bridgeData, undefined)
+    ).rejects.toThrow(
+      `Failed to receive a successful response for solver status check with hash '0x' and request id '0xabc' after 2 attempt(s).`
+    )
+    vi.spyOn(axios, 'request').mockRestore()
   })
 
   it('Should throw: Solver Status Timeout', async () => {
@@ -634,7 +775,10 @@ describe('Should test a signature step.', () => {
       step.items?.find((item) => item.status === 'incomplete')
     )
 
-    expect(wallet.handleSignMessageStep).toHaveBeenCalledWith(step?.items?.[0], step)
+    expect(wallet.handleSignMessageStep).toHaveBeenCalledWith(
+      step?.items?.[0],
+      step
+    )
   })
   it('Should post a signature', async () => {
     const signatureStep = bridgeData.steps.find(
@@ -1657,6 +1801,43 @@ describe('Should test WebSocket functionality', () => {
     ).toBe(true)
   })
 
+  it.each(['pending', 'depositing'])(
+    'Should stop waiting on the receipt on a WebSocket %s update',
+    async (status) => {
+      const execution = executeSteps(1, {}, wallet, () => {}, bridgeData)
+      await vi.waitFor(() => {
+        expect(wsConstructorSpy).toHaveBeenCalled()
+        expect(wallet.handleConfirmTransactionStep).toHaveBeenCalled()
+      })
+      const signal: AbortSignal = vi.mocked(wallet.handleConfirmTransactionStep)
+        .mock.calls[0][4]!
+      const sendStatus = (status: string) =>
+        mockWebSocket.onmessage?.({
+          data: JSON.stringify({
+            event: 'request.status.updated',
+            data: {
+              status,
+              txHashes: ['0x123'],
+              destinationChainId: 8453,
+              originChainId: 1
+            }
+          })
+        })
+
+      sendStatus('waiting')
+      expect(signal.aborted).toBe(false)
+      sendStatus(status)
+      expect(signal.aborted).toBe(true)
+
+      sendStatus('success')
+      const result = await execution
+      expect(result.steps[0].items?.[0]).toMatchObject({
+        status: 'complete',
+        checkStatus: 'success'
+      })
+    }
+  )
+
   it('Should not fail when the RPC receipt errors after WebSocket success', async () => {
     // Make the receipt lookup controllable so we can fail it after the backend
     // has already confirmed success over the websocket
@@ -1703,6 +1884,7 @@ describe('Should test WebSocket functionality', () => {
     const result = await execution
     expect(result.error).toBeUndefined()
     expect(result.steps[0].items?.[0].status).toBe('complete')
+    expect(result.steps[0].items?.[0].checkStatus).toBe('success')
     expect(result.steps[0].items?.[0].error).toBeUndefined()
 
     // No progress update should ever have carried an error
@@ -1715,6 +1897,292 @@ describe('Should test WebSocket functionality', () => {
         )
     )
     expect(erroredUpdates).toHaveLength(0)
+  })
+
+  it('Should keep waiting on the WebSocket, without polling, when the receipt wait fails', async () => {
+    client = createClient({
+      baseApiUrl: MAINNET_RELAY_API,
+      chains: relayChains,
+      pollingInterval: 5000,
+      maxPollingAttemptsBeforeTimeout: 30,
+      websocket: { enabled: true, url: 'ws://test.relay.link' }
+    })
+    bridgeData.steps[0].items![0].check!.endpoint =
+      '/intents/status?requestId=0xreceiptfail'
+    wallet.handleConfirmTransactionStep = vi
+      .fn()
+      .mockRejectedValue(
+        new HttpRequestError({ url: 'https://rpc', status: 429 })
+      )
+    const execution = executeSteps(
+      1,
+      {},
+      wallet,
+      () => {},
+      bridgeData,
+      undefined
+    )
+
+    await vi.waitFor(() => {
+      expect(wsConstructorSpy).toHaveBeenCalled()
+      expect(wallet.handleConfirmTransactionStep).toHaveBeenCalled()
+    })
+    await delay(100)
+    mockWebSocket.onmessage?.({
+      data: JSON.stringify({
+        event: 'request.status.updated',
+        data: {
+          status: 'success',
+          txHashes: ['0x123'],
+          destinationChainId: 8453,
+          originChainId: 1
+        }
+      })
+    })
+    const result = await execution
+
+    expect(result.steps[0].items?.[0]).toMatchObject({
+      status: 'complete',
+      progressState: 'complete',
+      checkStatus: 'success'
+    })
+    expect(result.steps[0].items?.[0].error).toBeUndefined()
+    const statusPolls = axiosRequestSpy.mock.calls.filter(([config]: any) =>
+      config.url?.includes('requestId=0xreceiptfail')
+    )
+    expect(statusPolls).toHaveLength(0)
+  })
+
+  it.each([
+    ['fail when Relay has not seen the deposit', 'waiting'],
+    [
+      'keep waiting on the WebSocket when Relay has seen the deposit',
+      'pending'
+    ],
+    [
+      'keep waiting on the WebSocket while the deposit is confirming',
+      'depositing'
+    ],
+    ['keep waiting on the WebSocket while the fill is submitted', 'submitted'],
+    ['apply a final status without waiting on the WebSocket', 'success']
+  ])(
+    'Should check the status once after the polling window and %s',
+    async (_, status) => {
+      client = createClient({
+        baseApiUrl: MAINNET_RELAY_API,
+        chains: relayChains,
+        pollingInterval: 50,
+        maxPollingAttemptsBeforeTimeout: 2,
+        websocket: { enabled: true, url: 'ws://test.relay.link' }
+      })
+      bridgeData.steps[0].items![0].check!.endpoint =
+        '/intents/status?requestId=0xreceiptfail'
+      wallet.handleConfirmTransactionStep = vi
+        .fn()
+        .mockRejectedValue(
+          new HttpRequestError({ url: 'https://rpc', status: 503 })
+        )
+      axiosRequestSpy.mockImplementation((config) =>
+        Promise.resolve({
+          data: {
+            status: config.url?.includes('requestId=0xreceiptfail')
+              ? status
+              : 'success'
+          },
+          status: 200
+        })
+      )
+      const statusPolls = () =>
+        axiosRequestSpy.mock.calls.filter(([config]: any) =>
+          config.url?.includes('requestId=0xreceiptfail')
+        ).length
+
+      const execution = executeSteps(
+        1,
+        {},
+        wallet,
+        () => {},
+        bridgeData,
+        undefined
+      )
+
+      if (status === 'waiting') {
+        await expect(execution).rejects.toThrow(
+          "Deposit transaction with hash '0x'"
+        )
+        expect(statusPolls()).toBe(1)
+        return
+      }
+
+      if (status === 'success') {
+        const result = await execution
+        expect(result.steps[0].items?.[0]).toMatchObject({
+          status: 'complete',
+          checkStatus: 'success'
+        })
+        return
+      }
+
+      await vi.waitFor(() => expect(statusPolls()).toBe(1))
+      await delay(300)
+      expect(statusPolls()).toBe(1)
+      mockWebSocket.onmessage?.({
+        data: JSON.stringify({
+          event: 'request.status.updated',
+          data: {
+            status: 'success',
+            txHashes: ['0x123'],
+            destinationChainId: 8453,
+            originChainId: 1
+          }
+        })
+      })
+      const result = await execution
+      expect(result.steps[0].items?.[0]).toMatchObject({
+        status: 'complete',
+        checkStatus: 'success'
+      })
+    }
+  )
+
+  describe('when the status check returns failure after the polling window', () => {
+    const setup = (statuses: string[]) => {
+      client = createClient({
+        baseApiUrl: MAINNET_RELAY_API,
+        chains: relayChains,
+        pollingInterval: 50,
+        maxPollingAttemptsBeforeTimeout: 2,
+        websocket: { enabled: true, url: 'ws://test.relay.link' }
+      })
+      bridgeData.steps[0].items![0].check!.endpoint =
+        '/intents/status?requestId=0xreceiptfail'
+      wallet.handleConfirmTransactionStep = vi
+        .fn()
+        .mockRejectedValue(
+          new HttpRequestError({ url: 'https://rpc', status: 503 })
+        )
+      let calls = 0
+      axiosRequestSpy.mockImplementation((config) => {
+        const isStatus = config.url?.includes('requestId=0xreceiptfail')
+        const status = isStatus
+          ? statuses[Math.min(calls++, statuses.length - 1)]
+          : 'success'
+        return Promise.resolve({ data: { status }, status: 200 })
+      })
+      return () => calls
+    }
+    const run = () =>
+      executeSteps(1, {}, wallet, () => {}, bridgeData, undefined)
+
+    it('fails the step when the status is still failure after the grace period', async () => {
+      const statusCalls = setup(['failure'])
+      await expect(run()).rejects.toThrow('Transaction failed')
+      expect(statusCalls()).toBeGreaterThanOrEqual(2)
+    })
+
+    it('applies a refund reported after the grace period', async () => {
+      setup(['failure', 'refund'])
+      await expect(run()).rejects.toThrow('Transaction failed: Refunded')
+    })
+
+    it('follows the WebSocket when it reports during the grace period', async () => {
+      const statusCalls = setup(['failure'])
+      const execution = run()
+      await vi.waitFor(() => expect(statusCalls()).toBe(1))
+      mockWebSocket.onmessage?.({
+        data: JSON.stringify({
+          event: 'request.status.updated',
+          data: {
+            status: 'pending',
+            originChainId: 1,
+            destinationChainId: 8453
+          }
+        })
+      })
+      await delay(2500)
+      expect(statusCalls()).toBe(1)
+      mockWebSocket.onmessage?.({
+        data: JSON.stringify({
+          event: 'request.status.updated',
+          data: {
+            status: 'success',
+            txHashes: ['0x123'],
+            destinationChainId: 8453,
+            originChainId: 1
+          }
+        })
+      })
+      const result = await execution
+      expect(result.steps[0].items?.[0]).toMatchObject({
+        status: 'complete',
+        checkStatus: 'success'
+      })
+    })
+  })
+
+  it('Should not fail when the WebSocket sees the deposit while the status check is in flight', async () => {
+    client = createClient({
+      baseApiUrl: MAINNET_RELAY_API,
+      chains: relayChains,
+      pollingInterval: 50,
+      maxPollingAttemptsBeforeTimeout: 2,
+      websocket: { enabled: true, url: 'ws://test.relay.link' }
+    })
+    bridgeData.steps[0].items![0].check!.endpoint =
+      '/intents/status?requestId=0xreceiptfail'
+    wallet.handleConfirmTransactionStep = vi
+      .fn()
+      .mockRejectedValue(
+        new HttpRequestError({ url: 'https://rpc', status: 503 })
+      )
+    let resolveStatus: (value: any) => void = () => {}
+    const statusCalls = () =>
+      axiosRequestSpy.mock.calls.filter(([config]: any) =>
+        config.url?.includes('requestId=0xreceiptfail')
+      ).length
+    axiosRequestSpy.mockImplementation((config) =>
+      config.url?.includes('requestId=0xreceiptfail')
+        ? new Promise((resolve) => {
+            resolveStatus = resolve
+          })
+        : Promise.resolve({ data: {}, status: 200 })
+    )
+
+    const execution = executeSteps(
+      1,
+      {},
+      wallet,
+      () => {},
+      bridgeData,
+      undefined
+    )
+    const settled = vi.fn()
+    execution.then(settled, settled)
+
+    await vi.waitFor(() => expect(statusCalls()).toBe(1))
+    const sendStatus = (status: string) =>
+      mockWebSocket.onmessage?.({
+        data: JSON.stringify({
+          event: 'request.status.updated',
+          data: {
+            status,
+            txHashes: ['0x123'],
+            destinationChainId: 8453,
+            originChainId: 1
+          }
+        })
+      })
+    sendStatus('pending')
+    resolveStatus({ data: { status: 'waiting' }, status: 200 })
+    await delay(300)
+    expect(settled).not.toHaveBeenCalled()
+
+    sendStatus('success')
+    const result = await execution
+    expect(result.steps[0].items?.[0]).toMatchObject({
+      status: 'complete',
+      checkStatus: 'success'
+    })
   })
 
   it('Should fall back to polling on WebSocket error', async () => {
@@ -1899,10 +2367,11 @@ describe('Same-chain step completion.', () => {
       if (config.url?.includes('/intents/status')) {
         const status = statuses[Math.min(index, statuses.length - 1)]
         index++
-        return Promise.resolve({
+        // Respond after the mocked receipt resolves
+        return delay(5).then(() => ({
           data: { status, txHashes: ['0x'] },
           status: 200
-        }) as any
+        })) as any
       }
       return Promise.resolve({
         data: { status: 'success' },
@@ -1981,6 +2450,26 @@ describe('Same-chain step completion.', () => {
 
     expect(statusCallCount()).toBeLessThanOrEqual(1)
     expect(quote.steps[0].items?.[0].status).toBe('complete')
+  })
+
+  it('Should complete an atomic same-chain step via status when the receipt wait is aborted.', async () => {
+    mockStatusSequence(['pending', 'pending', 'success'])
+    wallet.handleConfirmTransactionStep = vi.fn(
+      (_txHash, _chainId, _onReplaced, _onCancelled, signal) =>
+        new Promise<never>((_, reject) =>
+          signal?.addEventListener('abort', () => reject(new Error('aborted')))
+        )
+    )
+
+    const quote = JSON.parse(JSON.stringify(sameChainDeposit)) as Execute
+    quote.steps[0].id = 'send'
+
+    await executeSteps(1, {}, wallet, () => {}, quote, undefined)
+
+    expect(quote.steps[0].items?.[0]).toMatchObject({
+      status: 'complete',
+      checkStatus: 'success'
+    })
   })
 })
 

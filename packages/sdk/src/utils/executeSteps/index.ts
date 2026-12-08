@@ -33,6 +33,7 @@ export type ExecutionStatusControl = {
   websocketConnected: boolean
   closeWebSocket: undefined | (() => void)
   lastKnownStatus: undefined | string
+  abortReceiptWait?: () => void
   websocketFailureTimeoutId?: ReturnType<typeof setTimeout> | null
 }
 

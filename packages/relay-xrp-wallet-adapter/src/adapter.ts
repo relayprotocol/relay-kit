@@ -1,7 +1,8 @@
 import {
   type AdaptedWallet,
   LogLevel,
-  getClient
+  getClient,
+  TransactionFailedError
 } from '@relayprotocol/relay-sdk'
 import type { XrpPaymentTransaction, XrpSendTransaction } from './types.js'
 
@@ -140,7 +141,10 @@ export const adaptXrpWallet = (
           if (result?.validated === true) {
             const code = result.meta?.TransactionResult
             if (code !== 'tesSUCCESS') {
-              throw new Error(`XRP transaction failed: ${code}`)
+              throw new TransactionFailedError(
+                txHash,
+                `XRP transaction failed: ${code}`
+              )
             }
             return {
               hash: result.hash ?? txHash,
