@@ -1,5 +1,11 @@
 # @reservoir0x/relay-sdk
 
+## 9.0.4
+
+### Patch Changes
+
+- aa0c8c4: `executeSteps` now logs a warning when a `gasLimit` step option (such as `depositGasLimit`) is set and the wallet batches the approval and deposit with EIP-5792, since the limit is not applied to batched transactions.
+
 ## 9.0.3
 
 ### Patch Changes
