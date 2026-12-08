@@ -120,27 +120,40 @@ export const adaptViemWallet = (
         transport: custom(wallet.transport, { retryCount: 10, retryDelay: 200 })
       })
 
-      return await viemClient.sendTransaction({
+      const params = {
         chain,
         data: stepData.data,
         account: wallet.account ?? stepData.from, // use signer.account if it's defined
         to: stepData.to,
         value: hexToBigInt((stepData.value as any) || 0),
-        ...(stepData.maxFeePerGas &&
-          client.useGasFeeEstimations && {
-            maxFeePerGas: hexToBigInt(stepData.maxFeePerGas as any)
-          }),
-        ...(stepData.maxPriorityFeePerGas &&
-          client.useGasFeeEstimations && {
-            maxPriorityFeePerGas: hexToBigInt(
-              stepData.maxPriorityFeePerGas as any
-            )
-          }),
         ...(stepData.gas &&
           client.useGasFeeEstimations && {
             gas: hexToBigInt(stepData.gas as any)
           })
-      })
+      }
+
+      try {
+        return await viemClient.sendTransaction({
+          ...params,
+          ...(stepData.maxFeePerGas &&
+            client.useGasFeeEstimations && {
+              maxFeePerGas: hexToBigInt(stepData.maxFeePerGas as any)
+            }),
+          ...(stepData.maxPriorityFeePerGas &&
+            client.useGasFeeEstimations && {
+              maxPriorityFeePerGas: hexToBigInt(
+                stepData.maxPriorityFeePerGas as any
+              )
+            })
+        })
+      } catch (e: any) {
+        // Some wallets reject EIP-1559 fee fields on chains they treat as legacy,
+        // retry once and let the wallet estimate the fees
+        if (!e?.message?.includes('does not support EIP-1559')) {
+          throw e
+        }
+        return await viemClient.sendTransaction(params)
+      }
     },
     handleConfirmTransactionStep: async (
       txHash,
