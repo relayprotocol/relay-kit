@@ -1,5 +1,12 @@
 # @relayprotocol/relay-xrp-wallet-adapter
 
+## 1.0.9
+
+### Patch Changes
+
+- Updated dependencies [d4cfc86]
+  - @relayprotocol/relay-sdk@9.2.0
+
 ## 1.0.8
 
 ### Patch Changes
