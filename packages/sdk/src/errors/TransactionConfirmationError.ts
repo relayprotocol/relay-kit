@@ -4,7 +4,8 @@ import type {
   TronReceipt,
   TonReceipt,
   LvmReceipt,
-  XrpReceipt
+  XrpReceipt,
+  AtlasReceipt
 } from '../types/index.js'
 import type { TenderlyErrorInfo } from '../utils/getTenderlyDetails.js'
 
@@ -16,6 +17,7 @@ export class TransactionConfirmationError extends Error {
     | TonReceipt
     | LvmReceipt
     | XrpReceipt
+    | AtlasReceipt
     | undefined
   tenderlyError: TenderlyErrorInfo | undefined
 
@@ -27,7 +29,8 @@ export class TransactionConfirmationError extends Error {
       | TronReceipt
       | TonReceipt
       | LvmReceipt
-      | XrpReceipt,
+      | XrpReceipt
+      | AtlasReceipt,
     tenderlyError?: TenderlyErrorInfo | null
   ) {
     super(error)

@@ -71,5 +71,26 @@ export type TransactionStepItem = Pick<
       }
     }
     type?: string
+    // Atlas (native transfer, signed with EIP-712 and submitted to the Atlas API)
+    atlasRawTransfer?: {
+      fromAccountAddress: string
+      toAccountAddress: string
+      assetId: number
+      assetDecimals: number
+      amount: string
+      memo: `0x${string}`
+      atlasChainId: number
+      domain: {
+        name: string
+        version: string
+        chainId: number
+        salt: `0x${string}`
+      }
+      endpoint: string
+      method: string
+      signing: {
+        maxExpirySeconds: number
+      }
+    }
   }
 }
