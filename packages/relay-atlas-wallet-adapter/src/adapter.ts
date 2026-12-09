@@ -152,11 +152,17 @@ export const encodeAtlasTransfer = (
   return rawTx.toLowerCase() as Hex
 }
 
-const rpc = async (url: string, method: string, params: unknown) => {
+const rpc = async (
+  url: string,
+  method: string,
+  params: unknown,
+  signal?: AbortSignal
+) => {
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params })
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    signal
   })
   return (await response.json()) as {
     result?: any
@@ -239,23 +245,24 @@ export const adaptAtlasWallet = (
 
       client.log(['Submitting Atlas transfer', txId], LogLevel.Verbose)
       receiptUrls.set(txId, accountRpcUrl)
+      let submitted: Awaited<ReturnType<typeof rpc>>
       try {
-        const submitted = await rpc(transfer.endpoint, transfer.method, [rawTx])
-        if (
-          submitted.error &&
-          !UNKNOWN_OUTCOME_CODES.includes(submitted.error.code)
-        ) {
-          receiptUrls.delete(txId)
-          throw new Error(
-            `Atlas transfer refused (${submitted.error.code}): ${submitted.error.message}`
-          )
-        }
+        submitted = await rpc(transfer.endpoint, transfer.method, [rawTx])
       } catch (error) {
-        // A lost reply leaves the outcome open; the receipt decides it
-        if (!(error instanceof TypeError)) throw error
+        // A lost or unreadable reply leaves the outcome open; the receipt decides it
         client.log(
           ['Atlas submission outcome unknown, polling receipt', error],
           LogLevel.Warn
+        )
+        return txId
+      }
+      if (
+        submitted.error &&
+        !UNKNOWN_OUTCOME_CODES.includes(submitted.error.code)
+      ) {
+        receiptUrls.delete(txId)
+        throw new Error(
+          `Atlas transfer refused (${submitted.error.code}): ${submitted.error.message}`
         )
       }
       return txId
@@ -272,9 +279,26 @@ export const adaptAtlasWallet = (
       const deadline = Date.now() + timeoutMs
       while (Date.now() < deadline) {
         if (signal?.aborted) throw new Error('Receipt wait aborted')
-        const receipt = await rpc(url, 'atlas.getTransactionReceipt', {
-          txId
-        }).catch(() => undefined)
+        // Each read ends at the deadline or when the caller cancels the wait
+        const request = new AbortController()
+        const timer = setTimeout(
+          () => request.abort(),
+          Math.max(deadline - Date.now(), 0)
+        )
+        const cancel = () => request.abort()
+        signal?.addEventListener('abort', cancel)
+        const receipt = await rpc(
+          url,
+          'atlas.getTransactionReceipt',
+          { txId },
+          request.signal
+        )
+          .catch(() => undefined)
+          .finally(() => {
+            clearTimeout(timer)
+            signal?.removeEventListener('abort', cancel)
+          })
+        if (signal?.aborted) throw new Error('Receipt wait aborted')
         if (receipt?.result?.status === 'committed') {
           receiptUrls.delete(txId)
           return { txId, status: 'committed' }
