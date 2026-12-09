@@ -1,6 +1,6 @@
 {
   "name": "@relayprotocol/relay-atlas-wallet-adapter",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A Zero / Atlas adapter for use in @relayprotocol/relay-sdk",
   "type": "module",
   "source": "./src/index.ts",
