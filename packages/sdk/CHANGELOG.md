@@ -1,5 +1,11 @@
 # @reservoir0x/relay-sdk
 
+## 9.2.0
+
+### Minor Changes
+
+- d4cfc86: Add Zero / Atlas origin support: new `@relayprotocol/relay-atlas-wallet-adapter` package exporting `adaptAtlasWallet`, which wraps a viem `WalletClient` so an EVM wallet can sign and submit the `atlasRawTransfer` deposit step returned for Atlas (`33003`) quotes. The SDK adds the `atlasRawTransfer` step item type and an `AtlasReceipt` confirmation type.
+
 ## 9.1.0
 
 ### Minor Changes

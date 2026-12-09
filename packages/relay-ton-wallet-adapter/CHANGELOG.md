@@ -1,5 +1,12 @@
 # @relayprotocol/relay-ton-wallet-adapter
 
+## 4.0.15
+
+### Patch Changes
+
+- Updated dependencies [d4cfc86]
+  - @relayprotocol/relay-sdk@9.2.0
+
 ## 4.0.14
 
 ### Patch Changes
