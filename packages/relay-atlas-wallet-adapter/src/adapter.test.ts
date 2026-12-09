@@ -136,6 +136,80 @@ describe('adaptAtlasWallet', () => {
     expect(receiptReads).toBe(2)
   })
 
+  it('keeps the txId when the submit reply is unreadable', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        const { method } = JSON.parse(init.body as string)
+        if (method === 'atlas.getKeys') {
+          return new Response(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              id: 1,
+              result: { ownerKeyNonce: '0' }
+            })
+          )
+        }
+        return new Response('{"jsonrpc":"2.0","id":1,"res')
+      })
+    )
+    const wallet = adaptAtlasWallet(walletAt(33003))
+    const txId = await wallet.handleSendTransactionStep(
+      33003,
+      { data: { atlasRawTransfer: transfer } } as any,
+      {} as any
+    )
+    expect(txId).toMatch(/^0x[0-9a-f]{64}$/)
+  })
+
+  it('ends a stalled receipt read at the deadline', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: RequestInit) => {
+        const { method } = JSON.parse(init.body as string)
+        if (method === 'atlas.getKeys') {
+          return new Response(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              id: 1,
+              result: { ownerKeyNonce: '0' }
+            })
+          )
+        }
+        if (method === 'atlas.sendRawTransaction') {
+          return new Response(
+            JSON.stringify({ jsonrpc: '2.0', id: 1, result: { status: 'ok' } })
+          )
+        }
+        // The receipt read never answers unless its signal aborts it
+        return new Promise<Response>((_, reject) =>
+          init.signal?.addEventListener('abort', () =>
+            reject(new DOMException('Aborted', 'AbortError'))
+          )
+        )
+      })
+    )
+    const wallet = adaptAtlasWallet(walletAt(33003), {
+      timeoutMs: 50,
+      pollIntervalMs: 1
+    })
+    const txId = await wallet.handleSendTransactionStep(
+      33003,
+      { data: { atlasRawTransfer: transfer } } as any,
+      {} as any
+    )
+    const started = Date.now()
+    await expect(
+      wallet.handleConfirmTransactionStep(
+        txId!,
+        33003,
+        () => {},
+        () => {}
+      )
+    ).rejects.toThrow('was not committed in time')
+    expect(Date.now() - started).toBeLessThan(1000)
+  })
+
   it('throws when Atlas refuses the transfer', async () => {
     vi.stubGlobal(
       'fetch',
