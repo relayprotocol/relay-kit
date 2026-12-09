@@ -9,6 +9,7 @@ import type {
   TronReceipt,
   TonReceipt,
   LvmReceipt,
+  AtlasReceipt,
   XrpReceipt
 } from '../types/index.js'
 import { axios } from '../utils/axios.js'
@@ -62,6 +63,7 @@ export async function sendTransactionSafely(
       | TonReceipt
       | LvmReceipt
       | XrpReceipt
+      | AtlasReceipt
   ) => void,
   setCheckStatus?: (
     checkStatus: NonNullable<Execute['steps'][0]['items']>[0]['checkStatus']
@@ -92,6 +94,7 @@ export async function sendTransactionSafely(
     | TonReceipt
     | LvmReceipt
     | XrpReceipt
+    | AtlasReceipt
     | undefined
   let transactionCancelled = false
   let confirmationError = false

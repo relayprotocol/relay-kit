@@ -34,5 +34,7 @@ jobs:
         run: pnpm run -C packages/relay-tron-wallet-adapter test
       - name: XRP wallet adapter tests
         run: pnpm run -C packages/relay-xrp-wallet-adapter test
+      - name: Atlas wallet adapter tests
+        run: pnpm run -C packages/relay-atlas-wallet-adapter test
       - name: UI tests
         run: pnpm run -C packages/ui test

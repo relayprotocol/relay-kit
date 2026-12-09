@@ -27,6 +27,11 @@ export type LvmReceipt = {
   status: number | 'pending' | 'confirmed' | 'failed'
 }
 
+export type AtlasReceipt = {
+  txId: string
+  status: 'committed'
+}
+
 export type TronReceipt = {
   id: string
   fee: number
@@ -113,6 +118,7 @@ export type AdaptedWallet = {
     | TonReceipt // tonvm
     | LvmReceipt // lvm
     | XrpReceipt // xrpvm
+    | AtlasReceipt // atlasvm
   >
   address: () => Promise<string>
   switchChain: (chainId: number) => Promise<void>

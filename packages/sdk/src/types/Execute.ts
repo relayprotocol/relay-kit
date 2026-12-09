@@ -3,7 +3,8 @@ import type {
   TronReceipt,
   TonReceipt,
   LvmReceipt,
-  XrpReceipt
+  XrpReceipt,
+  AtlasReceipt
 } from '../types/index.js'
 import type { paths } from './api.js'
 import type { Order, OrderStepId } from './Order.js'
@@ -72,6 +73,7 @@ export type Execute = {
         | TonReceipt
         | LvmReceipt
         | XrpReceipt
+        | AtlasReceipt
       checkStatus?:
         | 'refund'
         | 'waiting'
