@@ -282,20 +282,16 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
   )
 
   const defaultRecipient = useMemo(() => {
-    const _linkedWallet = linkedWallets?.find(
-      (linkedWallet) =>
-        address ===
-        (linkedWallet.vmType === 'evm'
-          ? linkedWallet.address.toLowerCase()
-          : linkedWallet.address)
+    const originAddress =
+      address && !isDeadAddress(address) ? address : undefined
+    const _linkedWallet = linkedWallets?.find((linkedWallet) =>
+      addressesEqual(linkedWallet.vmType, linkedWallet.address, originAddress)
     )
     const _isValidToAddress = isValidAddress(
       toChain?.vmType,
-      customToAddress ?? '',
+      customToAddress ?? originAddress ?? '',
       toChain?.id,
-      !customToAddress && _linkedWallet?.address === address
-        ? _linkedWallet?.connector
-        : undefined,
+      !customToAddress ? _linkedWallet?.connector : undefined,
       connectorKeyOverrides
     )
     if (
