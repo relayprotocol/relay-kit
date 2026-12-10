@@ -235,6 +235,25 @@ describe('SwapWidgetRenderer default recipient', () => {
     }
   )
 
+  it.each([
+    ['Bitcoin', BTC_WALLET, 'bvm'],
+    ['XRP', XRP_WALLET, 'xrpvm']
+  ] as const)(
+    'skips a linked %s sender listed first when picking a Solana recipient',
+    async (_, address, vmType) => {
+      const recipient = renderRecipient({
+        wallet: wallet(address, vmType),
+        toToken: SOL,
+        linkedWallets: [
+          { address, vmType, connector: 'xverse' },
+          { address: SOLANA_WALLET, vmType: 'svm', connector: 'phantom' }
+        ]
+      })
+
+      expect((await recipient())?.recipient).toBe(SOLANA_WALLET)
+    }
+  )
+
   it('does not accept a Bitcoin sender as a Solana recipient when no Solana wallet is linked', async () => {
     const recipient = renderRecipient({
       wallet: wallet(BTC_WALLET, 'bvm'),
