@@ -34,6 +34,24 @@ export const adaptTronWallet = (
 
       if (!walletAddress) throw new Error('No wallet address provided')
 
+      const owner = TronWeb.address.fromHex(
+        stepItem.data.parameter?.owner_address!
+      )
+      const ownerHex = TronWeb.address.toHex(owner)
+      // Wallets sign with whichever account is active in the app, which can
+      // differ from the transaction's owner. Checked before the node call for
+      // a clear error, and again before signing in case the user switched.
+      const assertActiveAccount = () => {
+        const { base58, hex } = tronWeb.defaultAddress ?? {}
+        const active = base58 || (hex ? TronWeb.address.fromHex(hex) : '')
+        if (active && TronWeb.address.toHex(active) !== ownerHex) {
+          throw new Error(
+            `Your wallet is signing as ${active}, but this transaction is from ${owner}. Switch to that account in your wallet or reconnect it.`
+          )
+        }
+      }
+      assertActiveAccount()
+
       // TRON node expects hex strings WITHOUT "0x"
       const strip0x = (s: string) => (s.startsWith('0x') ? s.slice(2) : s)
 
@@ -74,21 +92,25 @@ export const adaptTronWallet = (
       }
 
       //2) Send the transaction
-      // Wallets sign with whichever account is active in the app, which can
-      // differ from the account this transaction spends from. Check right
-      // before signing, since the user can switch while the node replies.
-      const owner = stepItem.data.parameter?.owner_address!
-      const signer = tronWeb.defaultAddress?.base58
-      if (
-        signer &&
-        TronWeb.address.toHex(signer) !== TronWeb.address.toHex(owner)
-      ) {
+      assertActiveAccount()
+      const signature = (await tronWeb.trx.sign(res.transaction))?.signature
+      // Some wallets expose no active account, and the user can switch while
+      // the prompt is open, so only broadcast the owner's own signature over
+      // the transaction built above
+      let signer: string | undefined
+      try {
+        if (signature?.length === 1) {
+          signer = utils.crypto.ecRecover(res.transaction.txID, signature[0])
+        }
+      } catch {}
+      if (!signer || TronWeb.address.toHex(signer) !== ownerHex) {
         throw new Error(
-          `Your wallet is signing as ${signer}, but this transaction is from ${TronWeb.address.fromHex(owner)}. Switch to that account in your wallet or reconnect it.`
+          `Your wallet signed as ${
+            signer ? TronWeb.address.fromHex(signer) : 'another account'
+          }, not ${owner}. Switch to that account in your wallet or reconnect it.`
         )
       }
-
-      const signed = await tronWeb.trx.sign(res.transaction)
+      const signed = { ...res.transaction, signature }
       const receipt = await tronWeb.trx.sendRawTransaction(signed)
 
       // A rejected broadcast resolves with `result` unset and an error code

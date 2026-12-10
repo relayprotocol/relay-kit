@@ -2,4 +2,4 @@
 '@relayprotocol/relay-tron-wallet-adapter': patch
 ---
 
-Refuse to sign when the wallet's active Tron account is not the transaction owner
+Only broadcast a Tron transaction signed by its owner: refuse when the wallet's active account differs before building or signing, and check the signature's signer before broadcasting
