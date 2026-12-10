@@ -1,6 +1,10 @@
 import { useMemo } from 'react'
+import {
+  NormalizedWalletName,
+  WalletChainIncompatible,
+  WalletChainRestricted
+} from '../constants/walletCompatibility.js'
 import type { LinkedWallet } from '../types/index.js'
-import { isWalletChainCompatible } from '../utils/address.js'
 import { isAddress } from 'viem'
 import useIsAGW from './useIsAGW.js'
 import useCexAddresses from './useCexAddresses.js'
@@ -43,6 +47,19 @@ export default (
 
       return isRecipientAGW ? chainId === 2741 : true
     }
-    return isWalletChainCompatible(linkedWallet.connector, chainId)
+    const normalizedWalletName =
+      NormalizedWalletName[linkedWallet.connector] ?? linkedWallet.connector
+
+    const incompatibleChains = WalletChainIncompatible[normalizedWalletName]
+    if (incompatibleChains && incompatibleChains.includes(chainId)) {
+      return false
+    }
+
+    const restrictedChains = WalletChainRestricted[normalizedWalletName]
+    if (restrictedChains && !restrictedChains.includes(chainId)) {
+      return false
+    }
+
+    return true
   }, [chainId, address, linkedWallet, isRecipientAGW, isRecipientCEX])
 }

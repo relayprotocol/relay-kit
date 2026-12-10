@@ -57,8 +57,7 @@ import {
   addressWithFallback,
   isValidAddress,
   findSupportedWallet,
-  isChainVmTypeSupported,
-  isWalletChainCompatible
+  isChainVmTypeSupported
 } from '../../utils/address.js'
 import {
   adaptViemWallet,
@@ -283,17 +282,11 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
   )
 
   const defaultRecipient = useMemo(() => {
-    const _linkedWallet = linkedWallets?.find((linkedWallet) =>
-      addressesEqual(linkedWallet.vmType, linkedWallet.address, address)
-    )
     const originAddress =
-      address &&
-      !isDeadAddress(address) &&
-      (!_linkedWallet ||
-        !toChain ||
-        isWalletChainCompatible(_linkedWallet.connector, toChain.id))
-        ? address
-        : undefined
+      address && !isDeadAddress(address) ? address : undefined
+    const _linkedWallet = linkedWallets?.find((linkedWallet) =>
+      addressesEqual(linkedWallet.vmType, linkedWallet.address, originAddress)
+    )
     const _isValidToAddress = isValidAddress(
       toChain?.vmType,
       customToAddress ?? originAddress ?? '',

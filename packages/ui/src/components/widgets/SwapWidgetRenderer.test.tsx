@@ -66,7 +66,11 @@ const renderRecipient = ({
   wallet: AdaptedWallet
   toToken?: ReturnType<typeof token>
 }) => {
-  const renders: { address?: string; recipient?: string }[] = []
+  const renders: {
+    address?: string
+    recipient?: string
+    recipientWalletSupportsChain?: boolean
+  }[] = []
   render(
     <WagmiProvider
       config={createConfig({
@@ -98,8 +102,8 @@ const renderRecipient = ({
             multiWalletSupportEnabled
             supportedWalletVMs={['evm', 'svm']}
           >
-            {({ address, recipient }) => {
-              renders.push({ address, recipient })
+            {({ address, recipient, recipientWalletSupportsChain }) => {
+              renders.push({ address, recipient, recipientWalletSupportsChain })
               return null
             }}
           </SwapWidgetRenderer>
@@ -111,7 +115,7 @@ const renderRecipient = ({
   return async () => {
     const address = await wallet.address()
     await waitFor(() => expect(renders.at(-1)?.address).toBe(address))
-    return renders.at(-1)?.recipient
+    return renders.at(-1)
   }
 }
 
@@ -135,7 +139,7 @@ describe('SwapWidgetRenderer default recipient', () => {
   it('sends to the active origin wallet, not the first linked wallet', async () => {
     const recipient = renderRecipient({ wallet: evmWallet(NEW_WALLET) })
 
-    expect(await recipient()).toBe(NEW_WALLET)
+    expect((await recipient())?.recipient).toBe(NEW_WALLET)
   })
 
   it('picks a linked wallet that supports the destination when the origin wallet does not', async () => {
@@ -144,16 +148,19 @@ describe('SwapWidgetRenderer default recipient', () => {
       toToken: SOL
     })
 
-    expect(await recipient()).toBe(SOLANA_WALLET)
+    expect((await recipient())?.recipient).toBe(SOLANA_WALLET)
   })
 
-  it('picks another linked wallet when the sending wallet is restricted on the destination', async () => {
+  it('keeps a sending wallet the destination does not support, so the user picks a recipient', async () => {
     const recipient = renderRecipient({
       wallet: evmWallet(PHANTOM_EVM_WALLET),
       toToken: OP_ETH
     })
 
-    expect(await recipient()).toBe(OLD_WALLET)
+    expect(await recipient()).toMatchObject({
+      recipient: PHANTOM_EVM_WALLET,
+      recipientWalletSupportsChain: false
+    })
   })
 
   it('never defaults to the dead placeholder address', async () => {
@@ -161,6 +168,6 @@ describe('SwapWidgetRenderer default recipient', () => {
       wallet: evmWallet(getDeadAddress('evm'))
     })
 
-    expect(await recipient()).toBe(OLD_WALLET)
+    expect((await recipient())?.recipient).toBe(OLD_WALLET)
   })
 })
