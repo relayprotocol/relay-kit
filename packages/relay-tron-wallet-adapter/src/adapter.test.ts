@@ -180,6 +180,42 @@ describe('adaptTronWallet handleSendTransactionStep', () => {
     expect(broadcast).not.toHaveBeenCalled()
   })
 
+  it('refuses to sign when the wallet has switched to another account', async () => {
+    const reply = makeReply(trigger())
+    const tronWeb = new TronWeb({ fullHost: 'http://127.0.0.1' })
+    tronWeb.setAddress(ATTACKER)
+    const request = vi
+      .spyOn(tronWeb.fullNode, 'request')
+      .mockResolvedValue(reply as any)
+    const sign = vi.spyOn(tronWeb.trx, 'sign')
+    const wallet = adaptTronWallet(OWNER, tronWeb)
+
+    await expect(
+      wallet.handleSendTransactionStep(728126428, STEP_ITEM, {} as any)
+    ).rejects.toThrow(`signing as ${TronWeb.address.fromHex(ATTACKER)}`)
+    expect(request).not.toHaveBeenCalled()
+    expect(sign).not.toHaveBeenCalled()
+  })
+
+  it('signs when the active account is the owner in base58', async () => {
+    const reply = makeReply(trigger())
+    const tronWeb = new TronWeb({ fullHost: 'http://127.0.0.1' })
+    tronWeb.setAddress(TronWeb.address.fromHex(OWNER))
+    vi.spyOn(tronWeb.fullNode, 'request').mockResolvedValue(reply as any)
+    vi.spyOn(tronWeb.trx, 'sign').mockImplementation(async (tx: any) => ({
+      ...tx,
+      signature: ['00']
+    }))
+    vi.spyOn(tronWeb.trx, 'sendRawTransaction').mockImplementation(
+      async (tx: any) => ({ result: true, txid: tx.txID }) as any
+    )
+    const wallet = adaptTronWallet(TronWeb.address.fromHex(OWNER), tronWeb)
+
+    await expect(
+      wallet.handleSendTransactionStep(728126428, STEP_ITEM, {} as any)
+    ).resolves.toBe(reply.transaction.txID)
+  })
+
   it('surfaces the node error message', async () => {
     const { sign, send } = setup({
       result: { result: false, message: Buffer.from('REVERT').toString('hex') }

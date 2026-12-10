@@ -34,6 +34,19 @@ export const adaptTronWallet = (
 
       if (!walletAddress) throw new Error('No wallet address provided')
 
+      // Wallets sign with whichever account is active in the app, which can
+      // differ from the account this transaction spends from.
+      const owner = stepItem.data.parameter?.owner_address!
+      const signer = tronWeb.defaultAddress?.base58
+      if (
+        signer &&
+        TronWeb.address.toHex(signer) !== TronWeb.address.toHex(owner)
+      ) {
+        throw new Error(
+          `Your wallet is signing as ${signer}, but this transaction is from ${TronWeb.address.fromHex(owner)}. Switch to that account in your wallet or reconnect it.`
+        )
+      }
+
       // TRON node expects hex strings WITHOUT "0x"
       const strip0x = (s: string) => (s.startsWith('0x') ? s.slice(2) : s)
 
