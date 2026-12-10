@@ -381,6 +381,65 @@ describe('adaptTronWallet handleSendTransactionStep', () => {
     }
   )
 
+  // A reply whose raw_data_hex and txID match the request, but whose JSON,
+  // which is what a broadcast sends, calls with another value
+  const replyWithAlteredJson = () => {
+    const reply = makeReply(trigger())
+    reply.transaction.raw_data.contract[0].parameter.value.call_value = 999_000_000
+    return reply
+  }
+
+  it.each([
+    [
+      'a withdrawal',
+      makeReply({
+        type: 'WithdrawBalanceContract',
+        parameter: { value: { owner_address: OWNER } }
+      })
+    ],
+    [
+      'unfreeze cancellation',
+      makeReply({
+        type: 'CancelAllUnfreezeV2Contract',
+        parameter: { value: { owner_address: OWNER } }
+      })
+    ],
+    ['JSON that differs from raw_data_hex', replyWithAlteredJson()]
+  ])('refuses a reply carrying %s before signing', async (_, reply) => {
+    const { sign, broadcast, send } = setup(reply)
+
+    await expect(send()).rejects.toThrow('Invalid transaction')
+    expect(sign).not.toHaveBeenCalled()
+    expect(broadcast).not.toHaveBeenCalled()
+  })
+
+  it('refuses altered JSON that the wallet signs under an active permission', async () => {
+    const { sign, broadcast, send } = setup(replyWithAlteredJson())
+    sign.mockImplementation(signUnderPermission(OWNER_KEY))
+
+    await expect(send()).rejects.toThrow()
+    expect(broadcast).not.toHaveBeenCalled()
+  })
+
+  it('checks the same copy it sends when structuredClone is missing', async () => {
+    const reply = makeReply(trigger())
+    const altered = replyWithAlteredJson().transaction
+    altered.txID = reply.transaction.txID
+    altered.raw_data_hex = reply.transaction.raw_data_hex
+    Object.defineProperty(reply.transaction, 'toJSON', {
+      value: () => altered
+    })
+    const { broadcast, send } = setup(reply)
+    const native = globalThis.structuredClone
+    delete (globalThis as any).structuredClone
+    try {
+      await expect(send()).rejects.toThrow('Invalid transaction')
+      expect(broadcast).not.toHaveBeenCalled()
+    } finally {
+      globalThis.structuredClone = native
+    }
+  })
+
   it('surfaces the node error message', async () => {
     const { sign, send } = setup({
       result: { result: false, message: Buffer.from('REVERT').toString('hex') }
