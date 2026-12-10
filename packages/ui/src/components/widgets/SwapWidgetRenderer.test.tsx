@@ -74,12 +74,14 @@ const renderRecipient = ({
   wallet,
   fromToken = ETH,
   toToken = BASE_ETH,
-  linkedWallets = defaultLinkedWallets
+  linkedWallets = defaultLinkedWallets,
+  defaultToAddress
 }: {
   wallet: AdaptedWallet
   fromToken?: ReturnType<typeof token>
   toToken?: ReturnType<typeof token>
   linkedWallets?: LinkedWallet[]
+  defaultToAddress?: string
 }) => {
   const renders: {
     address?: string
@@ -109,6 +111,7 @@ const renderRecipient = ({
             setTransactionModalOpen={() => {}}
             depositAddressModalOpen={false}
             fromToken={fromToken}
+            defaultToAddress={defaultToAddress as `0x${string}` | undefined}
             setFromToken={() => {}}
             toToken={toToken}
             setToToken={() => {}}
@@ -253,6 +256,23 @@ describe('SwapWidgetRenderer default recipient', () => {
       expect((await recipient())?.recipient).toBe(SOLANA_WALLET)
     }
   )
+
+  it('does not accept a linked Bitcoin wallet chosen as the recipient for a Solana destination', async () => {
+    const recipient = renderRecipient({
+      wallet: wallet(NEW_WALLET),
+      toToken: SOL,
+      defaultToAddress: BTC_WALLET,
+      linkedWallets: [
+        { address: BTC_WALLET, vmType: 'bvm', connector: 'xverse' },
+        ...defaultLinkedWallets
+      ]
+    })
+
+    expect(await recipient()).toMatchObject({
+      recipient: BTC_WALLET,
+      isValidToAddress: false
+    })
+  })
 
   it('does not accept a Bitcoin sender as a Solana recipient when no Solana wallet is linked', async () => {
     const recipient = renderRecipient({

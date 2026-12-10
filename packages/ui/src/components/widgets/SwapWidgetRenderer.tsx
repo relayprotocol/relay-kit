@@ -284,23 +284,27 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
 
   // Some wallets link one address under several connectors (OKX and Nightly on
   // Solana and Eclipse), so prefer the entry that can receive on the destination
-  const originLinkedWallet = useMemo(() => {
+  const findLinkedWallet = (walletAddress?: string) => {
     const matches =
       linkedWallets?.filter((linkedWallet) =>
-        addressesEqual(linkedWallet.vmType, linkedWallet.address, address)
+        addressesEqual(linkedWallet.vmType, linkedWallet.address, walletAddress)
       ) ?? []
     return (
-      matches.find((linkedWallet) =>
-        isValidAddress(
-          toChain?.vmType,
-          linkedWallet.address,
-          toChain?.id,
-          linkedWallet.connector,
-          connectorKeyOverrides
-        )
+      matches.find(
+        (linkedWallet) =>
+          (!toChain ||
+            isWalletVmTypeCompatible(linkedWallet.vmType, toChain.vmType)) &&
+          isValidAddress(
+            toChain?.vmType,
+            linkedWallet.address,
+            toChain?.id,
+            linkedWallet.connector,
+            connectorKeyOverrides
+          )
       ) ?? matches[0]
     )
-  }, [linkedWallets, address, toChain, connectorKeyOverrides])
+  }
+  const originLinkedWallet = findLinkedWallet(address)
 
   // Some Bitcoin and XRP addresses also pass the Solana address check
   const originVmType = wallet?.vmType ?? originLinkedWallet?.vmType
@@ -348,12 +352,20 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
   ])
 
   const recipient = customToAddress ?? defaultRecipient ?? address
-  // When the sending wallet is the recipient, its VM and connector decide whether
-  // it can receive on the destination (Solana and Eclipse wallets differ)
+  // A recipient that is a linked wallet, or the sender, must be able to receive on
+  // the destination by VM and connector, not only by address format
   const recipientIsSender = !customToAddress && !defaultRecipient
-  const recipientConnector = recipientIsSender
-    ? originLinkedWallet?.connector
-    : undefined
+  const recipientWallet = recipientIsSender
+    ? originLinkedWallet
+    : findLinkedWallet(recipient)
+  const recipientVmType = recipientIsSender
+    ? originVmType
+    : recipientWallet?.vmType
+  const recipientVmCompatible =
+    !recipientVmType ||
+    !toChain?.vmType ||
+    isWalletVmTypeCompatible(recipientVmType, toChain.vmType)
+  const recipientConnector = recipientWallet?.connector
 
   const {
     value: fromBalance,
@@ -470,7 +482,7 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     !recipientIsDestinationToken &&
     !recipientIsNotWallet &&
     !isDeadAddress(recipient) &&
-    (!recipientIsSender || originVmCompatible) &&
+    recipientVmCompatible &&
     isValidAddress(
       toChain?.vmType,
       recipient ?? '',

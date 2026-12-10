@@ -16,6 +16,7 @@ import SwapWidget from './index.js'
 const OLD_WALLET = '0xb46E09353B6E6C28B9d2cd48378a62d66003dfe7'
 const NEW_WALLET = '0x5154f570cc3d4ED60acb20Ff5BB13684F2f69f9a'
 const SOLANA_WALLET = '7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV'
+const BTC_WALLET = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT'
 
 const solana = {
   ...convertViemChainToRelayChain(mainnet),
@@ -24,11 +25,19 @@ const solana = {
   displayName: 'Solana',
   vmType: 'svm' as const
 }
+const bitcoin = {
+  ...solana,
+  id: 8253038,
+  name: 'bitcoin',
+  displayName: 'Bitcoin',
+  vmType: 'bvm' as const
+}
 const relayClient = createClient({
   chains: [
     convertViemChainToRelayChain(mainnet),
     convertViemChainToRelayChain(base),
-    solana
+    solana,
+    bitcoin
   ]
 })
 const wagmiConfig = createConfig({
@@ -47,9 +56,11 @@ const token = (chainId: number, address: string, decimals = 18): Token => ({
 const ETH = token(mainnet.id, '0x0000000000000000000000000000000000000000')
 const BASE_ETH = token(base.id, '0x0000000000000000000000000000000000000000')
 const SOL = token(solana.id, '11111111111111111111111111111111', 9)
+const BTC = token(bitcoin.id, 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh', 8)
 
 const linkedWallets: LinkedWallet[] = [
   { address: OLD_WALLET, vmType: 'evm', connector: 'trust' },
+  { address: BTC_WALLET, vmType: 'bvm', connector: 'xverse' },
   { address: SOLANA_WALLET, vmType: 'svm', connector: 'phantom' },
   { address: NEW_WALLET, vmType: 'evm', connector: 'trust' }
 ]
@@ -84,7 +95,59 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const renderWidget = (defaultToAddress: string, toToken: Token) => {
+  const quotedRecipients: string[] = []
+  const onAnalyticEvent = (eventName: string, data?: any) => {
+    if (eventName === EventNames.QUOTE_REQUESTED) {
+      quotedRecipients.push(data.parameters.recipient)
+    }
+  }
+  const widget = (toToken: Token) => (
+    <WagmiProvider config={wagmiConfig}>
+      <QueryClientProvider
+        client={
+          new QueryClient({ defaultOptions: { queries: { retry: false } } })
+        }
+      >
+        <RelayClientContext.Provider value={relayClient}>
+          <SwapWidget
+            fromToken={ETH}
+            setFromToken={() => {}}
+            toToken={toToken}
+            setToToken={() => {}}
+            defaultToAddress={defaultToAddress as `0x${string}`}
+            defaultAmount="0.1"
+            wallet={wallet}
+            multiWalletSupportEnabled
+            linkedWallets={linkedWallets}
+            onLinkNewWallet={() => {}}
+            supportedWalletVMs={['evm', 'svm', 'bvm']}
+            onAnalyticEvent={onAnalyticEvent}
+          />
+        </RelayClientContext.Provider>
+      </QueryClientProvider>
+    </WagmiProvider>
+  )
+  const { rerender } = render(widget(toToken))
+  return {
+    quotedRecipients,
+    switchDestination: (next: Token) => rerender(widget(next))
+  }
+}
+
 describe('SwapWidget recipient', () => {
+  it('sends to the linked Solana wallet after the destination switches from Bitcoin to Solana', async () => {
+    const { quotedRecipients, switchDestination } = renderWidget(
+      BTC_WALLET,
+      BTC
+    )
+    await waitFor(() => expect(quotedRecipients).toContain(BTC_WALLET))
+
+    switchDestination(SOL)
+
+    await waitFor(() => expect(quotedRecipients.at(-1)).toBe(SOLANA_WALLET))
+  })
+
   it('sends to the sending wallet after the destination switches back from another VM', async () => {
     const quotedRecipients: string[] = []
     const onAnalyticEvent = (eventName: string, data?: any) => {
