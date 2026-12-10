@@ -72,6 +72,6 @@ await getClient().actions.execute({
 #### Limitations
 
 - **Main-account owner key only.** The connected wallet address must match `fromAccountAddress`; subaccounts and bound instruction keys are not supported.
-- **Opened Atlas account required.** Sending out of Atlas requires an existing Atlas account; quotes from unopened addresses fail before signing.
+- **Active Atlas account required.** Sending out of Atlas requires an active Atlas account with trading enabled (Atlas terms accepted). Addresses with no Atlas account fail at quote time; receiving USDT at a new address creates a pending account that can quote and report a balance, but signing fails because Atlas has no signing key for it until trading is enabled in Atlas.
 - **Mainnet chain ID.** `getChainId()` returns `33003` (`ATLAS_CHAIN_ID`).
 - **Unsupported `AdaptedWallet` methods.** `handleSignMessageStep` throws (`Message signing not implemented for Atlas`), and `getBalance` is not implemented on the adapter.
