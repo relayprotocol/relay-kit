@@ -17,6 +17,7 @@ const OLD_WALLET = '0xb46E09353B6E6C28B9d2cd48378a62d66003dfe7'
 const NEW_WALLET = '0x5154f570cc3d4ED60acb20Ff5BB13684F2f69f9a'
 const SOLANA_WALLET = '7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV'
 const PHANTOM_EVM_WALLET = '0x2222222222222222222222222222222222222222'
+const OKX_SOLANA_WALLET = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM'
 
 const solana = {
   ...convertViemChainToRelayChain(mainnet),
@@ -25,11 +26,18 @@ const solana = {
   displayName: 'Solana',
   vmType: 'svm' as const
 }
+const eclipse = {
+  ...solana,
+  id: 9286185,
+  name: 'eclipse',
+  displayName: 'Eclipse'
+}
 const chains = [
   convertViemChainToRelayChain(mainnet),
   convertViemChainToRelayChain(base),
   convertViemChainToRelayChain(optimism),
-  solana
+  solana,
+  eclipse
 ]
 
 const token = (chainId: number, address: string) => ({
@@ -44,32 +52,38 @@ const ETH = token(mainnet.id, '0x0000000000000000000000000000000000000000')
 const BASE_ETH = token(base.id, '0x0000000000000000000000000000000000000000')
 const OP_ETH = token(optimism.id, '0x0000000000000000000000000000000000000000')
 const SOL = token(solana.id, '11111111111111111111111111111111')
+const ECLIPSE_ETH = token(eclipse.id, '11111111111111111111111111111111')
 
-const linkedWallets: LinkedWallet[] = [
+const defaultLinkedWallets: LinkedWallet[] = [
   { address: OLD_WALLET, vmType: 'evm', connector: 'trust' },
   { address: SOLANA_WALLET, vmType: 'svm', connector: 'phantom' },
   { address: NEW_WALLET, vmType: 'evm', connector: 'trust' },
   { address: PHANTOM_EVM_WALLET, vmType: 'evm', connector: 'phantomevm' }
 ]
 
-const evmWallet = (address: string) =>
+const wallet = (address: string, vmType = 'evm') =>
   ({
-    vmType: 'evm',
+    vmType,
     address: async () => address,
     getChainId: async () => mainnet.id
   }) as unknown as AdaptedWallet
 
 const renderRecipient = ({
   wallet,
-  toToken = BASE_ETH
+  fromToken = ETH,
+  toToken = BASE_ETH,
+  linkedWallets = defaultLinkedWallets
 }: {
   wallet: AdaptedWallet
+  fromToken?: ReturnType<typeof token>
   toToken?: ReturnType<typeof token>
+  linkedWallets?: LinkedWallet[]
 }) => {
   const renders: {
     address?: string
     recipient?: string
     recipientWalletSupportsChain?: boolean
+    isValidToAddress?: boolean
   }[] = []
   render(
     <WagmiProvider
@@ -92,7 +106,7 @@ const renderRecipient = ({
             transactionModalOpen={false}
             setTransactionModalOpen={() => {}}
             depositAddressModalOpen={false}
-            fromToken={ETH}
+            fromToken={fromToken}
             setFromToken={() => {}}
             toToken={toToken}
             setToToken={() => {}}
@@ -102,8 +116,18 @@ const renderRecipient = ({
             multiWalletSupportEnabled
             supportedWalletVMs={['evm', 'svm']}
           >
-            {({ address, recipient, recipientWalletSupportsChain }) => {
-              renders.push({ address, recipient, recipientWalletSupportsChain })
+            {({
+              address,
+              recipient,
+              recipientWalletSupportsChain,
+              isValidToAddress
+            }) => {
+              renders.push({
+                address,
+                recipient,
+                recipientWalletSupportsChain,
+                isValidToAddress
+              })
               return null
             }}
           </SwapWidgetRenderer>
@@ -137,14 +161,14 @@ afterEach(() => {
 
 describe('SwapWidgetRenderer default recipient', () => {
   it('sends to the active origin wallet, not the first linked wallet', async () => {
-    const recipient = renderRecipient({ wallet: evmWallet(NEW_WALLET) })
+    const recipient = renderRecipient({ wallet: wallet(NEW_WALLET) })
 
     expect((await recipient())?.recipient).toBe(NEW_WALLET)
   })
 
   it('picks a linked wallet that supports the destination when the origin wallet does not', async () => {
     const recipient = renderRecipient({
-      wallet: evmWallet(NEW_WALLET),
+      wallet: wallet(NEW_WALLET),
       toToken: SOL
     })
 
@@ -153,7 +177,7 @@ describe('SwapWidgetRenderer default recipient', () => {
 
   it('keeps a sending wallet the destination does not support, so the user picks a recipient', async () => {
     const recipient = renderRecipient({
-      wallet: evmWallet(PHANTOM_EVM_WALLET),
+      wallet: wallet(PHANTOM_EVM_WALLET),
       toToken: OP_ETH
     })
 
@@ -163,9 +187,40 @@ describe('SwapWidgetRenderer default recipient', () => {
     })
   })
 
+  it('keeps a Solana wallet that cannot receive on Eclipse as the recipient, with Swap disabled', async () => {
+    const recipient = renderRecipient({
+      wallet: wallet(SOLANA_WALLET, 'svm'),
+      fromToken: SOL,
+      toToken: ECLIPSE_ETH
+    })
+
+    expect(await recipient()).toMatchObject({
+      recipient: SOLANA_WALLET,
+      isValidToAddress: false
+    })
+  })
+
+  it('matches a wallet linked on both Solana and Eclipse to the entry that can receive', async () => {
+    const recipient = renderRecipient({
+      wallet: wallet(OKX_SOLANA_WALLET, 'svm'),
+      fromToken: SOL,
+      toToken: SOL,
+      linkedWallets: [
+        { address: SOLANA_WALLET, vmType: 'svm', connector: 'phantom' },
+        { address: OKX_SOLANA_WALLET, vmType: 'svm', connector: 'okxeclipse' },
+        { address: OKX_SOLANA_WALLET, vmType: 'svm', connector: 'okxsolana' }
+      ]
+    })
+
+    expect(await recipient()).toMatchObject({
+      recipient: OKX_SOLANA_WALLET,
+      isValidToAddress: true
+    })
+  })
+
   it('never defaults to the dead placeholder address', async () => {
     const recipient = renderRecipient({
-      wallet: evmWallet(getDeadAddress('evm'))
+      wallet: wallet(getDeadAddress('evm'))
     })
 
     expect((await recipient())?.recipient).toBe(OLD_WALLET)

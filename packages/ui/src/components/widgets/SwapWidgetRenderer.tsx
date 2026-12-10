@@ -281,17 +281,34 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     supportedWalletVMs
   )
 
+  // Some wallets link one address under several connectors (OKX and Nightly on
+  // Solana and Eclipse), so prefer the entry that can receive on the destination
+  const originLinkedWallet = useMemo(() => {
+    const matches =
+      linkedWallets?.filter((linkedWallet) =>
+        addressesEqual(linkedWallet.vmType, linkedWallet.address, address)
+      ) ?? []
+    return (
+      matches.find((linkedWallet) =>
+        isValidAddress(
+          toChain?.vmType,
+          linkedWallet.address,
+          toChain?.id,
+          linkedWallet.connector,
+          connectorKeyOverrides
+        )
+      ) ?? matches[0]
+    )
+  }, [linkedWallets, address, toChain, connectorKeyOverrides])
+
   const defaultRecipient = useMemo(() => {
     const originAddress =
       address && !isDeadAddress(address) ? address : undefined
-    const _linkedWallet = linkedWallets?.find((linkedWallet) =>
-      addressesEqual(linkedWallet.vmType, linkedWallet.address, originAddress)
-    )
     const _isValidToAddress = isValidAddress(
       toChain?.vmType,
       customToAddress ?? originAddress ?? '',
       toChain?.id,
-      !customToAddress ? _linkedWallet?.connector : undefined,
+      !customToAddress ? originLinkedWallet?.connector : undefined,
       connectorKeyOverrides
     )
     if (
@@ -315,10 +332,17 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     customToAddress,
     address,
     linkedWallets,
-    setCustomToAddress
+    originLinkedWallet,
+    connectorKeyOverrides
   ])
 
   const recipient = customToAddress ?? defaultRecipient ?? address
+  // When the sending wallet is the recipient, its connector decides whether it
+  // can receive on the destination (Solana and Eclipse wallets differ)
+  const recipientConnector =
+    !customToAddress && !defaultRecipient
+      ? originLinkedWallet?.connector
+      : undefined
 
   const {
     value: fromBalance,
@@ -435,12 +459,20 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     !recipientIsDestinationToken &&
     !recipientIsNotWallet &&
     !isDeadAddress(recipient) &&
-    isValidAddress(toChain?.vmType, recipient ?? '', toChain?.id)
+    isValidAddress(
+      toChain?.vmType,
+      recipient ?? '',
+      toChain?.id,
+      recipientConnector,
+      connectorKeyOverrides
+    )
 
   const toAddressWithFallback = addressWithFallback(
     toChain?.vmType,
     recipientIsDestinationToken || recipientIsNotWallet ? undefined : recipient,
-    toChain?.id
+    toChain?.id,
+    recipientConnector,
+    connectorKeyOverrides
   )
 
   const { displayName: toDisplayName } = useDisplayName(
