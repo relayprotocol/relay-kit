@@ -81,6 +81,8 @@ const trigger = (value: Record<string, unknown> = {}) => ({
   }
 })
 
+const OTHER_REPLY = makeReply(trigger({ call_value: 7 }))
+
 const setup = (reply: unknown, WalletTronWeb: typeof TronWeb = TronWeb) => {
   const tronWeb = new WalletTronWeb({ fullHost: 'http://127.0.0.1' })
   const request = vi
@@ -257,6 +259,127 @@ describe('adaptTronWallet handleSendTransactionStep', () => {
       wallet.handleSendTransactionStep(728126428, STEP_ITEM, {} as any)
     ).resolves.toBe(reply.transaction.txID)
   })
+
+  it("accepts the owner's high-s signature and broadcasts it unchanged", async () => {
+    const reply = makeReply(trigger())
+    const { sign, broadcast, send } = setup(reply)
+    const n = BigInt(
+      '0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141'
+    )
+    let highS = ''
+    sign.mockImplementation(async (tx: any) => {
+      const signed = await signAs(OWNER_KEY)(tx)
+      const sig = signed.signature[0] as string
+      const v = parseInt(sig.slice(128, 130), 16)
+      highS =
+        sig.slice(0, 64) +
+        (n - BigInt(`0x${sig.slice(64, 128)}`)).toString(16).padStart(64, '0') +
+        (v >= 27 ? 55 - v : v ^ 1).toString(16).padStart(2, '0')
+      return { ...signed, signature: [highS] }
+    })
+
+    await expect(send()).resolves.toBe(reply.transaction.txID)
+    expect(BigInt(`0x${highS.slice(64, 128)}`) > n / BigInt(2)).toBe(true)
+    expect(broadcast.mock.calls[0]![0].signature).toEqual([highS])
+  })
+
+  it('refuses a signature over a transaction the wallet changed in place', async () => {
+    const reply = makeReply(trigger())
+    const { sign, broadcast, send } = setup(reply)
+    const other = makeReply(trigger({ call_value: 1 })).transaction
+    sign.mockImplementation(async (tx: any) => {
+      Object.assign(tx, other)
+      return signAs(OWNER_KEY)(tx)
+    })
+
+    await expect(send()).rejects.toThrow('Your wallet signed as')
+    expect(broadcast).not.toHaveBeenCalled()
+  })
+
+  it('refuses a signature that is not a list', async () => {
+    const { sign, broadcast, send } = setup(makeReply(trigger()))
+    sign.mockImplementation(async (tx: any) => {
+      const signed = await signAs(OWNER_KEY)(tx)
+      return { ...signed, signature: signed.signature[0] }
+    })
+
+    await expect(send()).rejects.toThrow('Your wallet signed as')
+    expect(broadcast).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['another account', ATTACKER],
+    ['no owner', undefined]
+  ])(
+    'refuses a step from %s before calling the node',
+    async (_, owner_address) => {
+      const { request, send } = setup(makeReply(trigger()))
+      ;(STEP_ITEM.data as any).parameter.owner_address = owner_address
+      try {
+        await expect(send()).rejects.toThrow('not from the connected wallet')
+        expect(request).not.toHaveBeenCalled()
+      } finally {
+        ;(STEP_ITEM.data as any).parameter.owner_address = OWNER
+      }
+    }
+  )
+
+  // What a wallet returns when it signs under one of the owner's active
+  // permissions: Permission_id set and the txID recomputed
+  const signUnderPermission =
+    (key: string, permissionId = 2, value: Record<string, unknown> = {}) =>
+    async (tx: any) => {
+      tx.raw_data.contract[0].Permission_id = permissionId
+      Object.assign(tx.raw_data.contract[0].parameter.value, value)
+      const pb = txJsonToPb(tx)
+      tx.raw_data_hex = txPbToRawDataHex(pb)
+      tx.txID = txPbToTxID(pb).replace(/^0x/, '')
+      return signAs(key)(tx)
+    }
+
+  it("broadcasts the owner's signature under an active permission", async () => {
+    const reply = makeReply(trigger())
+    const { sign, broadcast, send } = setup(reply)
+    sign.mockImplementation(signUnderPermission(OWNER_KEY))
+
+    const txID = await send()
+    expect(txID).not.toBe(reply.transaction.txID)
+    const sent = broadcast.mock.calls[0]![0] as any
+    expect(sent.txID).toBe(txID)
+    expect(sent.raw_data.contract[0].Permission_id).toBe(2)
+    expect(sent.raw_data.contract[0].parameter.value).toEqual(
+      reply.transaction.raw_data.contract[0].parameter.value
+    )
+    expect(
+      TronWeb.address.toHex(
+        utils.crypto.ecRecover(sent.txID, sent.signature[0])
+      )
+    ).toBe(OWNER)
+  })
+
+  it.each([
+    [
+      'also changes the call value',
+      signUnderPermission(OWNER_KEY, 2, { call_value: 1 })
+    ],
+    ['is another account', signUnderPermission(ATTACKER_KEY)],
+    [
+      'reports a txID that does not match',
+      async (tx: any) => {
+        const signed = await signUnderPermission(OWNER_KEY)(tx)
+        return { ...signed, txID: OTHER_REPLY.transaction.txID }
+      }
+    ]
+  ])(
+    'refuses a signature under an active permission when the wallet %s',
+    async (_, signImpl) => {
+      const { sign, broadcast, send } = setup(makeReply(trigger()))
+      sign.mockImplementation(signImpl as any)
+
+      await expect(send()).rejects.toThrow('Your wallet signed as')
+      expect(broadcast).not.toHaveBeenCalled()
+    }
+  )
 
   it('surfaces the node error message', async () => {
     const { sign, send } = setup({
