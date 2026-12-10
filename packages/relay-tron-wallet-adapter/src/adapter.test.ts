@@ -180,20 +180,20 @@ describe('adaptTronWallet handleSendTransactionStep', () => {
     expect(broadcast).not.toHaveBeenCalled()
   })
 
-  it('refuses to sign when the wallet has switched to another account', async () => {
+  it('refuses to sign when the wallet switches accounts while the node replies', async () => {
     const reply = makeReply(trigger())
     const tronWeb = new TronWeb({ fullHost: 'http://127.0.0.1' })
-    tronWeb.setAddress(ATTACKER)
-    const request = vi
-      .spyOn(tronWeb.fullNode, 'request')
-      .mockResolvedValue(reply as any)
+    tronWeb.setAddress(OWNER)
+    vi.spyOn(tronWeb.fullNode, 'request').mockImplementation(async () => {
+      tronWeb.setAddress(ATTACKER)
+      return reply as any
+    })
     const sign = vi.spyOn(tronWeb.trx, 'sign')
     const wallet = adaptTronWallet(OWNER, tronWeb)
 
     await expect(
       wallet.handleSendTransactionStep(728126428, STEP_ITEM, {} as any)
     ).rejects.toThrow(`signing as ${TronWeb.address.fromHex(ATTACKER)}`)
-    expect(request).not.toHaveBeenCalled()
     expect(sign).not.toHaveBeenCalled()
   })
 
