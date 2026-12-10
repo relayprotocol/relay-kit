@@ -57,7 +57,8 @@ import {
   addressWithFallback,
   isValidAddress,
   findSupportedWallet,
-  isChainVmTypeSupported
+  isChainVmTypeSupported,
+  isWalletVmTypeCompatible
 } from '../../utils/address.js'
 import {
   adaptViemWallet,
@@ -301,9 +302,18 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     )
   }, [linkedWallets, address, toChain, connectorKeyOverrides])
 
+  // Some Bitcoin and XRP addresses also pass the Solana address check
+  const originVmType = wallet?.vmType ?? originLinkedWallet?.vmType
+  const originVmCompatible =
+    !originVmType ||
+    !toChain?.vmType ||
+    isWalletVmTypeCompatible(originVmType, toChain.vmType)
+
   const defaultRecipient = useMemo(() => {
     const originAddress =
-      address && !isDeadAddress(address) ? address : undefined
+      address && !isDeadAddress(address) && originVmCompatible
+        ? address
+        : undefined
     const _isValidToAddress = isValidAddress(
       toChain?.vmType,
       customToAddress ?? originAddress ?? '',
@@ -333,16 +343,17 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     address,
     linkedWallets,
     originLinkedWallet,
+    originVmCompatible,
     connectorKeyOverrides
   ])
 
   const recipient = customToAddress ?? defaultRecipient ?? address
-  // When the sending wallet is the recipient, its connector decides whether it
-  // can receive on the destination (Solana and Eclipse wallets differ)
-  const recipientConnector =
-    !customToAddress && !defaultRecipient
-      ? originLinkedWallet?.connector
-      : undefined
+  // When the sending wallet is the recipient, its VM and connector decide whether
+  // it can receive on the destination (Solana and Eclipse wallets differ)
+  const recipientIsSender = !customToAddress && !defaultRecipient
+  const recipientConnector = recipientIsSender
+    ? originLinkedWallet?.connector
+    : undefined
 
   const {
     value: fromBalance,
@@ -459,6 +470,7 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     !recipientIsDestinationToken &&
     !recipientIsNotWallet &&
     !isDeadAddress(recipient) &&
+    (!recipientIsSender || originVmCompatible) &&
     isValidAddress(
       toChain?.vmType,
       recipient ?? '',

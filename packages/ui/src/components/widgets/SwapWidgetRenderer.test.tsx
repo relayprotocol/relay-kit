@@ -17,6 +17,8 @@ const OLD_WALLET = '0xb46E09353B6E6C28B9d2cd48378a62d66003dfe7'
 const NEW_WALLET = '0x5154f570cc3d4ED60acb20Ff5BB13684F2f69f9a'
 const SOLANA_WALLET = '7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV'
 const PHANTOM_EVM_WALLET = '0x2222222222222222222222222222222222222222'
+const BTC_WALLET = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT'
+const XRP_WALLET = 'rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY'
 const OKX_SOLANA_WALLET = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM'
 
 const solana = {
@@ -215,6 +217,36 @@ describe('SwapWidgetRenderer default recipient', () => {
     expect(await recipient()).toMatchObject({
       recipient: OKX_SOLANA_WALLET,
       isValidToAddress: true
+    })
+  })
+
+  it.each([
+    ['Bitcoin', BTC_WALLET, 'bvm'],
+    ['XRP', XRP_WALLET, 'xrpvm']
+  ])(
+    'picks the linked Solana wallet for a %s sender whose address also passes the Solana check',
+    async (_, address, vmType) => {
+      const recipient = renderRecipient({
+        wallet: wallet(address, vmType),
+        toToken: SOL
+      })
+
+      expect((await recipient())?.recipient).toBe(SOLANA_WALLET)
+    }
+  )
+
+  it('does not accept a Bitcoin sender as a Solana recipient when no Solana wallet is linked', async () => {
+    const recipient = renderRecipient({
+      wallet: wallet(BTC_WALLET, 'bvm'),
+      toToken: SOL,
+      linkedWallets: [
+        { address: OLD_WALLET, vmType: 'evm', connector: 'trust' }
+      ]
+    })
+
+    expect(await recipient()).toMatchObject({
+      recipient: BTC_WALLET,
+      isValidToAddress: false
     })
   })
 
