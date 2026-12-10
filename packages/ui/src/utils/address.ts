@@ -19,6 +19,24 @@ import { isTonAddress } from './ton.js'
 import { isLighterAddress } from './lighter.js'
 import { isXrpAddress } from './xrp.js'
 import { UnsupportedDepositAddressChainIds } from '../constants/depositAddresses.js'
+import {
+  NormalizedWalletName,
+  WalletChainIncompatible,
+  WalletChainRestricted
+} from '../constants/walletCompatibility.js'
+
+export const isWalletChainCompatible = (connector: string, chainId: number) => {
+  // Hyperliquid operates as a CEX, so wallet restrictions don't apply there
+  if (chainId === 1337) {
+    return true
+  }
+  const walletName = NormalizedWalletName[connector] ?? connector
+  if (WalletChainIncompatible[walletName]?.includes(chainId)) {
+    return false
+  }
+  const restrictedChains = WalletChainRestricted[walletName]
+  return !restrictedChains || restrictedChains.includes(chainId)
+}
 
 export const isWalletVmTypeCompatible = (
   walletVmType?: ChainVM,

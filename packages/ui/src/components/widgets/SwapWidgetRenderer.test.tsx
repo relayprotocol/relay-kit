@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { WagmiProvider, createConfig, http } from 'wagmi'
-import { base, mainnet } from 'viem/chains'
+import { base, mainnet, optimism } from 'viem/chains'
 import {
   convertViemChainToRelayChain,
   createClient,
@@ -16,6 +16,7 @@ import SwapWidgetRenderer from './SwapWidgetRenderer.js'
 const OLD_WALLET = '0xb46E09353B6E6C28B9d2cd48378a62d66003dfe7'
 const NEW_WALLET = '0x5154f570cc3d4ED60acb20Ff5BB13684F2f69f9a'
 const SOLANA_WALLET = '7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV'
+const PHANTOM_EVM_WALLET = '0x2222222222222222222222222222222222222222'
 
 const solana = {
   ...convertViemChainToRelayChain(mainnet),
@@ -27,6 +28,7 @@ const solana = {
 const chains = [
   convertViemChainToRelayChain(mainnet),
   convertViemChainToRelayChain(base),
+  convertViemChainToRelayChain(optimism),
   solana
 ]
 
@@ -40,12 +42,14 @@ const token = (chainId: number, address: string) => ({
 })
 const ETH = token(mainnet.id, '0x0000000000000000000000000000000000000000')
 const BASE_ETH = token(base.id, '0x0000000000000000000000000000000000000000')
+const OP_ETH = token(optimism.id, '0x0000000000000000000000000000000000000000')
 const SOL = token(solana.id, '11111111111111111111111111111111')
 
 const linkedWallets: LinkedWallet[] = [
   { address: OLD_WALLET, vmType: 'evm', connector: 'trust' },
   { address: SOLANA_WALLET, vmType: 'svm', connector: 'phantom' },
-  { address: NEW_WALLET, vmType: 'evm', connector: 'trust' }
+  { address: NEW_WALLET, vmType: 'evm', connector: 'trust' },
+  { address: PHANTOM_EVM_WALLET, vmType: 'evm', connector: 'phantomevm' }
 ]
 
 const evmWallet = (address: string) =>
@@ -66,8 +70,12 @@ const renderRecipient = ({
   render(
     <WagmiProvider
       config={createConfig({
-        chains: [mainnet, base],
-        transports: { [mainnet.id]: http(), [base.id]: http() }
+        chains: [mainnet, base, optimism],
+        transports: {
+          [mainnet.id]: http(),
+          [base.id]: http(),
+          [optimism.id]: http()
+        }
       })}
     >
       <QueryClientProvider
@@ -137,6 +145,15 @@ describe('SwapWidgetRenderer default recipient', () => {
     })
 
     expect(await recipient()).toBe(SOLANA_WALLET)
+  })
+
+  it('picks another linked wallet when the sending wallet is restricted on the destination', async () => {
+    const recipient = renderRecipient({
+      wallet: evmWallet(PHANTOM_EVM_WALLET),
+      toToken: OP_ETH
+    })
+
+    expect(await recipient()).toBe(OLD_WALLET)
   })
 
   it('never defaults to the dead placeholder address', async () => {
