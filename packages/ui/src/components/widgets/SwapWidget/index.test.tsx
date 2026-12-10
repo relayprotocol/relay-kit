@@ -95,7 +95,14 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const renderWidget = (defaultToAddress: string, toToken: Token) => {
+const renderWidget = (
+  defaultToAddress: string | undefined,
+  toToken: Token,
+  {
+    sender = wallet,
+    linked = linkedWallets
+  }: { sender?: AdaptedWallet; linked?: LinkedWallet[] } = {}
+) => {
   const quotedRecipients: string[] = []
   const onAnalyticEvent = (eventName: string, data?: any) => {
     if (eventName === EventNames.QUOTE_REQUESTED) {
@@ -115,11 +122,11 @@ const renderWidget = (defaultToAddress: string, toToken: Token) => {
             setFromToken={() => {}}
             toToken={toToken}
             setToToken={() => {}}
-            defaultToAddress={defaultToAddress as `0x${string}`}
+            defaultToAddress={defaultToAddress as `0x${string}` | undefined}
             defaultAmount="0.1"
-            wallet={wallet}
+            wallet={sender}
             multiWalletSupportEnabled
-            linkedWallets={linkedWallets}
+            linkedWallets={linked}
             onLinkNewWallet={() => {}}
             supportedWalletVMs={['evm', 'svm', 'bvm']}
             onAnalyticEvent={onAnalyticEvent}
@@ -146,6 +153,24 @@ describe('SwapWidget recipient', () => {
     switchDestination(SOL)
 
     await waitFor(() => expect(quotedRecipients.at(-1)).toBe(SOLANA_WALLET))
+  })
+
+  it('never quotes a Bitcoin sender as the Solana recipient when no Solana wallet is linked', async () => {
+    const { quotedRecipients } = renderWidget(undefined, SOL, {
+      sender: {
+        vmType: 'bvm',
+        address: async () => BTC_WALLET,
+        getChainId: async () => bitcoin.id
+      } as unknown as AdaptedWallet,
+      linked: [
+        { address: BTC_WALLET, vmType: 'bvm', connector: 'xverse' },
+        { address: OLD_WALLET, vmType: 'evm', connector: 'trust' }
+      ]
+    })
+
+    await waitFor(() => expect(quotedRecipients.length).toBeGreaterThan(0))
+    await new Promise((r) => setTimeout(r, 300))
+    expect(quotedRecipients).not.toContain(BTC_WALLET)
   })
 
   it('sends to the sending wallet after the destination switches back from another VM', async () => {

@@ -493,7 +493,11 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
 
   const toAddressWithFallback = addressWithFallback(
     toChain?.vmType,
-    recipientIsDestinationToken || recipientIsNotWallet ? undefined : recipient,
+    recipientIsDestinationToken ||
+      recipientIsNotWallet ||
+      !recipientVmCompatible
+      ? undefined
+      : recipient,
     toChain?.id,
     recipientConnector,
     connectorKeyOverrides
