@@ -2,6 +2,7 @@ import { TronWeb, utils } from 'tronweb'
 import {
   getClient,
   LogLevel,
+  safeStructuredClone,
   TransactionFailedError,
   type AdaptedWallet
 } from '@relayprotocol/relay-sdk'
@@ -119,7 +120,7 @@ export const adaptTronWallet = (
       assertActiveAccount()
       // The wallet gets a copy, so it can't change the transaction checked above
       const walletSigned = await tronWeb.trx.sign(
-        structuredClone(res.transaction)
+        safeStructuredClone(res.transaction)
       )
       const signature = walletSigned?.signature
       const recoverSigner = (txID: string) => {
@@ -148,7 +149,7 @@ export const adaptTronWallet = (
         Number.isInteger(permissionId) &&
         permissionId > 0
       ) {
-        const rawData = structuredClone(res.transaction.raw_data)
+        const rawData = safeStructuredClone(res.transaction.raw_data)
         rawData.contract[0].Permission_id = permissionId
         const pb = utils.transaction.txJsonToPb({ raw_data: rawData })
         const txID = utils.transaction.txPbToTxID(pb).replace(/^0x/, '')
