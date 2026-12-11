@@ -1,5 +1,12 @@
 # @reservoir0x/relay-bitcoin-wallet-adapter
 
+## 21.0.16
+
+### Patch Changes
+
+- Updated dependencies [378c137]
+  - @relayprotocol/relay-sdk@9.2.1
+
 ## 21.0.15
 
 ### Patch Changes

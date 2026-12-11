@@ -1,5 +1,11 @@
 # @reservoir0x/relay-sdk
 
+## 9.2.1
+
+### Patch Changes
+
+- 378c137: Export `WalletTransactionReceipt`, the union of every receipt type an adapter's `handleConfirmTransactionStep` can return (EVM, SVM, Tron, TON, Lighter, XRP and Atlas). `AdaptedWallet`, `Execute` step item receipts and `TransactionConfirmationError.receipt` now use it, so their types are unchanged. The individual receipt types are still exported.
+
 ## 9.2.0
 
 ### Minor Changes
