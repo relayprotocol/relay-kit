@@ -72,7 +72,7 @@ export async function claimAppFees(
   const abortController = new AbortController()
 
   const request: AxiosRequestConfig = {
-    url: `${client.baseApiUrl}/app-fees/${address}/claim`,
+    url: `${client.baseApiUrl}/app-fees/${address}/claim/v2`,
     method: 'post',
     data: { chainId, currency, recipient: recipient || address, amount },
     signal: abortController.signal,
