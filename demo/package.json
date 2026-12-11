@@ -14,7 +14,6 @@
     "trailingComma": "none"
   },
   "dependencies": {
-    "@dynamic-labs-connectors/abstract-global-wallet-evm": "4.6.7",
     "@dynamic-labs/bitcoin": "4.106.0",
     "@dynamic-labs/eclipse": "4.106.0",
     "@dynamic-labs/ethereum": "4.106.0",
@@ -26,7 +25,6 @@
     "@dynamic-labs/utils": "4.106.0",
     "@dynamic-labs/wagmi-connector": "4.106.0",
     "@moonpay/moonpay-react": "^1.8.3",
-    "@privy-io/cross-app-connect": "0.2.2",
     "@radix-ui/colors": "^0.1.8",
     "@relayprotocol/relay-bitcoin-wallet-adapter": "workspace:*",
     "@relayprotocol/relay-kit-hooks": "workspace:*",
