@@ -5,12 +5,7 @@ import type {
   AdaptedWallet,
   TransactionStepItem,
   paths,
-  SvmReceipt,
-  TronReceipt,
-  TonReceipt,
-  LvmReceipt,
-  AtlasReceipt,
-  XrpReceipt
+  WalletTransactionReceipt
 } from '../types/index.js'
 import { axios } from '../utils/axios.js'
 import type {
@@ -55,16 +50,7 @@ export async function sendTransactionSafely(
   crossChainIntentChainId?: number,
   isValidating?: (res?: AxiosResponse<any, any>) => void,
   details?: Execute['details'],
-  setReceipt?: (
-    receipt:
-      | TransactionReceipt
-      | SvmReceipt
-      | TronReceipt
-      | TonReceipt
-      | LvmReceipt
-      | XrpReceipt
-      | AtlasReceipt
-  ) => void,
+  setReceipt?: (receipt: WalletTransactionReceipt) => void,
   setCheckStatus?: (
     checkStatus: NonNullable<Execute['steps'][0]['items']>[0]['checkStatus']
   ) => void,
@@ -87,15 +73,7 @@ export async function sendTransactionSafely(
     const walletChainId = await wallet.getChainId()
     throw `Current chain id: ${walletChainId} does not match expected chain id: ${chainId} `
   }
-  let receipt:
-    | TransactionReceipt
-    | SvmReceipt
-    | TronReceipt
-    | TonReceipt
-    | LvmReceipt
-    | XrpReceipt
-    | AtlasReceipt
-    | undefined
+  let receipt: WalletTransactionReceipt | undefined
   let transactionCancelled = false
   let confirmationError = false
   const pollingInterval = client.pollingInterval ?? 5000

@@ -88,6 +88,15 @@ export type TronReceipt = {
   packingFee: number
 }
 
+export type WalletTransactionReceipt =
+  | TransactionReceipt // evm
+  | SvmReceipt // svm
+  | TronReceipt // tvm
+  | TonReceipt // tonvm
+  | LvmReceipt // lvm
+  | XrpReceipt // xrpvm
+  | AtlasReceipt // atlasvm
+
 export type BitcoinWalletMetadata = {
   publicKey?: string
 }
@@ -111,15 +120,7 @@ export type AdaptedWallet = {
     onReplaced: (replacementTxHash: string) => void,
     onCancelled: () => void,
     signal?: AbortSignal
-  ) => Promise<
-    | TransactionReceipt // evm
-    | SvmReceipt // svm
-    | TronReceipt // tvm
-    | TonReceipt // tonvm
-    | LvmReceipt // lvm
-    | XrpReceipt // xrpvm
-    | AtlasReceipt // atlasvm
-  >
+  ) => Promise<WalletTransactionReceipt>
   address: () => Promise<string>
   switchChain: (chainId: number) => Promise<void>
   transport?: CustomTransport | HttpTransport
