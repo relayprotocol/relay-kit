@@ -57,7 +57,8 @@ import {
   addressWithFallback,
   isValidAddress,
   findSupportedWallet,
-  isChainVmTypeSupported
+  isChainVmTypeSupported,
+  isWalletVmTypeCompatible
 } from '../../utils/address.js'
 import {
   adaptViemWallet,
@@ -281,21 +282,47 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     supportedWalletVMs
   )
 
-  const defaultRecipient = useMemo(() => {
-    const _linkedWallet = linkedWallets?.find(
-      (linkedWallet) =>
-        address ===
-        (linkedWallet.vmType === 'evm'
-          ? linkedWallet.address.toLowerCase()
-          : linkedWallet.address)
+  // Some wallets link one address under several connectors (OKX and Nightly on
+  // Solana and Eclipse), so prefer the entry that can receive on the destination
+  const findLinkedWallet = (walletAddress?: string) => {
+    const matches =
+      linkedWallets?.filter((linkedWallet) =>
+        addressesEqual(linkedWallet.vmType, linkedWallet.address, walletAddress)
+      ) ?? []
+    return (
+      matches.find(
+        (linkedWallet) =>
+          (!toChain ||
+            isWalletVmTypeCompatible(linkedWallet.vmType, toChain.vmType)) &&
+          isValidAddress(
+            toChain?.vmType,
+            linkedWallet.address,
+            toChain?.id,
+            linkedWallet.connector,
+            connectorKeyOverrides
+          )
+      ) ?? matches[0]
     )
+  }
+  const originLinkedWallet = findLinkedWallet(address)
+
+  // Some Bitcoin and XRP addresses also pass the Solana address check
+  const originVmType = wallet?.vmType ?? originLinkedWallet?.vmType
+  const originVmCompatible =
+    !originVmType ||
+    !toChain?.vmType ||
+    isWalletVmTypeCompatible(originVmType, toChain.vmType)
+
+  const defaultRecipient = useMemo(() => {
+    const originAddress =
+      address && !isDeadAddress(address) && originVmCompatible
+        ? address
+        : undefined
     const _isValidToAddress = isValidAddress(
       toChain?.vmType,
-      customToAddress ?? '',
+      customToAddress ?? originAddress ?? '',
       toChain?.id,
-      !customToAddress && _linkedWallet?.address === address
-        ? _linkedWallet?.connector
-        : undefined,
+      !customToAddress ? originLinkedWallet?.connector : undefined,
       connectorKeyOverrides
     )
     if (
@@ -319,10 +346,26 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     customToAddress,
     address,
     linkedWallets,
-    setCustomToAddress
+    originLinkedWallet,
+    originVmCompatible,
+    connectorKeyOverrides
   ])
 
   const recipient = customToAddress ?? defaultRecipient ?? address
+  // A recipient that is a linked wallet, or the sender, must be able to receive on
+  // the destination by VM and connector, not only by address format
+  const recipientIsSender = !customToAddress && !defaultRecipient
+  const recipientWallet = recipientIsSender
+    ? originLinkedWallet
+    : findLinkedWallet(recipient)
+  const recipientVmType = recipientIsSender
+    ? originVmType
+    : recipientWallet?.vmType
+  const recipientVmCompatible =
+    !recipientVmType ||
+    !toChain?.vmType ||
+    isWalletVmTypeCompatible(recipientVmType, toChain.vmType)
+  const recipientConnector = recipientWallet?.connector
 
   const {
     value: fromBalance,
@@ -439,12 +482,25 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     !recipientIsDestinationToken &&
     !recipientIsNotWallet &&
     !isDeadAddress(recipient) &&
-    isValidAddress(toChain?.vmType, recipient ?? '', toChain?.id)
+    recipientVmCompatible &&
+    isValidAddress(
+      toChain?.vmType,
+      recipient ?? '',
+      toChain?.id,
+      recipientConnector,
+      connectorKeyOverrides
+    )
 
   const toAddressWithFallback = addressWithFallback(
     toChain?.vmType,
-    recipientIsDestinationToken || recipientIsNotWallet ? undefined : recipient,
-    toChain?.id
+    recipientIsDestinationToken ||
+      recipientIsNotWallet ||
+      !recipientVmCompatible
+      ? undefined
+      : recipient,
+    toChain?.id,
+    recipientConnector,
+    connectorKeyOverrides
   )
 
   const { displayName: toDisplayName } = useDisplayName(

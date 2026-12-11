@@ -170,14 +170,17 @@ export function findSupportedWallet(
         connectorKeyOverrides
       ))
   ) {
-    const supportedWallet = linkedWallets.find((wallet) =>
-      isValidAddress(
-        chain.vmType,
-        wallet.address,
-        chain.id,
-        wallet.connector,
-        connectorKeyOverrides
-      )
+    // Some Bitcoin and XRP addresses also pass the Solana address check
+    const supportedWallet = linkedWallets.find(
+      (wallet) =>
+        isWalletVmTypeCompatible(wallet.vmType, chain.vmType) &&
+        isValidAddress(
+          chain.vmType,
+          wallet.address,
+          chain.id,
+          wallet.connector,
+          connectorKeyOverrides
+        )
     )
     return supportedWallet?.address
   }
