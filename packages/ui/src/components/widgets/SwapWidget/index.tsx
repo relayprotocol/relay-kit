@@ -408,6 +408,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
             }
           }
 
+          // The default recipient then picks the sending wallet or a linked wallet
           if (
             multiWalletSupportEnabled &&
             toChain &&
@@ -415,17 +416,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
             linkedWallets &&
             !isValidToAddress
           ) {
-            const supportedAddress = findSupportedWallet(
-              toChain,
-              recipient,
-              linkedWallets,
-              connectorKeyOverrides
-            )
-            if (supportedAddress) {
-              setCustomToAddress(supportedAddress)
-            } else {
-              setCustomToAddress(undefined)
-            }
+            setCustomToAddress(undefined)
           }
         }, [
           multiWalletSupportEnabled,
