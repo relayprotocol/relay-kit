@@ -693,6 +693,25 @@ describe('Should test the executeSteps method.', () => {
       waitForTransactionReceiptCallIndex
     )
   })
+
+  it('Should log an error in a later step once', async () => {
+    wallet.handleSendTransactionStep = vi
+      .fn()
+      .mockResolvedValueOnce('0x')
+      .mockRejectedValueOnce(new Error('Swap step failed'))
+    const logSpy = vi.spyOn(client, 'log')
+
+    await expect(
+      executeSteps(1, {}, wallet, () => {}, swapData, undefined)
+    ).rejects.toThrow('Swap step failed')
+
+    expect(wallet.handleSendTransactionStep).toHaveBeenCalledTimes(2)
+    const errorLogs = logSpy.mock.calls.filter(
+      ([message]) => message[0] === 'Execute Steps: An error occurred'
+    )
+    expect(errorLogs).toHaveLength(1)
+    expect(errorLogs[0][0][1]).toMatchObject({ message: 'Swap step failed' })
+  })
 })
 
 describe('Should test a signature step.', () => {
