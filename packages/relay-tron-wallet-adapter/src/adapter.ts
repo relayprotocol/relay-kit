@@ -2,9 +2,54 @@ import { TronWeb, utils } from 'tronweb'
 import {
   getClient,
   LogLevel,
+  safeStructuredClone,
   TransactionFailedError,
   type AdaptedWallet
 } from '@relayprotocol/relay-sdk'
+
+const SECP256K1_N = BigInt(
+  '0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141'
+)
+
+// Java-Tron accepts high-s signatures, which older wallet builds produce about
+// half the time but tronweb 6 refuses to recover, so recover from the
+// equivalent low-s form
+const toLowS = (signature: string) => {
+  const sig = signature.replace(/^0x/, '')
+  const v = parseInt(sig.slice(128, 130), 16)
+  if (!/^[0-9a-fA-F]{130}$/.test(sig) || ![0, 1, 27, 28].includes(v)) {
+    throw new Error('Malformed signature')
+  }
+  const s = BigInt(`0x${sig.slice(64, 128)}`)
+  if (s <= SECP256K1_N / BigInt(2)) return sig
+  const flipped = v >= 27 ? 55 - v : v ^ 1
+  return (
+    sig.slice(0, 64) +
+    (SECP256K1_N - s).toString(16).padStart(64, '0') +
+    flipped.toString(16).padStart(2, '0')
+  )
+}
+
+// A node reply is checked field by field only for the contract type it names,
+// so refuse anything but a single smart contract call
+const isSingleTrigger = (transaction: any) => {
+  const contract = transaction?.raw_data?.contract
+  return (
+    transaction.visible !== true &&
+    Array.isArray(contract) &&
+    contract.length === 1 &&
+    contract[0]?.type === 'TriggerSmartContract' &&
+    contract[0]?.parameter?.type_url ===
+      'type.googleapis.com/protocol.TriggerSmartContract'
+  )
+}
+
+// The JSON a broadcast sends must match both the request and its own
+// raw_data_hex and txID, which are all a signature covers
+const matchesRequest = (transaction: any, args: Record<string, unknown>) =>
+  isSingleTrigger(transaction) &&
+  utils.transaction.txCheck(transaction) &&
+  utils.transaction.txCheckWithArgs(transaction, args, {})
 
 /**
  * Adapts a Tron wallet to work with the Relay SDK
@@ -34,9 +79,15 @@ export const adaptTronWallet = (
 
       if (!walletAddress) throw new Error('No wallet address provided')
 
-      const owner = TronWeb.address.fromHex(
-        stepItem.data.parameter?.owner_address!
-      )
+      const ownerAddress = stepItem.data.parameter?.owner_address
+      if (
+        !ownerAddress ||
+        TronWeb.address.toHex(ownerAddress) !==
+          TronWeb.address.toHex(walletAddress)
+      ) {
+        throw new Error('This transaction is not from the connected wallet')
+      }
+      const owner = TronWeb.address.fromHex(ownerAddress)
       const ownerHex = TronWeb.address.toHex(owner)
       // Wallets sign with whichever account is active in the app, which can
       // differ from the transaction's owner. Checked before the node call for
@@ -56,9 +107,7 @@ export const adaptTronWallet = (
       const strip0x = (s: string) => (s.startsWith('0x') ? s.slice(2) : s)
 
       const body = {
-        owner_address: TronWeb.address.toHex(
-          stepItem.data.parameter?.owner_address!
-        ),
+        owner_address: ownerHex,
         contract_address: TronWeb.address.toHex(
           stepItem.data.parameter?.contract_address!
         ),
@@ -85,24 +134,69 @@ export const adaptTronWallet = (
           : res?.Error || 'Unknown trigger error'
         throw new Error(`Trigger failed: ${reason}`)
       }
+      // Copy the reply to plain data once, then check, sign and broadcast only
+      // that copy, so what is checked is what is sent
+      const checked = safeStructuredClone(res.transaction)
       // Rebuild the transaction from the request with this package's tronweb
       // and refuse a reply that doesn't match it before we sign it.
-      if (!utils.transaction.txCheckWithArgs(res.transaction, body, {})) {
+      if (!matchesRequest(checked, body)) {
         throw new Error('Invalid transaction')
       }
 
       //2) Send the transaction
       assertActiveAccount()
-      const signature = (await tronWeb.trx.sign(res.transaction))?.signature
+      // The wallet gets a copy, so it can't change the transaction checked above
+      const walletSigned = await tronWeb.trx.sign(safeStructuredClone(checked))
+      const sig =
+        Array.isArray(walletSigned?.signature) &&
+        walletSigned.signature.length === 1 &&
+        typeof walletSigned.signature[0] === 'string'
+          ? (walletSigned.signature[0] as string)
+          : undefined
+      const recoverSigner = (txID: string) => {
+        try {
+          if (sig) return utils.crypto.ecRecover(txID, toLowS(sig))
+        } catch {}
+        return undefined
+      }
       // Some wallets expose no active account, and the user can switch while
       // the prompt is open, so only broadcast the owner's own signature over
       // the transaction built above
-      let signer: string | undefined
-      try {
-        if (signature?.length === 1) {
-          signer = utils.crypto.ecRecover(res.transaction.txID, signature[0])
+      let transaction = checked
+      let signer = recoverSigner(transaction.txID)
+      // Some wallets sign under one of the owner's active permissions, which
+      // sets Permission_id and so changes the txID. Accept that one change by
+      // rebuilding the checked transaction from the request with it, never the
+      // wallet's copy. Active permissions are numbered from 2.
+      const permissionId = walletSigned?.raw_data?.contract?.[0]?.Permission_id
+      if (
+        (!signer || TronWeb.address.toHex(signer) !== ownerHex) &&
+        Number.isInteger(permissionId) &&
+        permissionId >= 2 &&
+        permissionId <= 0x7fffffff
+      ) {
+        const args = { ...body, Permission_id: permissionId }
+        const rawData = safeStructuredClone(checked.raw_data)
+        rawData.contract[0].Permission_id = permissionId
+        const pb = utils.transaction.txJsonToPbWithArgs(
+          { ...checked, raw_data: rawData },
+          args,
+          {}
+        )
+        const rebuilt = {
+          ...checked,
+          raw_data: rawData,
+          raw_data_hex: utils.transaction.txPbToRawDataHex(pb),
+          txID: utils.transaction.txPbToTxID(pb).replace(/^0x/, '')
         }
-      } catch {}
+        if (
+          matchesRequest(rebuilt, args) &&
+          String(walletSigned.txID).replace(/^0x/, '') === rebuilt.txID
+        ) {
+          transaction = rebuilt
+          signer = recoverSigner(rebuilt.txID)
+        }
+      }
       if (!signer || TronWeb.address.toHex(signer) !== ownerHex) {
         throw new Error(
           `Your wallet signed as ${
@@ -110,7 +204,7 @@ export const adaptTronWallet = (
           }, not ${owner}. Switch to that account in your wallet or reconnect it.`
         )
       }
-      const signed = { ...res.transaction, signature }
+      const signed = { ...transaction, signature: [sig] }
       const receipt = await tronWeb.trx.sendRawTransaction(signed)
 
       // A rejected broadcast resolves with `result` unset and an error code
@@ -131,7 +225,7 @@ export const adaptTronWallet = (
 
       client.log(['Tron Transaction Broadcasted', receipt], LogLevel.Verbose)
 
-      return receipt?.txid || signed?.txID || res.transaction.txID
+      return receipt?.txid || signed.txID
     },
     handleConfirmTransactionStep: async (txId) => {
       const pollMs = 1500
