@@ -73,7 +73,6 @@ import { useWalletFilter, WalletFilterProvider } from 'context/walletFilter'
 import { EclipseWalletConnectors } from '@dynamic-labs/eclipse'
 import { TronWalletConnectors } from '@dynamic-labs/tron'
 import { TonWalletConnectors } from '@dynamic-labs/ton'
-import { AbstractEvmWalletConnectors } from '@dynamic-labs-connectors/abstract-global-wallet-evm'
 import { MoonPayProvider } from 'context/MoonpayProvider'
 import { CustomizeProvider, useCustomize } from 'context/customizeContext'
 import { queryRelayChains } from '@relayprotocol/relay-kit-hooks'
@@ -221,7 +220,6 @@ const AppWrapper: FC<AppWrapperProps> = ({ children, dynamicChains }) => {
                 SolanaWalletConnectors,
                 BitcoinWalletConnectors,
                 EclipseWalletConnectors,
-                AbstractEvmWalletConnectors,
                 TronWalletConnectors,
                 TonWalletConnectors
               ],
