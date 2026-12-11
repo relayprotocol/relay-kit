@@ -480,7 +480,9 @@ export async function executeSteps(
 
     return result
   } catch (err: any) {
-    client.log(['Execute Steps: An error occurred', err], LogLevel.Error)
+    if (!sharedStatusControl) {
+      client.log(['Execute Steps: An error occurred', err], LogLevel.Error)
+    }
 
     // Clean up WebSocket and failure timeout on error
     statusControl.closeWebSocket?.()
