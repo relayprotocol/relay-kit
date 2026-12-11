@@ -1,36 +1,13 @@
-import type { TransactionReceipt } from 'viem'
-import type {
-  SvmReceipt,
-  TronReceipt,
-  TonReceipt,
-  LvmReceipt,
-  XrpReceipt,
-  AtlasReceipt
-} from '../types/index.js'
+import type { WalletTransactionReceipt } from '../types/index.js'
 import type { TenderlyErrorInfo } from '../utils/getTenderlyDetails.js'
 
 export class TransactionConfirmationError extends Error {
-  receipt:
-    | TransactionReceipt
-    | SvmReceipt
-    | TronReceipt
-    | TonReceipt
-    | LvmReceipt
-    | XrpReceipt
-    | AtlasReceipt
-    | undefined
+  receipt: WalletTransactionReceipt | undefined
   tenderlyError: TenderlyErrorInfo | undefined
 
   constructor(
     error: any,
-    receipt?:
-      | TransactionReceipt
-      | SvmReceipt
-      | TronReceipt
-      | TonReceipt
-      | LvmReceipt
-      | XrpReceipt
-      | AtlasReceipt,
+    receipt?: WalletTransactionReceipt,
     tenderlyError?: TenderlyErrorInfo | null
   ) {
     super(error)

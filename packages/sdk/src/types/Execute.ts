@@ -1,15 +1,7 @@
-import type {
-  SvmReceipt,
-  TronReceipt,
-  TonReceipt,
-  LvmReceipt,
-  XrpReceipt,
-  AtlasReceipt
-} from '../types/index.js'
+import type { WalletTransactionReceipt } from '../types/index.js'
 import type { paths } from './api.js'
 import type { Order, OrderStepId } from './Order.js'
 import type { AxiosRequestConfig } from 'axios'
-import type { TransactionReceipt } from 'viem'
 
 type QuoteV3Response =
   paths['/quote/v3']['post']['responses']['200']['content']['application/json']
@@ -66,14 +58,7 @@ export type Execute = {
     depositAddressId?: string
     items: {
       status: 'complete' | 'incomplete'
-      receipt?:
-        | TransactionReceipt
-        | SvmReceipt
-        | TronReceipt
-        | TonReceipt
-        | LvmReceipt
-        | XrpReceipt
-        | AtlasReceipt
+      receipt?: WalletTransactionReceipt
       checkStatus?:
         | 'refund'
         | 'waiting'
