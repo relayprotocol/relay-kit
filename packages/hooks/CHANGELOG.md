@@ -1,5 +1,12 @@
 # @reservoir0x/relay-kit-hooks
 
+## 7.1.7
+
+### Patch Changes
+
+- Updated dependencies [378c137]
+  - @relayprotocol/relay-sdk@9.2.1
+
 ## 7.1.6
 
 ### Patch Changes
