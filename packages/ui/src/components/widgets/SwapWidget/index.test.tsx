@@ -13,8 +13,8 @@ import type { LinkedWallet, Token } from '../../../types/index.js'
 import { EventNames } from '../../../constants/events.js'
 import SwapWidget from './index.js'
 
-const OLD_WALLET = '0xb46E09353B6E6C28B9d2cd48378a62d66003dfe7'
-const NEW_WALLET = '0x5154f570cc3d4ED60acb20Ff5BB13684F2f69f9a'
+const OLD_WALLET = '0x3333333333333333333333333333333333333333'
+const NEW_WALLET = '0x4444444444444444444444444444444444444444'
 const SOLANA_WALLET = '7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV'
 const BTC_WALLET = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT'
 
