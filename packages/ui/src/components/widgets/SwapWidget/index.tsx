@@ -85,6 +85,10 @@ type BaseSwapWidgetProps = {
   onFromTokenChange?: (token?: Token) => void
   onToTokenChange?: (token?: Token) => void
   onConnectWallet?: () => void
+  // Opens a pending Atlas wallet for the address: show the Atlas Terms of Use,
+  // then have the wallet sign Enable Trading. Without it, a pending Atlas wallet
+  // can't be used as the origin.
+  onOpenAtlasAccount?: (address: string) => Promise<void>
   onAnalyticEvent?: (eventName: string, data?: any) => void
   onSwapValidating?: (data: Execute) => void
   onSwapSuccess?: (data: Execute) => void
@@ -137,6 +141,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
   onFromTokenChange,
   onToTokenChange,
   onConnectWallet,
+  onOpenAtlasAccount,
   onAnalyticEvent: _onAnalyticEvent,
   onSwapSuccess,
   onSwapValidating,
@@ -158,6 +163,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
   const connectorKeyOverrides = providerOptionsContext.vmConnectorKeyOverrides
   const [transactionModalOpen, setTransactionModalOpen] = useState(false)
   const [depositAddressModalOpen, setDepositAddressModalOpen] = useState(false)
+  const [openingAtlasAccount, setOpeningAtlasAccount] = useState(false)
   const [addressModalOpen, setAddressModalOpen] = useState(false)
   const [pendingSuccessFlush, setPendingSuccessFlush] = useState(false)
   const [unverifiedTokens, setUnverifiedTokens] = useState<
@@ -251,6 +257,8 @@ const SwapWidget: FC<SwapWidgetProps> = ({
         isCapacityExceededError,
         isCouldNotExecuteError,
         ctaCopy,
+        isAtlasAccountPending,
+        refetchAtlasWalletState,
         isFromNative,
         timeEstimate,
         isSvmSwap,
@@ -922,9 +930,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                                     !isLoadingFromTokenPrice ? (
                                       `${formatNumber(amountInputValue, 4, false)} ${fromToken.symbol}`
                                     ) : (
-                                      <Box
-                                        className="relay:w-[45px] relay:h-[12px] relay:bg-[var(--relay-colors-gray7)] relay:rounded-[var(--relay-radii-widget-border-radius)]"
-                                      />
+                                      <Box className="relay:w-[45px] relay:h-[12px] relay:bg-[var(--relay-colors-gray7)] relay:rounded-[var(--relay-radii-widget-border-radius)]" />
                                     )
                                   ) : (
                                     // USD input is empty or zero, show "0 TOKEN_SYMBOL"
@@ -940,9 +946,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                               ) : isLoadingFromTokenPrice && // This is for the direct fromToken price, used when quote isn't available yet
                                 amountInputValue &&
                                 Number(amountInputValue) > 0 ? (
-                                <Box
-                                  className="relay:w-[45px] relay:h-[12px] relay:bg-[var(--relay-colors-gray7)] relay:rounded-[var(--relay-radii-widget-border-radius)]"
-                                />
+                                <Box className="relay:w-[45px] relay:h-[12px] relay:bg-[var(--relay-colors-gray7)] relay:rounded-[var(--relay-radii-widget-border-radius)]" />
                               ) : inputAmountUsd &&
                                 inputAmountUsd > 0 &&
                                 fromTokenPrice &&
@@ -957,7 +961,10 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                               size="none"
                               color="ghost"
                               className="relay:self-center relay:justify-center relay:w-[20px] relay:h-[20px] relay:rounded-[100px] relay:p-[4px]"
-                              style={{ color: 'var(--relay-colors-gray9)', backgroundColor: 'var(--relay-colors-gray3)' }}
+                              style={{
+                                color: 'var(--relay-colors-gray9)',
+                                backgroundColor: 'var(--relay-colors-gray3)'
+                              }}
                               onClick={toggleInputMode}
                             >
                               <SwitchIcon width={16} height={10} />
@@ -990,9 +997,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                             {fromBalance &&
                             (fromChain?.vmType === 'evm' ||
                               fromChain?.vmType === 'svm') ? (
-                              <Box
-                                className="relay:hidden relay:sm:block"
-                              >
+                              <Box className="relay:hidden relay:sm:block">
                                 <PercentageButtons
                                   balance={fromBalance}
                                   onPercentageClick={handleMaxAmountClicked}
@@ -1025,9 +1030,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                         {fromBalance &&
                         (fromChain?.vmType === 'evm' ||
                           fromChain?.vmType === 'svm') ? (
-                          <Box
-                            className="relay:block relay:sm:hidden"
-                          >
+                          <Box className="relay:block relay:sm:hidden">
                             <PercentageButtons
                               balance={fromBalance}
                               onPercentageClick={handleMaxAmountClicked}
@@ -1055,9 +1058,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                         ) : null}
                       </Flex>
                     </TokenSelectorContainer>
-                    <Box
-                      className="relay:relative relay:my-[-13px] relay:mx-auto relay:h-[32px] relay:w-[32px]"
-                    >
+                    <Box className="relay:relative relay:my-[-13px] relay:mx-auto relay:h-[32px] relay:w-[32px]">
                       {hasLockedToken ||
                       ((isSvmSwap || isBvmSwap) &&
                         !multiWalletSupportEnabled) ? null : (
@@ -1066,10 +1067,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                           size="none"
                           color="white"
                           disabled={
-                            !isOriginChainSupported(
-                              toChain,
-                              supportedWalletVMs
-                            )
+                            !isOriginChainSupported(toChain, supportedWalletVMs)
                           }
                           className="relay:mt-[4px] relay:text-[color:var(--relay-colors-gray9)] relay:self-center relay:justify-center relay:w-full relay:h-full relay:z-10 relay:border-[length:var(--relay-borders-widget-swap-currency-button-border-width)] relay:border-solid relay:!border-[color:var(--relay-colors-widget-swap-currency-button-border-color)] relay:rounded-swap-btn relay:hover:text-[color:var(--relay-colors-gray11)] relay:hover:bg-[var(--relay-colors-gray-2)] relay:disabled:bg-[var(--relay-colors-widget-background)] relay:disabled:text-[color:var(--relay-colors-gray9)] relay:disabled:hover:bg-[var(--relay-colors-widget-background)] relay:disabled:hover:text-[color:var(--relay-colors-gray9)] relay:disabled:hover:brightness-100"
                           onClick={() => {
@@ -1197,8 +1195,8 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                               style="subtitle2"
                               className={cn(
                                 isValidToAddress &&
-                                multiWalletSupportEnabled &&
-                                !isRecipientLinked
+                                  multiWalletSupportEnabled &&
+                                  !isRecipientLinked
                                   ? 'relay:text-[color:var(--relay-colors-amber11)]'
                                   : 'relay:text-[color:var(--relay-colors-anchor-color)]'
                               )}
@@ -1348,9 +1346,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                                   !isLoadingToTokenPrice ? (
                                     `${formatNumber(amountOutputValue, 4, false)} ${toToken.symbol}`
                                   ) : (
-                                    <Box
-                                      className="relay:w-[45px] relay:h-[12px] relay:bg-[var(--relay-colors-gray7)] relay:rounded-[var(--relay-radii-widget-border-radius)]"
-                                    />
+                                    <Box className="relay:w-[45px] relay:h-[12px] relay:bg-[var(--relay-colors-gray7)] relay:rounded-[var(--relay-radii-widget-border-radius)]" />
                                   )
                                 ) : (
                                   // USD output is empty or zero, show "0 TOKEN_SYMBOL"
@@ -1367,9 +1363,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                               isLoadingToTokenPrice &&
                               amountOutputValue &&
                               Number(amountOutputValue) > 0 ? (
-                              <Box
-                                className="relay:w-[45px] relay:h-[12px] relay:bg-[var(--relay-colors-gray7)] relay:rounded-[var(--relay-radii-widget-border-radius)]"
-                              />
+                              <Box className="relay:w-[45px] relay:h-[12px] relay:bg-[var(--relay-colors-gray7)] relay:rounded-[var(--relay-radii-widget-border-radius)]" />
                             ) : toToken &&
                               outputAmountUsd &&
                               outputAmountUsd > 0 &&
@@ -1396,8 +1390,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                               symbol={toToken?.symbol}
                               displaySymbol={false}
                               isConnected={
-                                !isDeadAddress(address) &&
-                                address !== undefined
+                                !isDeadAddress(address) && address !== undefined
                               }
                               pending={toBalancePending}
                             />
@@ -1443,102 +1436,125 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                       toChainVmType={toChain?.vmType}
                     />
 
-                    <SwapButton
-                      isFetchingQuote={isFetchingQuote}
-                      transactionModalOpen={transactionModalOpen}
-                      depositAddressModalOpen={depositAddressModalOpen}
-                      isValidFromAddress={isValidFromAddress}
-                      isValidToAddress={isValidToAddress}
-                      fromChainWalletVMSupported={fromChainWalletVMSupported}
-                      context={'Swap'}
-                      showHighPriceImpactWarning={showHighPriceImpactWarning}
-                      onConnectWallet={onConnectWallet}
-                      onAnalyticEvent={onAnalyticEvent}
-                      quote={quote}
-                      address={address}
-                      hasInsufficientBalance={hasInsufficientBalance}
-                      isInsufficientLiquidityError={
-                        isInsufficientLiquidityError
-                      }
-                      recipientWalletSupportsChain={
-                        recipientWalletSupportsChain
-                      }
-                      debouncedInputAmountValue={debouncedInputAmountValue}
-                      debouncedOutputAmountValue={debouncedOutputAmountValue}
-                      isSameCurrencySameRecipientSwap={
-                        isSameCurrencySameRecipientSwap
-                      }
-                      onClick={() => {
-                        if (fromChainWalletVMSupported) {
-                          if (!isValidToAddress || !isValidFromAddress) {
-                            if (
-                              multiWalletSupportEnabled &&
-                              (isValidToAddress ||
-                                (!isValidToAddress && toChainWalletVMSupported))
-                            ) {
-                              const chain = !isValidFromAddress
-                                ? fromChain
-                                : toChain
-                              if (!address) {
-                                onConnectWallet?.()
-                              } else {
-                                onLinkNewWallet?.({
-                                  chain: chain,
-                                  direction: !isValidFromAddress ? 'from' : 'to'
-                                })?.then((wallet) => {
-                                  if (!isValidFromAddress) {
-                                    onSetPrimaryWallet?.(wallet.address)
-                                  } else {
-                                    setCustomToAddress(wallet.address)
-                                  }
-                                })
-                              }
-                            } else {
-                              setAddressModalOpen(true)
-                            }
-                          } else {
-                            swap()
+                    {isAtlasAccountPending && address ? (
+                      <Button
+                        cta={true}
+                        className="relay:justify-center relay:w-full relay:normal-case"
+                        aria-label="Open Atlas account"
+                        disabled={!onOpenAtlasAccount || openingAtlasAccount}
+                        onClick={async () => {
+                          setOpeningAtlasAccount(true)
+                          try {
+                            await onOpenAtlasAccount?.(address)
+                          } finally {
+                            setOpeningAtlasAccount(false)
+                            refetchAtlasWalletState()
                           }
-                        } else {
-                          if (!isValidToAddress) {
-                            if (
-                              multiWalletSupportEnabled &&
-                              toChainWalletVMSupported
-                            ) {
-                              if (!address) {
-                                onConnectWallet?.()
-                              } else {
-                                onLinkNewWallet?.({
-                                  chain: toChain,
-                                  direction: 'to'
-                                })?.then((wallet) => {
-                                  setCustomToAddress(wallet.address)
-                                })
-                              }
-                            } else {
-                              setAddressModalOpen(true)
-                            }
-                          } else {
-                            const swapEventData = getSwapEventData(
-                              quote?.details,
-                              quote?.fees,
-                              quote?.steps
-                                ? normalizeSteps(quote.steps, quote.requestId)
-                                : null,
-                              linkedWallet?.connector,
-                              quoteParameters,
-                              quote?.requestId
-                            )
-                            onAnalyticEvent?.(
-                              EventNames.SWAP_CTA_CLICKED,
-                              swapEventData
-                            )
-                            setDepositAddressModalOpen(true)
-                          }
+                        }}
+                      >
+                        {ctaCopy}
+                      </Button>
+                    ) : (
+                      <SwapButton
+                        isFetchingQuote={isFetchingQuote}
+                        transactionModalOpen={transactionModalOpen}
+                        depositAddressModalOpen={depositAddressModalOpen}
+                        isValidFromAddress={isValidFromAddress}
+                        isValidToAddress={isValidToAddress}
+                        fromChainWalletVMSupported={fromChainWalletVMSupported}
+                        context={'Swap'}
+                        showHighPriceImpactWarning={showHighPriceImpactWarning}
+                        onConnectWallet={onConnectWallet}
+                        onAnalyticEvent={onAnalyticEvent}
+                        quote={quote}
+                        address={address}
+                        hasInsufficientBalance={hasInsufficientBalance}
+                        isInsufficientLiquidityError={
+                          isInsufficientLiquidityError
                         }
-                      }}
-                      ctaCopy={ctaCopy}
-                    />
+                        recipientWalletSupportsChain={
+                          recipientWalletSupportsChain
+                        }
+                        debouncedInputAmountValue={debouncedInputAmountValue}
+                        debouncedOutputAmountValue={debouncedOutputAmountValue}
+                        isSameCurrencySameRecipientSwap={
+                          isSameCurrencySameRecipientSwap
+                        }
+                        onClick={() => {
+                          if (fromChainWalletVMSupported) {
+                            if (!isValidToAddress || !isValidFromAddress) {
+                              if (
+                                multiWalletSupportEnabled &&
+                                (isValidToAddress ||
+                                  (!isValidToAddress &&
+                                    toChainWalletVMSupported))
+                              ) {
+                                const chain = !isValidFromAddress
+                                  ? fromChain
+                                  : toChain
+                                if (!address) {
+                                  onConnectWallet?.()
+                                } else {
+                                  onLinkNewWallet?.({
+                                    chain: chain,
+                                    direction: !isValidFromAddress
+                                      ? 'from'
+                                      : 'to'
+                                  })?.then((wallet) => {
+                                    if (!isValidFromAddress) {
+                                      onSetPrimaryWallet?.(wallet.address)
+                                    } else {
+                                      setCustomToAddress(wallet.address)
+                                    }
+                                  })
+                                }
+                              } else {
+                                setAddressModalOpen(true)
+                              }
+                            } else {
+                              swap()
+                            }
+                          } else {
+                            if (!isValidToAddress) {
+                              if (
+                                multiWalletSupportEnabled &&
+                                toChainWalletVMSupported
+                              ) {
+                                if (!address) {
+                                  onConnectWallet?.()
+                                } else {
+                                  onLinkNewWallet?.({
+                                    chain: toChain,
+                                    direction: 'to'
+                                  })?.then((wallet) => {
+                                    setCustomToAddress(wallet.address)
+                                  })
+                                }
+                              } else {
+                                setAddressModalOpen(true)
+                              }
+                            } else {
+                              const swapEventData = getSwapEventData(
+                                quote?.details,
+                                quote?.fees,
+                                quote?.steps
+                                  ? normalizeSteps(quote.steps, quote.requestId)
+                                  : null,
+                                linkedWallet?.connector,
+                                quoteParameters,
+                                quote?.requestId
+                              )
+                              onAnalyticEvent?.(
+                                EventNames.SWAP_CTA_CLICKED,
+                                swapEventData
+                              )
+                              setDepositAddressModalOpen(true)
+                            }
+                          }
+                        }}
+                        ctaCopy={ctaCopy}
+                      />
+                    )}
                   </Flex>
                 )
               }}
