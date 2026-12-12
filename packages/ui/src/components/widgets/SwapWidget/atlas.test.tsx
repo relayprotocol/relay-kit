@@ -19,6 +19,7 @@ import type { Token } from '../../../types/index.js'
 import SwapWidget from './index.js'
 
 const OWNER = '0x4444444444444444444444444444444444444444'
+const OTHER_OWNER = '0x5555555555555555555555555555555555555555'
 
 const atlas = {
   ...convertViemChainToRelayChain(mainnet),
@@ -53,11 +54,12 @@ const BASE_ETH: Token = {
   logoURI: ''
 }
 
-const wallet = {
-  vmType: 'atlasvm',
-  address: async () => OWNER,
-  getChainId: async () => atlas.id
-} as unknown as AdaptedWallet
+const atlasWallet = (owner: string) =>
+  ({
+    vmType: 'atlasvm',
+    address: async () => owner,
+    getChainId: async () => atlas.id
+  }) as unknown as AdaptedWallet
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -89,8 +91,8 @@ afterEach(() => {
 const renderWidget = (
   toToken: Token | undefined,
   onOpenAtlasAccount: (address: string) => Promise<void>
-) =>
-  render(
+) => {
+  const widget = (owner: string) => (
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider
         client={
@@ -104,9 +106,12 @@ const renderWidget = (
             toToken={toToken}
             setToToken={() => {}}
             defaultAmount="0.1"
-            wallet={wallet}
+            wallet={atlasWallet(owner)}
             multiWalletSupportEnabled
-            linkedWallets={[{ address: OWNER, vmType: 'evm', connector: 'x' }]}
+            linkedWallets={[
+              { address: OWNER, vmType: 'evm', connector: 'x' },
+              { address: OTHER_OWNER, vmType: 'evm', connector: 'x' }
+            ]}
             onLinkNewWallet={() => {}}
             supportedWalletVMs={['evm', 'atlasvm']}
             onOpenAtlasAccount={onOpenAtlasAccount}
@@ -115,6 +120,9 @@ const renderWidget = (
       </QueryClientProvider>
     </WagmiProvider>
   )
+  const { rerender } = render(widget(OWNER))
+  return { switchWallet: (owner: string) => rerender(widget(owner)) }
+}
 
 describe('SwapWidget with a pending Atlas origin', () => {
   it('shows why opening the account failed', async () => {
@@ -133,6 +141,27 @@ describe('SwapWidget with a pending Atlas origin', () => {
       )
     ).toBeTruthy()
     expect(onOpenAtlasAccount).toHaveBeenCalledWith(OWNER)
+  })
+
+  it("doesn't show one account's error for another account", async () => {
+    const { switchWallet } = renderWidget(BASE_ETH, async () => {
+      throw new Error('Opening failed')
+    })
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Open Atlas account' })
+    )
+    await screen.findByText('Opening failed')
+
+    switchWallet(OTHER_OWNER)
+
+    // Wait until B's button is back, past the switch, then check A's error
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Open Atlas account' })
+      ).toBeNull()
+    )
+    await screen.findByRole('button', { name: 'Open Atlas account' })
+    expect(screen.queryByText('Opening failed')).toBeNull()
   })
 
   it('keeps earlier steps ahead of opening the account', async () => {

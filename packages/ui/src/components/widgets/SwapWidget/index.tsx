@@ -164,7 +164,11 @@ const SwapWidget: FC<SwapWidgetProps> = ({
   const [transactionModalOpen, setTransactionModalOpen] = useState(false)
   const [depositAddressModalOpen, setDepositAddressModalOpen] = useState(false)
   const [openingAtlasAccount, setOpeningAtlasAccount] = useState(false)
-  const [atlasAccountError, setAtlasAccountError] = useState<string>()
+  // The error from opening an Atlas account, kept with the address it is about
+  const [atlasAccountError, setAtlasAccountError] = useState<{
+    address: string
+    message: string
+  }>()
   const [addressModalOpen, setAddressModalOpen] = useState(false)
   const [pendingSuccessFlush, setPendingSuccessFlush] = useState(false)
   const [unverifiedTokens, setUnverifiedTokens] = useState<
@@ -1452,11 +1456,13 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                             try {
                               await onOpenAtlasAccount?.(address)
                             } catch (e) {
-                              setAtlasAccountError(
-                                e instanceof Error && e.message
-                                  ? e.message
-                                  : 'Could not open the Atlas account. Please try again.'
-                              )
+                              setAtlasAccountError({
+                                address,
+                                message:
+                                  e instanceof Error && e.message
+                                    ? e.message
+                                    : 'Could not open the Atlas account. Please try again.'
+                              })
                             } finally {
                               setOpeningAtlasAccount(false)
                               refetchAtlasWalletState()
@@ -1465,13 +1471,13 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                         >
                           {ctaCopy}
                         </Button>
-                        {atlasAccountError ? (
+                        {atlasAccountError?.address === address ? (
                           <Text
                             style="subtitle3"
                             color="red"
                             className="relay:text-center"
                           >
-                            {atlasAccountError}
+                            {atlasAccountError.message}
                           </Text>
                         ) : null}
                       </Flex>
