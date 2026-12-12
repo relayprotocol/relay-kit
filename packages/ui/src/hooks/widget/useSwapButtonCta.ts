@@ -18,6 +18,7 @@ export type UseSwapButtonCtaParams = {
   debouncedOutputAmountValue?: string
   hasInsufficientBalance: boolean
   isInsufficientLiquidityError: boolean
+  isAtlasAccountPending?: boolean
   quote: ReturnType<typeof useQuote>['data']
   operation?: string
 }
@@ -42,6 +43,7 @@ export const useSwapButtonCta = ({
   debouncedOutputAmountValue,
   hasInsufficientBalance,
   isInsufficientLiquidityError,
+  isAtlasAccountPending,
   quote,
   operation
 }: UseSwapButtonCtaParams): string => {
@@ -72,6 +74,10 @@ export const useSwapButtonCta = ({
 
     if (isSameCurrencySameRecipientSwap) {
       return 'Invalid recipient'
+    }
+
+    if (isAtlasAccountPending) {
+      return 'Open Atlas account'
     }
 
     if (!debouncedInputAmountValue || !debouncedOutputAmountValue) {
@@ -109,6 +115,7 @@ export const useSwapButtonCta = ({
         return 'Confirm'
     }
   }, [
+    isAtlasAccountPending,
     fromToken,
     toToken,
     multiWalletSupportEnabled,
