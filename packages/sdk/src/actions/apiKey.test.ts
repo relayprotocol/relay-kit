@@ -103,7 +103,7 @@ describe('API Key Header Tests', () => {
 
     expect(axiosRequestSpy).toHaveBeenCalledWith(
       expect.objectContaining({
-        url: expect.stringContaining('/claim'),
+        url: `${MAINNET_RELAY_API}/app-fees/${zeroAddress}/claim/v2`,
         headers: expect.objectContaining({
           'x-api-key': 'test-api-key'
         })
