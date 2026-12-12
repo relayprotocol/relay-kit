@@ -187,6 +187,7 @@ const TokenSelector: FC<TokenSelectorProps> = ({
               chain.vmType === 'tonvm' ||
               chain.vmType === 'xrpvm' ||
               chain.vmType === 'hypevm' ||
+              chain.vmType === 'atlasvm' ||
               chain.id === solana.id ||
               chain.id === eclipse.id ||
               chain.id === bitcoin.id) &&

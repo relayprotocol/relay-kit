@@ -164,6 +164,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
   const [transactionModalOpen, setTransactionModalOpen] = useState(false)
   const [depositAddressModalOpen, setDepositAddressModalOpen] = useState(false)
   const [openingAtlasAccount, setOpeningAtlasAccount] = useState(false)
+  const [atlasAccountError, setAtlasAccountError] = useState<string>()
   const [addressModalOpen, setAddressModalOpen] = useState(false)
   const [pendingSuccessFlush, setPendingSuccessFlush] = useState(false)
   const [unverifiedTokens, setUnverifiedTokens] = useState<
@@ -1436,24 +1437,44 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                       toChainVmType={toChain?.vmType}
                     />
 
-                    {isAtlasAccountPending && address ? (
-                      <Button
-                        cta={true}
-                        className="relay:justify-center relay:w-full relay:normal-case"
-                        aria-label="Open Atlas account"
-                        disabled={!onOpenAtlasAccount || openingAtlasAccount}
-                        onClick={async () => {
-                          setOpeningAtlasAccount(true)
-                          try {
-                            await onOpenAtlasAccount?.(address)
-                          } finally {
-                            setOpeningAtlasAccount(false)
-                            refetchAtlasWalletState()
-                          }
-                        }}
-                      >
-                        {ctaCopy}
-                      </Button>
+                    {isAtlasAccountPending &&
+                    address &&
+                    ctaCopy === 'Open Atlas account' ? (
+                      <Flex direction="column" className="relay:gap-2">
+                        <Button
+                          cta={true}
+                          className="relay:justify-center relay:w-full relay:normal-case"
+                          aria-label="Open Atlas account"
+                          disabled={!onOpenAtlasAccount || openingAtlasAccount}
+                          onClick={async () => {
+                            setOpeningAtlasAccount(true)
+                            setAtlasAccountError(undefined)
+                            try {
+                              await onOpenAtlasAccount?.(address)
+                            } catch (e) {
+                              setAtlasAccountError(
+                                e instanceof Error && e.message
+                                  ? e.message
+                                  : 'Could not open the Atlas account. Please try again.'
+                              )
+                            } finally {
+                              setOpeningAtlasAccount(false)
+                              refetchAtlasWalletState()
+                            }
+                          }}
+                        >
+                          {ctaCopy}
+                        </Button>
+                        {atlasAccountError ? (
+                          <Text
+                            style="subtitle3"
+                            color="red"
+                            className="relay:text-center"
+                          >
+                            {atlasAccountError}
+                          </Text>
+                        ) : null}
+                      </Flex>
                     ) : (
                       <SwapButton
                         isFetchingQuote={isFetchingQuote}
