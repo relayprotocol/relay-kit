@@ -67,6 +67,7 @@ import {
 } from '@relayprotocol/relay-sdk'
 import { errorToJSON } from '../../utils/errors.js'
 import { useSwapButtonCta } from '../../hooks/widget/useSwapButtonCta.js'
+import useAtlasWalletState from '../../hooks/useAtlasWalletState.js'
 import { sha256 } from '../../utils/hashing.js'
 import { get15MinuteInterval } from '../../utils/time.js'
 import { isLighterAddress } from '../../utils/lighter.js'
@@ -144,6 +145,8 @@ export type ChildrenProps = {
   isCapacityExceededError?: boolean
   isCouldNotExecuteError?: boolean
   ctaCopy: string
+  isAtlasAccountPending: boolean
+  refetchAtlasWalletState: () => void
   isFromNative: boolean
   slippageTolerance?: string
   timeEstimate?: { time: number; formattedTime: string }
@@ -853,6 +856,12 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     fromToken?.chainId === toToken?.chainId &&
     address === recipient
 
+  const { data: atlasWalletState, refetch: refetchAtlasWalletState } =
+    useAtlasWalletState(fromChain, address)
+  // A funded Atlas wallet that hasn't accepted the Atlas Terms of Use can't send
+  const isAtlasAccountPending =
+    fromChain?.vmType === 'atlasvm' && atlasWalletState === 'pending'
+
   const ctaCopy = useSwapButtonCta({
     fromToken,
     toToken,
@@ -868,6 +877,7 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     debouncedOutputAmountValue,
     hasInsufficientBalance,
     isInsufficientLiquidityError,
+    isAtlasAccountPending,
     quote,
     operation: quote?.details?.operation
   })
@@ -1239,6 +1249,8 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
         isCapacityExceededError,
         isCouldNotExecuteError,
         ctaCopy,
+        isAtlasAccountPending,
+        refetchAtlasWalletState,
         isFromNative,
         slippageTolerance: currentSlippageTolerance,
         timeEstimate,

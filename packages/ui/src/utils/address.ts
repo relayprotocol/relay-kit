@@ -56,8 +56,9 @@ export const isChainVmTypeSupported = (
   )
 }
 
-// Lighter and Atlas chains are destination-only, and chains without deposit address
-// support need a connected wallet VM to be used as the origin
+// Lighter chains are destination-only, Atlas is an origin only for integrators that
+// adapt wallets for it, and chains without deposit address support need a
+// connected wallet VM to be used as the origin
 export const isOriginChainSupported = (
   chain?: RelayChain,
   supportedWalletVMs?: Omit<ChainVM, 'hypevm' | 'lvm'>[]
@@ -66,8 +67,12 @@ export const isOriginChainSupported = (
     return true
   }
 
-  if (chain.vmType === 'lvm' || chain.vmType === 'atlasvm') {
+  if (chain.vmType === 'lvm') {
     return false
+  }
+
+  if (chain.vmType === 'atlasvm') {
+    return supportedWalletVMs?.includes('atlasvm') ?? false
   }
 
   return (

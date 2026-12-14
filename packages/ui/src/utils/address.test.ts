@@ -39,7 +39,9 @@ describe('Atlas destination support', () => {
     ).toBe(true)
   })
 
-  it('does not offer Atlas as an origin, even with an EVM wallet', () => {
+  it('offers Atlas as an origin only to integrators that list atlasvm', () => {
     expect(isOriginChainSupported(atlas, ['evm', 'svm'])).toBe(false)
+    expect(isOriginChainSupported(atlas, undefined)).toBe(false)
+    expect(isOriginChainSupported(atlas, ['evm', 'atlasvm'])).toBe(true)
   })
 })
