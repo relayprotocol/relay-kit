@@ -1,5 +1,17 @@
 # @relayprotocol/relay-atlas-wallet-adapter
 
+## 0.2.0
+
+### Minor Changes
+
+- 4c55f83: Add Enable Trading for pending Atlas wallets: `getAtlasAccount` reads a wallet's state, `getAtlasTerms` and `getAtlasTermsDocument` read the Atlas Terms of Use in force and check its text against the published hash, and `enableAtlasTrading` has the wallet sign one bind that accepts those terms and binds a throwaway reduce-only key.
+
+### Patch Changes
+
+- 4c55f83: `adaptAtlasWallet` now implements `getBalance`, reading an Atlas account's available balance with `atlas.getBalances`, so the swap widget shows the Atlas balance and no longer reports a funded account as having insufficient balance. An account Atlas doesn't know yet has a balance of 0.
+- 4c55f83: Resend an Atlas transfer that Atlas rate limits, and show a clear message when it stays limited
+- 4c55f83: Only fetch or accept Atlas terms whose document is served over https from docs.atlas.layerzero.network, including after redirects, and fetch it without credentials
+
 ## 0.1.1
 
 ### Patch Changes
