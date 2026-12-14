@@ -10,6 +10,7 @@ import {
   hashTypedData,
   numberToHex,
   parseSignature,
+  parseUnits,
   hexToBigInt,
   keccak256,
   stringToBytes,
@@ -230,6 +231,27 @@ export const adaptAtlasWallet = (
     vmType: 'atlasvm',
     getChainId: async () => ATLAS_CHAIN_ID,
     address: getAddress,
+    // The available balance of one asset, by asset id. An account Atlas doesn't
+    // know yet holds nothing.
+    getBalance: async (chainId, walletAddress, tokenAddress) => {
+      const chain = getClient().chains.find((c) => c.id === chainId)
+      const currency = [
+        chain?.currency,
+        ...(chain?.erc20Currencies ?? [])
+      ].find((c) => c?.address === tokenAddress)
+      if (!chain?.httpRpcUrl || currency?.decimals == null) return undefined
+      const { result, error } = await rpc(
+        new URL('/account/rpc', chain.httpRpcUrl).href,
+        'atlas.getBalances',
+        { accountAddress: walletAddress }
+      )
+      if (error?.message === 'Unknown account') return 0n
+      if (error) throw new Error(error.message)
+      const balance = (
+        result as { assetId: number; available: string }[]
+      )?.find((b) => String(b.assetId) === tokenAddress)
+      return balance ? parseUnits(balance.available, currency.decimals) : 0n
+    },
     handleSignMessageStep: async () => {
       throw new Error('Message signing not implemented for Atlas')
     },

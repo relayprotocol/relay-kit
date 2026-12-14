@@ -318,6 +318,57 @@ describe('adaptAtlasWallet', () => {
     expect(submits).toBe(3)
   })
 
+  it('reads the available balance of an asset from Atlas', async () => {
+    createClient({
+      baseApiUrl: 'https://api.relay.link',
+      chains: [
+        {
+          id: 33003,
+          name: 'atlas',
+          displayName: 'Zero / Atlas',
+          vmType: 'atlasvm',
+          httpRpcUrl: 'https://api.atlas.layerzero.network',
+          currency: { address: '1', decimals: 8, symbol: 'USDT' },
+          erc20Currencies: [{ address: '7', decimals: 0, symbol: 'PTS' }]
+        } as any
+      ]
+    })
+    const requests: { url: string; method: string; params: any }[] = []
+    let reply: object = {
+      result: [
+        { assetId: 1, available: '0.15', held: '0.05' },
+        { assetId: 7, available: '3', held: '0' }
+      ]
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init: RequestInit) => {
+        const { method, params } = JSON.parse(init.body as string)
+        requests.push({ url, method, params })
+        return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, ...reply }))
+      })
+    )
+    try {
+      const getBalance = adaptAtlasWallet(walletAt(33003)).getBalance!
+      expect(await getBalance(33003, account.address, '1')).toBe(15000000n)
+      expect(await getBalance(33003, account.address, '7')).toBe(3n)
+      expect(requests[0]).toEqual({
+        url: 'https://api.atlas.layerzero.network/account/rpc',
+        method: 'atlas.getBalances',
+        params: { accountAddress: account.address }
+      })
+      expect(await getBalance(33003, account.address, '99')).toBe(undefined)
+
+      reply = { result: [{ assetId: 7, available: '3', held: '0' }] }
+      expect(await getBalance(33003, account.address, '1')).toBe(0n)
+
+      reply = { error: { code: -20004, message: 'Unknown account' } }
+      expect(await getBalance(33003, account.address, '1')).toBe(0n)
+    } finally {
+      createClient({ baseApiUrl: 'https://api.relay.link' })
+    }
+  })
+
   it('refuses to sign for an Atlas account the wallet does not own', async () => {
     const wallet = adaptAtlasWallet(walletAt(1))
     await expect(
