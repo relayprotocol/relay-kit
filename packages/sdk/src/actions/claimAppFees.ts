@@ -16,10 +16,10 @@ import type { paths } from '../types/index.js'
 import type { AxiosRequestConfig } from 'axios'
 
 export type ClaimAppFeesBody = NonNullable<
-  paths['/app-fees/{wallet}/claim']['post']['requestBody']['content']['application/json']
+  paths['/app-fees/{wallet}/claim/v2']['post']['requestBody']['content']['application/json']
 >
 export type ClaimAppFeesResponse = NonNullable<
-  paths['/app-fees/{wallet}/claim']['post']['responses']['200']['content']['application/json']['steps']
+  paths['/app-fees/{wallet}/claim/v2']['post']['responses']['200']['content']['application/json']['steps']
 >
 
 export type ClaimAppFeesParameters = {

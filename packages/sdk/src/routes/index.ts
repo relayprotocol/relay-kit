@@ -3,6 +3,7 @@ export const routes = [
   "/kyc/status",
   "/app-fees/{wallet}/balances",
   "/app-fees/{wallet}/claim",
+  "/app-fees/{wallet}/claim/v2",
   "/app-fees/{wallet}/claims",
   "/balance/{wallet}/events",
   "/chains",

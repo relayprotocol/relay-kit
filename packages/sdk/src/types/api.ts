@@ -291,6 +291,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/app-fees/{wallet}/claim/v2": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: {
+                    /** @description Optional API key for authentication and higher rate limits. */
+                    "x-api-key"?: string;
+                };
+                path: {
+                    /** @description The EVM wallet holding the app-fee balance */
+                    wallet: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Chain id of the currency to claim */
+                        chainId: number;
+                        /** @description Currency to claim */
+                        currency: string;
+                        /** @description Amount to claim in the currency's smallest unit. Defaults to the full balance. */
+                        amount?: string;
+                        /** @description The recipient of the claimed funds */
+                        recipient: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description The steps to claim: one signature step */
+                            steps: {
+                                /** @description Unique identifier tied to the step */
+                                id: string;
+                                /** @description A call to action for the step */
+                                action: string;
+                                /** @description A short description of the step */
+                                description: string;
+                                /** @description Always `signature` for claims */
+                                kind: string;
+                                /** @description A single signature item */
+                                items: {
+                                    /** @description Either complete or incomplete */
+                                    status: string;
+                                    data: {
+                                        /** @description EIP-712 typed data binding the claim's wallet, recipient, chain, currency, amount, nonce and expiry. Sign it with eth_signTypedData_v4. */
+                                        sign: {
+                                            /** @enum {string} */
+                                            signatureKind: "eip712";
+                                            domain: {
+                                                name: string;
+                                                version: string;
+                                            };
+                                            types: {
+                                                AppFeeClaim: {
+                                                    name: string;
+                                                    type: string;
+                                                }[];
+                                            };
+                                            /** @enum {string} */
+                                            primaryType: "AppFeeClaim";
+                                            value: {
+                                                wallet: string;
+                                                recipient: string;
+                                                chainId: number;
+                                                currency: string;
+                                                amount: string;
+                                                /** @description The claim id, single use */
+                                                nonce: string;
+                                                /** @description Unix seconds after which the claim is refused */
+                                                expiry: number;
+                                            };
+                                        };
+                                        post: {
+                                            endpoint: string;
+                                            method: string;
+                                            body: {
+                                                kind: string;
+                                                requestId: string;
+                                            };
+                                        };
+                                    };
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+                /** @description Default Response */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Descriptive error message */
+                            message: string;
+                            /** @description Machine-readable error code */
+                            errorCode?: string;
+                        };
+                    };
+                };
+                /** @description Default Response */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description Descriptive error message */
+                            message: string;
+                            /** @description Machine-readable error code */
+                            errorCode?: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/app-fees/{wallet}/claims": {
         parameters: {
             query?: never;
