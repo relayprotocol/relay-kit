@@ -1,5 +1,12 @@
 # @relayprotocol/relay-atlas-wallet-adapter
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [f13bf0a]
+  - @relayprotocol/relay-sdk@9.3.0
+
 ## 0.2.0
 
 ### Minor Changes
