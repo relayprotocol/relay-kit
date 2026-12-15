@@ -32,6 +32,7 @@ type SwapButtonProps = {
   | 'fromChainWalletVMSupported'
   | 'recipientWalletSupportsChain'
   | 'isFetchingQuote'
+  | 'tokenRestriction'
 >
 
 const SwapButton: FC<SwapButtonProps> = ({
@@ -57,10 +58,28 @@ const SwapButton: FC<SwapButtonProps> = ({
   onClick,
   ctaCopy,
   onAnalyticEvent,
-  isFetchingQuote
+  isFetchingQuote,
+  tokenRestriction
 }) => {
   const isMounted = useMounted()
   const haptic = useHapticEvent()
+
+  if (tokenRestriction) {
+    return (
+      <Button
+        className={cn(
+          'relay:justify-center relay:w-full',
+          !tokenWidgetMode && 'relay:normal-case'
+        )}
+        aria-label={context}
+        cta={true}
+        disabled={true}
+        data-testid={tokenWidgetMode ? 'token-action-button' : 'swap-button'}
+      >
+        {ctaCopy}
+      </Button>
+    )
+  }
 
   if (isMounted && (address || !fromChainWalletVMSupported)) {
     const invalidAmount =

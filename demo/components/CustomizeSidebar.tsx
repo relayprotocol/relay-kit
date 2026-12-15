@@ -3,18 +3,15 @@ import { useCustomize } from 'context/customizeContext'
 import { useTheme } from 'next-themes'
 import { ChainVM } from '@relayprotocol/relay-sdk'
 
-const WALLET_VM_TYPES = [
-  'evm',
-  'bvm',
-  'svm',
-  'tvm',
-  'hypevm',
-  'tonvm'
-] as const
+const WALLET_VM_TYPES = ['evm', 'bvm', 'svm', 'tvm', 'hypevm', 'tonvm'] as const
 
 type CustomizeSidebarProps = {
   singleChainMode: boolean
   setSingleChainMode: (value: boolean) => void
+  restrictedRegion?: boolean
+  setRestrictedRegion?: (value: boolean) => void
+  regionHint?: boolean
+  setRegionHint?: (value: boolean) => void
   supportedWalletVMs: ChainVM[]
   setSupportedWalletVMs: (
     value: ChainVM[] | ((prev: ChainVM[]) => ChainVM[])
@@ -224,6 +221,10 @@ const SubLabel: FC<{ children: React.ReactNode }> = ({ children }) => (
 export const CustomizeSidebar: FC<CustomizeSidebarProps> = ({
   singleChainMode,
   setSingleChainMode,
+  restrictedRegion,
+  setRestrictedRegion,
+  regionHint,
+  setRegionHint,
   supportedWalletVMs,
   setSupportedWalletVMs
 }) => {
@@ -672,6 +673,37 @@ export const CustomizeSidebar: FC<CustomizeSidebarProps> = ({
                 Single Chain Mode
               </label>
             </div>
+
+            {setRestrictedRegion ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <input
+                  type="checkbox"
+                  id="sidebar-restricted-region"
+                  checked={Boolean(restrictedRegion)}
+                  onChange={(e) => setRestrictedRegion(e.target.checked)}
+                />
+                <label
+                  htmlFor="sidebar-restricted-region"
+                  style={{ fontSize: 13 }}
+                >
+                  Simulate restricted region (proxy)
+                </label>
+              </div>
+            ) : null}
+
+            {setRegionHint ? (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <input
+                  type="checkbox"
+                  id="sidebar-region-hint"
+                  checked={Boolean(regionHint)}
+                  onChange={(e) => setRegionHint(e.target.checked)}
+                />
+                <label htmlFor="sidebar-region-hint" style={{ fontSize: 13 }}>
+                  Region restriction hint
+                </label>
+              </div>
+            ) : null}
 
             <div style={{ fontSize: 12, opacity: 0.5, marginTop: 2 }}>
               Wallet VMs

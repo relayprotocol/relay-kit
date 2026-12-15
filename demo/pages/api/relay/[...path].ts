@@ -78,6 +78,49 @@ function applyGasSponsorship(body: any) {
   return augmented
 }
 
+// Region restriction simulation, matching relay-client's proxy. The swap
+// page's "Simulate restricted region" toggle sets this cookie; quotes touching
+// an RWA token (per /currencies/v2 metadata.rwa) are then rejected before
+// reaching the Relay API.
+const RESTRICTED_REGION_COOKIE = 'relay-demo-restricted-region'
+const REGION_CHECK_FAILED_ERROR = {
+  message:
+    "We couldn't check whether this asset is available in your region. Please try again.",
+  errorCode: 'REGION_CHECK_FAILED'
+}
+
+async function findRwaCurrency(upstreamBase: string, quote: any) {
+  const sides: [unknown, unknown][] = [
+    [quote.originChainId, quote.originCurrency],
+    [quote.destinationChainId, quote.destinationCurrency]
+  ]
+  for (const [chainId, address] of sides) {
+    if (typeof chainId !== 'number' || typeof address !== 'string') continue
+    const response = await fetch(`${upstreamBase}/currencies/v2`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chainIds: [chainId], address, limit: 1 })
+    })
+    if (!response.ok) {
+      throw new Error(`currencies lookup failed: ${response.status}`)
+    }
+    const currencies: {
+      chainId?: number
+      address?: string
+      symbol?: string
+      metadata?: { rwa?: unknown }
+    }[] = await response.json()
+    const rwaCurrency = currencies.find(
+      (currency) =>
+        currency.chainId === chainId &&
+        currency.address?.toLowerCase() === address.toLowerCase() &&
+        Boolean(currency.metadata?.rwa)
+    )
+    if (rwaCurrency) return { chainId, address, symbol: rwaCurrency.symbol }
+  }
+  return undefined
+}
+
 /**
  * Server-side proxy for the Relay API. Injects the `x-api-key` header (kept out
  * of the client bundle) so authenticated endpoints like GET /requests/v3 work.
@@ -130,6 +173,25 @@ export default async function handler(
   }
 
   const hasBody = method !== 'GET' && method !== 'HEAD' && Boolean(req.body)
+
+  if (hasBody && path === 'quote/v3' && req.cookies[RESTRICTED_REGION_COOKIE]) {
+    let currency: Awaited<ReturnType<typeof findRwaCurrency>>
+    try {
+      currency = await findRwaCurrency(upstreamBase, req.body)
+    } catch {
+      res.status(503).json(REGION_CHECK_FAILED_ERROR)
+      return
+    }
+    if (currency) {
+      const { symbol, ...restrictedCurrency } = currency
+      res.status(403).json({
+        message: `${symbol ?? 'This asset'} isn't available for trading in your region.`,
+        errorCode: 'REGION_RESTRICTED',
+        currency: restrictedCurrency
+      })
+      return
+    }
+  }
 
   // Apply gas sponsorship to quote requests before forwarding.
   const body =

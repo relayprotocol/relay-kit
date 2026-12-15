@@ -28,7 +28,7 @@ import { adaptBitcoinWallet } from '@relayprotocol/relay-bitcoin-wallet-adapter'
 import { isBitcoinWallet } from '@dynamic-labs/bitcoin'
 import { convertToLinkedWallet } from 'utils/dynamic'
 import { isEclipseWallet } from '@dynamic-labs/eclipse'
-import { type Token } from '@relayprotocol/relay-kit-ui'
+import { type Token, type SwapWidgetProps } from '@relayprotocol/relay-kit-ui'
 import { adaptTronWallet } from '@relayprotocol/relay-tron-wallet-adapter'
 import { adaptTonWallet } from '@relayprotocol/relay-ton-wallet-adapter'
 import Head from 'next/head'
@@ -42,6 +42,19 @@ import {
 import { CustomizeSidebar } from 'components/CustomizeSidebar'
 
 const WALLET_VM_TYPES = ['evm', 'bvm', 'svm', 'tvm', 'tonvm', 'hypevm'] as const
+
+// Read by the relay proxy (pages/api/relay/[...path].ts) to reject RWA quotes
+const RESTRICTED_REGION_COOKIE = 'relay-demo-restricted-region'
+
+const getDemoRegionRestriction: NonNullable<
+  SwapWidgetProps['getTokenRegionRestriction']
+> = (token) =>
+  token.rwa
+    ? {
+        message: `${token.symbol} isn't available for trading in your region.`,
+        learnMoreUrl: 'https://docs.relay.link'
+      }
+    : undefined
 
 const SwapWidgetPage: NextPage = () => {
   useDynamicEvents('walletAdded', (newWallet) => {
@@ -70,6 +83,14 @@ const SwapWidgetPage: NextPage = () => {
   const { setWalletFilter } = useWalletFilter()
   const { setShowAuthFlow, primaryWallet } = useDynamicContext()
   const [singleChainMode, setSingleChainMode] = useState(false)
+  const [restrictedRegion, setRestrictedRegion] = useState(false)
+  const [regionHint, setRegionHint] = useState(false)
+
+  useEffect(() => {
+    document.cookie = restrictedRegion
+      ? `${RESTRICTED_REGION_COOKIE}=1; path=/`
+      : `${RESTRICTED_REGION_COOKIE}=; path=/; max-age=0`
+  }, [restrictedRegion])
   const [supportedWalletVMs, setSupportedWalletVMs] = useState<ChainVM[]>([
     ...WALLET_VM_TYPES
   ])
@@ -219,8 +240,11 @@ const SwapWidgetPage: NextPage = () => {
             />
           </div>
           <SwapWidget
-            key={`swap-widget-${singleChainMode ? 'single' : 'multi'}-chain`}
+            key={`swap-widget-${singleChainMode ? 'single' : 'multi'}-chain-${restrictedRegion}-${regionHint}`}
             lockChainId={singleChainMode ? 8453 : undefined}
+            getTokenRegionRestriction={
+              regionHint ? getDemoRegionRestriction : undefined
+            }
             singleChainMode={singleChainMode}
             supportedWalletVMs={supportedWalletVMs}
             // popularChainIds={[]}
@@ -322,6 +346,10 @@ const SwapWidgetPage: NextPage = () => {
       <CustomizeSidebar
         singleChainMode={singleChainMode}
         setSingleChainMode={setSingleChainMode}
+        restrictedRegion={restrictedRegion}
+        setRestrictedRegion={setRestrictedRegion}
+        regionHint={regionHint}
+        setRegionHint={setRegionHint}
         supportedWalletVMs={supportedWalletVMs}
         setSupportedWalletVMs={setSupportedWalletVMs}
       />

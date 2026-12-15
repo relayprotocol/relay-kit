@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { WagmiProvider, createConfig, http } from 'wagmi'
 import { base, mainnet } from 'viem/chains'
@@ -12,6 +12,8 @@ import { RelayClientContext } from '../../../providers/RelayClientProvider.js'
 import type { LinkedWallet, Token } from '../../../types/index.js'
 import { EventNames } from '../../../constants/events.js'
 import SwapWidget from './index.js'
+
+const NVDAX = '0xc845b2894dbddd03858fd2d643b4ef725fe0849d'
 
 const OLD_WALLET = '0x3333333333333333333333333333333333333333'
 const NEW_WALLET = '0x4444444444444444444444444444444444444444'
@@ -213,5 +215,93 @@ describe('SwapWidget recipient', () => {
     rerender(widget(BASE_ETH))
 
     await waitFor(() => expect(quotedRecipients.at(-1)).toBe(NEW_WALLET))
+  })
+})
+
+describe('SwapWidget region restriction', () => {
+  const NVDAx: Token = {
+    chainId: base.id,
+    address: NVDAX,
+    name: 'NVIDIA xStock',
+    symbol: 'NVDAx',
+    decimals: 18,
+    logoURI: '',
+    rwa: { assetType: 'stock', issuer: 'xStocks' }
+  }
+  const USDC = token(base.id, '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', 6)
+
+  const renderRestricted = (fromToken: Token, toToken: Token) => {
+    const quoteRequests: unknown[] = []
+    render(
+      <WagmiProvider config={wagmiConfig}>
+        <QueryClientProvider
+          client={
+            new QueryClient({ defaultOptions: { queries: { retry: false } } })
+          }
+        >
+          <RelayClientContext.Provider value={relayClient}>
+            <SwapWidget
+              fromToken={fromToken}
+              setFromToken={() => {}}
+              toToken={toToken}
+              setToToken={() => {}}
+              defaultAmount="0.1"
+              wallet={wallet}
+              multiWalletSupportEnabled
+              linkedWallets={linkedWallets}
+              onLinkNewWallet={() => {}}
+              supportedWalletVMs={['evm']}
+              onAnalyticEvent={(eventName) => {
+                if (eventName === EventNames.QUOTE_REQUESTED) {
+                  quoteRequests.push(eventName)
+                }
+              }}
+              getTokenRegionRestriction={(token) =>
+                token.rwa
+                  ? {
+                      message: 'Stock tokens are not available in your region.',
+                      learnMoreUrl: 'https://support.relay.link/rwa'
+                    }
+                  : undefined
+              }
+            />
+          </RelayClientContext.Provider>
+        </QueryClientProvider>
+      </WagmiProvider>
+    )
+    return { quoteRequests }
+  }
+
+  it.each([
+    ['destination', ETH, NVDAx],
+    ['origin', NVDAx, USDC]
+  ])(
+    'disables the swap and never quotes when the %s token is restricted',
+    async (_side, fromToken, toToken) => {
+      const { quoteRequests } = renderRestricted(fromToken, toToken)
+
+      await waitFor(() =>
+        expect(screen.getByTestId('swap-button').textContent).toBe(
+          'NVDAx unavailable in your region'
+        )
+      )
+      expect(screen.getByTestId('swap-button')).toHaveProperty('disabled', true)
+      expect(
+        screen.getByText(/Stock tokens are not available in your region/)
+      ).toBeTruthy()
+      expect(
+        screen.getByRole('link', { name: 'Learn more' }).getAttribute('href')
+      ).toBe('https://support.relay.link/rwa')
+
+      await new Promise((r) => setTimeout(r, 300))
+      expect(quoteRequests).toHaveLength(0)
+    }
+  )
+
+  it('quotes untagged tokens normally', async () => {
+    const { quoteRequests } = renderRestricted(ETH, BASE_ETH)
+
+    await waitFor(() => expect(quoteRequests.length).toBeGreaterThan(0))
+    expect(screen.queryByText(/unavailable in your region/)).toBeNull()
   })
 })
