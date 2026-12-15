@@ -1,5 +1,13 @@
 # @reservoir0x/relay-kit-ui
 
+## 13.2.1
+
+### Patch Changes
+
+- Updated dependencies [f13bf0a]
+  - @relayprotocol/relay-sdk@9.3.0
+  - @relayprotocol/relay-kit-hooks@7.1.8
+
 ## 13.2.0
 
 ### Minor Changes
