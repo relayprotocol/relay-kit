@@ -3,6 +3,7 @@ import type { BalanceMap } from './useCodexBalances.js'
 import { type Currency } from '@relayprotocol/relay-kit-hooks'
 import { useInternalRelayChains } from '../hooks/index.js'
 import type { ChainVM, RelayChain } from '@relayprotocol/relay-sdk'
+import type { CurrencyRwa } from '../types/index.js'
 
 export type EnhancedToken = {
   chainId: number
@@ -12,6 +13,7 @@ export type EnhancedToken = {
   decimals: number
   logoURI: string
   verified?: boolean
+  rwa?: CurrencyRwa
   vmType?: ChainVM
   balance?: {
     amount: string
@@ -74,6 +76,7 @@ export const useEnhancedTokensList = (
           decimals: currency.decimals,
           logoURI: currency.metadata?.logoURI ?? '',
           verified: currency.metadata?.verified ?? false,
+          rwa: currency.metadata?.rwa ?? undefined,
           vmType: currency.vmType,
           balance,
           isGasCurrency:

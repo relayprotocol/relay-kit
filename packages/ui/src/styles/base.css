@@ -793,6 +793,9 @@
   --relay-colors-primary11: var(--relay-colors-violet-dark-11);
   --relay-colors-primary12: var(--relay-colors-violet-dark-12);
 
+  /* Anchor: lighten on hover, since primary9 is darker than primary11 here */
+  --relay-colors-anchor-hover-color: var(--relay-colors-primary12);
+
   /* Widget/Modal backgrounds */
   --relay-colors-widget-background: var(--relay-colors-gray-1);
   --relay-colors-widget-card-background: var(--relay-colors-gray-1);

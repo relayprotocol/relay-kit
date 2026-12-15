@@ -28,7 +28,11 @@ import type { Address, WalletClient } from 'viem'
 import { formatUnits, parseUnits } from 'viem'
 import { useAccount, useWalletClient } from 'wagmi'
 import { useCapabilities } from 'wagmi/experimental'
-import type { Token } from '../../types/index.js'
+import type {
+  GetTokenRegionRestriction,
+  Token,
+  TokenRestriction
+} from '../../types/index.js'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   getDeadAddress,
@@ -97,6 +101,7 @@ type SwapWidgetRendererProps = {
   onConnectWallet?: () => void
   onAnalyticEvent?: (eventName: string, data?: any) => void
   onSwapError?: (error: string, data?: Execute) => void
+  getTokenRegionRestriction?: GetTokenRegionRestriction
 }
 
 export type ChildrenProps = {
@@ -178,6 +183,47 @@ export type ChildrenProps = {
   isLoadingFromTokenPrice: boolean
   toTokenPriceData: ReturnType<typeof useTokenPrice>['data']
   isLoadingToTokenPrice: boolean
+  tokenRestriction?: TokenRestriction & { token?: Token }
+}
+
+export const REGION_RESTRICTED_ERROR_CODE = 'REGION_RESTRICTED'
+
+type RegionRestrictedErrorBody = {
+  errorCode?: string
+  message?: string
+  currency?: { chainId?: number; address?: string }
+}
+
+const regionRestrictedErrorBody = (
+  quoteError: unknown
+): RegionRestrictedErrorBody | undefined => {
+  const data = (
+    quoteError as { response?: { data?: RegionRestrictedErrorBody } } | null
+  )?.response?.data
+  return data?.errorCode === REGION_RESTRICTED_ERROR_CODE ? data : undefined
+}
+
+/**
+ * Reads a REGION_RESTRICTED quote error from the integrator's backend. The
+ * body's optional `currency` ({ chainId, address }) names the restricted token.
+ */
+const regionRestrictionFromQuoteError = (
+  quoteError: unknown,
+  fromToken?: Token,
+  toToken?: Token
+): (TokenRestriction & { token?: Token }) | undefined => {
+  const data = regionRestrictedErrorBody(quoteError)
+  if (!data) return undefined
+  const token = [fromToken, toToken].find(
+    (token) =>
+      token &&
+      token.chainId === data.currency?.chainId &&
+      token.address.toLowerCase() === data.currency?.address?.toLowerCase()
+  )
+  return {
+    message: data.message || "This asset isn't available in your region.",
+    token
+  }
 }
 
 // shared query options for useTokenPrice
@@ -207,7 +253,8 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
   supportedWalletVMs,
   children,
   onAnalyticEvent,
-  onSwapError
+  onSwapError,
+  getTokenRegionRestriction
 }) => {
   const haptic = useHapticEvent()
   const [fromToken, setFromToken] = useFallbackState(
@@ -666,8 +713,21 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     })
   }
 
+  const fromTokenRestriction = fromToken
+    ? getTokenRegionRestriction?.(fromToken)
+    : undefined
+  const toTokenRestriction = toToken
+    ? getTokenRegionRestriction?.(toToken)
+    : undefined
+  const hintRestriction = fromTokenRestriction
+    ? { ...fromTokenRestriction, token: fromToken }
+    : toTokenRestriction
+      ? { ...toTokenRestriction, token: toToken }
+      : undefined
+
   const quoteFetchingEnabled = Boolean(
     relayClient &&
+      !hintRestriction &&
       ((tradeType === 'EXACT_INPUT' &&
         debouncedInputAmountValue &&
         debouncedInputAmountValue.length > 0 &&
@@ -698,11 +758,12 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     {
       refetchOnWindowFocus: false,
       enabled: quoteFetchingEnabled && quoteParameters !== undefined,
-      refetchInterval:
+      refetchInterval: (query: { state: { error: unknown } }) =>
         !transactionModalOpen &&
         !depositAddressModalOpen &&
         debouncedInputAmountValue === amountInputValue &&
-        debouncedOutputAmountValue === amountOutputValue
+        debouncedOutputAmountValue === amountOutputValue &&
+        !regionRestrictedErrorBody(query.state.error)
           ? 12000
           : undefined
     },
@@ -726,9 +787,15 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
   const invalidateQuoteQuery = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: quoteQueryKey })
   }, [queryClient, quoteQueryKey])
+  const quoteRestriction = _quoteData
+    ? undefined
+    : regionRestrictionFromQuoteError(quoteError, fromToken, toToken)
+  const tokenRestriction = hintRestriction ?? quoteRestriction
   let error =
-    _quoteData || (isFetchingQuote && quoteFetchingEnabled) ? null : quoteError
-  let quote = error ? undefined : _quoteData
+    tokenRestriction || _quoteData || (isFetchingQuote && quoteFetchingEnabled)
+      ? null
+      : quoteError
+  let quote = error || tokenRestriction ? undefined : _quoteData
   const gasTopUpAmount = quote?.details?.currencyGasTopup?.amount
     ? BigInt(quote?.details?.currencyGasTopup?.amount)
     : _gasTopUpAmount
@@ -861,7 +928,7 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
   const isAtlasAccountPending =
     fromChain?.vmType === 'atlasvm' && atlasWalletState === 'pending'
 
-  const ctaCopy = useSwapButtonCta({
+  const swapButtonCta = useSwapButtonCta({
     fromToken,
     toToken,
     multiWalletSupportEnabled,
@@ -880,6 +947,11 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
     quote,
     operation: quote?.details?.operation
   })
+  const ctaCopy = tokenRestriction
+    ? tokenRestriction.token
+      ? `${tokenRestriction.token.symbol} unavailable in your region`
+      : 'Unavailable in your region'
+    : swapButtonCta
 
   usePreviousValueChange(
     isCapacityExceededError,
@@ -1277,7 +1349,8 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
         fromTokenPriceData,
         toTokenPriceData,
         isLoadingFromTokenPrice,
-        isLoadingToTokenPrice
+        isLoadingToTokenPrice,
+        tokenRestriction
       })}
     </>
   )
