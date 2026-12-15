@@ -12,7 +12,11 @@ import { useRelayClient } from '../../../hooks/index.js'
 import type { Address } from 'viem'
 import { formatUnits } from 'viem'
 import { usePublicClient } from 'wagmi'
-import type { LinkedWallet, Token } from '../../../types/index.js'
+import type {
+  GetTokenRegionRestriction,
+  LinkedWallet,
+  Token
+} from '../../../types/index.js'
 import {
   formatFixedLength,
   formatDollar,
@@ -25,6 +29,7 @@ import type { ChainVM, Execute, RelayChain } from '@relayprotocol/relay-sdk'
 import { normalizeSteps } from '@relayprotocol/relay-sdk'
 import { getFeeBufferAmount } from '../../../utils/nativeMaxAmount.js'
 import { WidgetErrorWell } from '../WidgetErrorWell.js'
+import { TokenRestrictionNotice } from '../TokenRestrictionNotice.js'
 import { BalanceDisplay } from '../../common/BalanceDisplay.js'
 import { PercentageButtons } from '../../common/PercentageButtons.js'
 import { EventNames } from '../../../constants/events.js'
@@ -93,6 +98,14 @@ type BaseSwapWidgetProps = {
   onSwapValidating?: (data: Execute) => void
   onSwapSuccess?: (data: Execute) => void
   onSwapError?: (error: string, data?: Execute) => void
+  /**
+   * Optional hint, called with each selected token. Tokens picked in the token
+   * selector carry `rwa` from the currencies API; set it yourself on tokens you
+   * pass in. Return a restriction to disable the swap button, show the message
+   * and skip quoting. Enforcement belongs in your backend: a quote error with
+   * errorCode REGION_RESTRICTED shows the same state without it.
+   */
+  getTokenRegionRestriction?: GetTokenRegionRestriction
 }
 
 type MultiWalletDisabledProps = BaseSwapWidgetProps & {
@@ -145,7 +158,8 @@ const SwapWidget: FC<SwapWidgetProps> = ({
   onAnalyticEvent: _onAnalyticEvent,
   onSwapSuccess,
   onSwapValidating,
-  onSwapError
+  onSwapError,
+  getTokenRegionRestriction
 }) => {
   const onAnalyticEvent = useCallback(
     (eventName: string, data?: any) => {
@@ -220,6 +234,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
       onSwapError={onSwapError}
       onAnalyticEvent={onAnalyticEvent}
       supportedWalletVMs={supportedWalletVMs}
+      getTokenRegionRestriction={getTokenRegionRestriction}
     >
       {({
         quote,
@@ -293,7 +308,8 @@ const SwapWidget: FC<SwapWidgetProps> = ({
         fromTokenPriceData,
         toTokenPriceData,
         isLoadingFromTokenPrice,
-        isLoadingToTokenPrice
+        isLoadingToTokenPrice,
+        tokenRestriction
       }) => {
         const fromTokenPrice = parseTokenPrice(fromTokenPriceData?.price)
         const toTokenPrice = parseTokenPrice(toTokenPriceData?.price)
@@ -1422,6 +1438,12 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                         onOpenSlippageConfig?.()
                       }}
                     />
+                    {tokenRestriction ? (
+                      <TokenRestrictionNotice
+                        restriction={tokenRestriction}
+                        className="relay:mb-[var(--relay-spacing-widget-card-section-gutter)]"
+                      />
+                    ) : null}
                     <WidgetErrorWell
                       hasInsufficientBalance={hasInsufficientBalance}
                       error={error}
@@ -1580,6 +1602,7 @@ const SwapWidget: FC<SwapWidgetProps> = ({
                           }
                         }}
                         ctaCopy={ctaCopy}
+                        tokenRestriction={tokenRestriction}
                       />
                     )}
                   </Flex>
