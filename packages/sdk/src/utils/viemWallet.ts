@@ -1,7 +1,7 @@
 import type { AdaptedWallet } from '../types/index.js'
 import { LogLevel } from './logger.js'
 import { getClient } from '../client.js'
-import type { Account, Address, Hex, WalletClient } from 'viem'
+import type { Account, Address, Hex, PublicClient, WalletClient } from 'viem'
 import {
   createPublicClient,
   createWalletClient,
@@ -342,12 +342,29 @@ export const adaptViemWallet = (
         const address = wallet.account.address
         const cacheKey = getCacheKey(address, chainId)
         const now = Date.now()
+        const cacheEntry: EOACacheEntry = eoaCache.get(cacheKey) ?? {}
+        eoaCache.set(cacheKey, cacheEntry)
 
-        // Get or create cache entry for this address+chain
-        let cacheEntry = eoaCache.get(cacheKey)
-        if (!cacheEntry) {
-          cacheEntry = {}
-          eoaCache.set(cacheKey, cacheEntry)
+        const isFresh = <T extends { timestamp: number }>(
+          cached: T | undefined
+        ): cached is T =>
+          cached !== undefined && now - cached.timestamp < CACHE_DURATION_MS
+
+        let publicClient: PublicClient | undefined
+        const getPublicClient = () => {
+          if (!publicClient) {
+            const chain = getClient().chains.find(
+              (chain) => chain.id === chainId
+            )
+            if (!chain) {
+              return undefined
+            }
+            publicClient = createPublicClient({
+              chain: chain.viemChain,
+              transport: chain.httpRpcUrl ? http(chain.httpRpcUrl) : http()
+            })
+          }
+          return publicClient
         }
 
         // Always fetch capabilities fresh (wallet-specific, not cacheable)
@@ -370,127 +387,54 @@ export const adaptViemWallet = (
           return _hasSmartWalletCapabilities
         }
 
-        // Get code with caching
+        const readCode = (code: string | undefined) => ({
+          hasCode: Boolean(code && code !== '0x'),
+          isEIP7702Delegated: Boolean(
+            code && code.toLowerCase().startsWith('0xef01')
+          )
+        })
+
         const getCode = async () => {
-          // Check cache first
-          console.log('CHECKING CODE CACHE')
-          if (
-            cacheEntry &&
-            cacheEntry?.code &&
-            now - cacheEntry?.code.timestamp < CACHE_DURATION_MS
-          ) {
-            console.log('CODE CACHE HIT')
-            const code = cacheEntry!.code.value
-            const hasCode = Boolean(code && code !== '0x')
-            const isEIP7702Delegated = Boolean(
-              code && code.toLowerCase().startsWith('0xef01')
-            )
-            return { hasCode, isEIP7702Delegated }
+          if (isFresh(cacheEntry.code)) {
+            return readCode(cacheEntry.code.value)
           }
-
-          // Fetch from RPC
-          console.log('FETCHING CODE FROM RPC')
-          const client = getClient()
-          const chain = client.chains.find((chain) => chain.id === chainId)
-          const rpcUrl = chain?.httpRpcUrl
-
-          if (!chain) {
+          const client = getPublicClient()
+          if (!client) {
             throw new Error(`Chain ${chainId} not found in relay client`)
           }
-
-          const viemClient = createPublicClient({
-            chain: chain?.viemChain,
-            transport: rpcUrl ? http(rpcUrl) : http()
-          })
-
-          try {
-            const _code = await viemClient.getCode({ address })
-
-            // Cache the result
-            cacheEntry!.code = { value: _code, timestamp: now }
-
-            const hasCode = Boolean(_code && _code !== '0x')
-            const isEIP7702Delegated = Boolean(
-              _code && _code.toLowerCase().startsWith('0xef01')
-            )
-            return { hasCode, isEIP7702Delegated }
-          } catch (getCodeError) {
-            throw getCodeError
-          }
+          const code = await client.getCode({ address })
+          cacheEntry.code = { value: code, timestamp: now }
+          return readCode(code)
         }
 
-        // Get balance with caching
         const getNativeBalance = async () => {
-          // Check cache first
-          console.log('CHECKING BALANCE CACHE')
-          if (
-            cacheEntry &&
-            cacheEntry?.balance &&
-            now - cacheEntry?.balance.timestamp < CACHE_DURATION_MS
-          ) {
-            console.log('BALANCE CACHE HIT')
-            return cacheEntry?.balance.value
+          if (isFresh(cacheEntry.balance)) {
+            return cacheEntry.balance.value
           }
-
-          // Fetch from RPC
-          console.log('FETCHING BALANCE FROM RPC')
-          const client = getClient()
-          const chain = client.chains.find((chain) => chain.id === chainId)
-          const rpcUrl = chain?.httpRpcUrl
-
-          if (!chain) {
+          const client = getPublicClient()
+          if (!client) {
             return BigInt(0)
           }
-
-          const viemClient = createPublicClient({
-            chain: chain?.viemChain,
-            transport: rpcUrl ? http(rpcUrl) : http()
-          })
-
           try {
-            console.log('FETCHING BALANCE FROM RPC')
-            const balance = await viemClient.getBalance({ address })
-            console.log('BALANCE FETCHED FROM RPC')
-            // Cache the result
-            cacheEntry!.balance = { value: balance, timestamp: now }
+            const balance = await client.getBalance({ address })
+            cacheEntry.balance = { value: balance, timestamp: now }
             return balance
           } catch (error) {
             return BigInt(0)
           }
         }
 
-        // Get transaction count with caching
         const getTransactionCount = async () => {
-          // Check cache first
-          console.log('CHECKING TRANSACTION COUNT CACHE')
-          if (
-            cacheEntry &&
-            cacheEntry?.txCount &&
-            now - cacheEntry?.txCount.timestamp < CACHE_DURATION_MS
-          ) {
-            console.log('TRANSACTION COUNT CACHE HIT')
-            return cacheEntry?.txCount.value
+          if (isFresh(cacheEntry.txCount)) {
+            return cacheEntry.txCount.value
           }
-
-          // Fetch from RPC
-          console.log('FETCHING TRANSACTION COUNT FROM RPC')
-          const client = getClient()
-          const chain = client.chains.find((chain) => chain.id === chainId)
-          const rpcUrl = chain?.httpRpcUrl
-
-          if (!chain) {
+          const client = getPublicClient()
+          if (!client) {
             return 0
           }
-
-          const viemClient = createPublicClient({
-            chain: chain?.viemChain,
-            transport: rpcUrl ? http(rpcUrl) : http()
-          })
-
           try {
-            const txCount = await viemClient.getTransactionCount({ address })
-            // Cache the result
-            cacheEntry!.txCount = { value: txCount, timestamp: now }
+            const txCount = await client.getTransactionCount({ address })
+            cacheEntry.txCount = { value: txCount, timestamp: now }
             return txCount
           } catch (error) {
             return 0
