@@ -6,14 +6,12 @@ import {
 } from '../constants/walletCompatibility.js'
 import type { LinkedWallet } from '../types/index.js'
 import { isAddress } from 'viem'
-import useIsAGW from './useIsAGW.js'
 import useCexAddresses from './useCexAddresses.js'
 
 export default (
   chainId?: number,
   address?: string,
-  wallets?: LinkedWallet[],
-  onAnalyticEvent?: (event: string, data: Record<string, any>) => void
+  wallets?: LinkedWallet[]
 ) => {
   const normalizedAddress =
     address && isAddress(address) ? address.toLowerCase() : address
@@ -23,7 +21,6 @@ export default (
         ? wallet.address.toLowerCase()
         : wallet.address) === normalizedAddress
   )
-  const isRecipientAGW = useIsAGW(address, !linkedWallet, onAnalyticEvent)
   const { data: cexAddresses } = useCexAddresses()
   const isRecipientCEX = cexAddresses?.addresses.includes(
     normalizedAddress ?? ''
@@ -35,17 +32,12 @@ export default (
     }
 
     // Hyperliquid operates as a CEX, so wallet compatibility checks are skipped.
-    // AGW recipients are still incompatible with Hyperliquid deposits.
     if (chainId === 1337) {
-      return !isRecipientAGW
+      return true
     }
 
     if (!linkedWallet) {
-      if (isRecipientCEX) {
-        return false
-      }
-
-      return isRecipientAGW ? chainId === 2741 : true
+      return !isRecipientCEX
     }
     const normalizedWalletName =
       NormalizedWalletName[linkedWallet.connector] ?? linkedWallet.connector
@@ -61,5 +53,5 @@ export default (
     }
 
     return true
-  }, [chainId, address, linkedWallet, isRecipientAGW, isRecipientCEX])
+  }, [chainId, address, linkedWallet, isRecipientCEX])
 }
