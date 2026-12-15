@@ -32,6 +32,9 @@ const ErrorWell: React.FC<Props> = ({ error, hasTxHashes, fromChain }) => {
     if (error?.name === 'AtlasRateLimitError') {
       return error.message
     }
+    if (error?.message?.includes('has not been authorized by the user')) {
+      return 'Your wallet has not connected this site to the selected account. Disconnect and reconnect your wallet, then try again.'
+    }
     if (
       !hasTxHashes ||
       error?.message?.includes('Deposit transaction with hash')
