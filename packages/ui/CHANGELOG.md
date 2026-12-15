@@ -1,5 +1,23 @@
 # @reservoir0x/relay-kit-ui
 
+## 13.2.1
+
+### Patch Changes
+
+- Updated dependencies [f13bf0a]
+  - @relayprotocol/relay-sdk@9.3.0
+  - @relayprotocol/relay-kit-hooks@7.1.8
+
+## 13.2.0
+
+### Minor Changes
+
+- 4c55f83: Offer Zero / Atlas (`atlasvm`) as an origin when `'atlasvm'` is in `supportedWalletVMs`. Pass a wallet from `adaptAtlasWallet` (`@relayprotocol/relay-atlas-wallet-adapter`) as `wallet` while Atlas is the origin. Without `'atlasvm'`, Atlas stays destination-only. When the origin wallet's Atlas account is pending (funded, but the Atlas Terms of Use not yet accepted), the swap button becomes "Open Atlas account" and calls the new `onOpenAtlasAccount` prop, so the integrator can show the terms and have the wallet sign Enable Trading.
+
+### Patch Changes
+
+- 4c55f83: Resend an Atlas transfer that Atlas rate limits, and show a clear message when it stays limited
+
 ## 13.1.3
 
 ### Patch Changes

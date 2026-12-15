@@ -24,6 +24,7 @@ import { useInternalRelayChains } from './useInternalRelayChains.js'
 import useGasTopUpRequired from './useGasTopUpRequired.js'
 import useHyperliquidBalance from './useHyperliquidBalance.js'
 import useHyperliquidAccountMode from './useHyperliquidAccountMode.js'
+import useAtlasWalletState from './useAtlasWalletState.js'
 import useExplicitDeposit from './useExplicitDeposit.js'
 import useTransactionCount from './useTransactionCount.js'
 import useTronBalance from './useTronBalance.js'
@@ -59,6 +60,7 @@ export {
   useGasTopUpRequired,
   useHyperliquidBalance,
   useHyperliquidAccountMode,
+  useAtlasWalletState,
   useExplicitDeposit,
   useTransactionCount,
   useTronBalance,

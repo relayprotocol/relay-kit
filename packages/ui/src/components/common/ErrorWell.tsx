@@ -29,6 +29,9 @@ const ErrorWell: React.FC<Props> = ({ error, hasTxHashes, fromChain }) => {
       const chainName = fromChain?.displayName ?? 'this chain'
       return `Your wallet does not support ${chainName}. Add ${chainName} to your wallet manually or connect a different wallet, then try again.`
     }
+    if (error?.name === 'AtlasRateLimitError') {
+      return error.message
+    }
     if (
       !hasTxHashes ||
       error?.message?.includes('Deposit transaction with hash')
