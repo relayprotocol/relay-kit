@@ -1,5 +1,12 @@
 # @reservoir0x/relay-ethers-wallet-adapter
 
+## 33.0.18
+
+### Patch Changes
+
+- Updated dependencies [27a9756]
+  - @relayprotocol/relay-sdk@9.3.1
+
 ## 33.0.17
 
 ### Patch Changes
