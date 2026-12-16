@@ -162,7 +162,14 @@ describe('SwapWidgetRenderer wallet rejections', () => {
       'Trust Wallet disapproving',
       walletError('User disapproved requested methods')
     ],
-    ['Jupiter rejecting', { reason: 'REJECTED' }]
+    ['Jupiter rejecting', { reason: 'REJECTED' }],
+    ["OKX's Solana wallet cancelling", 'Transaction canceled'],
+    [
+      'Bitget cancelling in Indonesian inside an internal RPC error',
+      new InternalRpcError(new Error('Anda membatalkan.'))
+    ],
+    ['OKX cancelling in Chinese', walletError('交易已取消')],
+    ['OKX cancelling in Russian', walletError('Транзакция отменена')]
   ])('reports %s as a rejection, not a deposit error', async (_, error) => {
     executeError = error
 
@@ -189,6 +196,14 @@ describe('SwapWidgetRenderer wallet rejections', () => {
       walletError(
         'cannot estimate gas; transaction may fail (transaction={"gasLimit":{"_k":{"onRejected":null}}}, code=UNPREDICTABLE_GAS_LIMIT)'
       )
+    ],
+    [
+      "Bitget's Solana wallet failing with code 5001 and no message",
+      { code: 5001, message: '' }
+    ],
+    [
+      'a sent deposit that the wallet replaced with a cancellation',
+      new Error('Transaction cancelled')
     ],
     [
       'a dropped wallet session',
