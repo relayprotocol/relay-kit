@@ -181,6 +181,12 @@ describe('SwapWidgetRenderer wallet rejections', () => {
       new InternalRpcError(new Error('Request is being rate limited.'))
     ],
     [
+      'a gas estimation failure whose transaction mentions onRejected',
+      walletError(
+        'cannot estimate gas; transaction may fail (transaction={"gasLimit":{"_k":{"onRejected":null}}}, code=UNPREDICTABLE_GAS_LIMIT)'
+      )
+    ],
+    [
       'a dropped wallet session',
       new UnknownRpcError(new Error('User disconnected.'))
     ]
