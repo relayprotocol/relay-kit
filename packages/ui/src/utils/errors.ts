@@ -16,6 +16,40 @@ export const errorToJSON = (error: any) => {
   }
 }
 
+const USER_REJECTION_CODES = [4001, 'ACTION_REJECTED']
+const USER_REJECTION_MESSAGE =
+  /\breject|user denied|denied (transaction|request)|approval denied|declined by (the )?user|transaction declined|disapproved|cancel+ed by (the )?user|user cancel+ed|plugin closed/i
+
+/**
+ * True when the wallet reports that the user declined or dismissed its prompt.
+ * Wallets nest the original error under `cause` (viem) or `error` (Solana
+ * wallet adapters), and some only say it in words, so this checks codes and
+ * messages through the chain.
+ */
+export const isUserRejection = (error: any, depth = 0): boolean => {
+  if (!error || depth > 5) {
+    return false
+  }
+  if (typeof error === 'string') {
+    return USER_REJECTION_MESSAGE.test(error)
+  }
+  if (
+    USER_REJECTION_CODES.includes(error.code) ||
+    error.name === 'UserRejectedRequestError' ||
+    error.reason === 'REJECTED' ||
+    [error.message, error.shortMessage, error.details].some(
+      (message) =>
+        typeof message === 'string' && USER_REJECTION_MESSAGE.test(message)
+    )
+  ) {
+    return true
+  }
+  return (
+    isUserRejection(error.cause, depth + 1) ||
+    isUserRejection(error.error, depth + 1)
+  )
+}
+
 export const JSONToError = <T>(json?: T): Error | T | undefined => {
   if (!json || typeof json !== 'string') {
     return json

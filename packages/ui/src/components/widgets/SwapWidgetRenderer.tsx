@@ -69,7 +69,7 @@ import {
   isDeadAddress,
   normalizeSteps
 } from '@relayprotocol/relay-sdk'
-import { errorToJSON } from '../../utils/errors.js'
+import { errorToJSON, isUserRejection } from '../../utils/errors.js'
 import { useSwapButtonCta } from '../../hooks/widget/useSwapButtonCta.js'
 import useAtlasWalletState from '../../hooks/useAtlasWalletState.js'
 import { sha256 } from '../../utils/hashing.js'
@@ -978,21 +978,7 @@ const SwapWidgetRenderer: FC<SwapWidgetRendererProps> = ({
           ? new Error(error?.response?.data?.message)
           : error
       )
-      if (
-        error &&
-        ((typeof error.message === 'string' &&
-          error.message.toLowerCase().includes('reject')) ||
-          (typeof error === 'string' &&
-            error.toLowerCase().includes('reject')) ||
-          (typeof error === 'string' && error.includes('Approval Denied')) ||
-          (typeof error === 'string' && error.includes('denied transaction')) ||
-          (typeof error.message === 'string' &&
-            error.message.includes('Approval Denied')) ||
-          (typeof error.message === 'string' &&
-            error.message.includes('Plugin Closed')) ||
-          (typeof error.message === 'string' &&
-            error.message.includes('denied transaction')))
-      ) {
+      if (isUserRejection(error)) {
         // Close the transaction modal if the user rejects the tx
         setTransactionModalOpen(false)
         onAnalyticEvent?.(EventNames.USER_REJECTED_WALLET, {
