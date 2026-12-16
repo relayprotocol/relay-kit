@@ -1,5 +1,12 @@
 # @relayprotocol/relay-tron-wallet-adapter
 
+## 10.0.18
+
+### Patch Changes
+
+- Updated dependencies [27a9756]
+  - @relayprotocol/relay-sdk@9.3.1
+
 ## 10.0.17
 
 ### Patch Changes
