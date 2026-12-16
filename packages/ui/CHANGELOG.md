@@ -1,5 +1,27 @@
 # @reservoir0x/relay-kit-ui
 
+## 13.3.0
+
+### Minor Changes
+
+- a235105: `SwapWidget` now shows a region-restricted state for tokens a user can't trade where they are. The swap button is disabled and reads "<symbol> unavailable in your region", and a notice shows the reason with an optional "Learn more" link.
+  
+  The state appears in two ways:
+  
+  - **Quote error (no setup in the widget):** when your backend rejects a quote with `errorCode: "REGION_RESTRICTED"`, the widget shows the response's `message`. Add `currency: { chainId, address }` to the error body to name the restricted token; without it the button reads "Unavailable in your region".
+  - **`getTokenRegionRestriction` prop (optional hint):** to warn as soon as a token is picked, pass a function. The widget calls it with each selected token and skips quoting when it returns a `TokenRestriction` (`{ message, learnMoreUrl? }`). Tokens picked in the token selector carry an `rwa` tag (`{ assetType, issuer }`) when they're real-world assets; set `rwa` yourself on tokens you pass in, such as defaults. The hint only changes the UI, so keep enforcing the restriction in your backend.
+  
+  Without either, nothing changes. `Token` gains an optional `rwa` field, and `CurrencyRwa`, `TokenRestriction` and `GetTokenRegionRestriction` are exported as types.
+
+### Patch Changes
+
+- 98ce197: The swap widget now reports more wallet rejections as `USER_REJECTED_WALLET` instead of `DEPOSIT_ERROR` or `APPROVAL_ERROR`, and closes the transaction modal for them. It now checks the EIP-1193 code 4001 and errors nested under `cause` or `error`, and recognizes wordings such as OKX's "User denied request signature" and bare "Transaction canceled", Rainbow's "Operation cancelled by the user", Trust Wallet's "User disapproved requested methods", TronLink's "Confirmation declined by user", and cancel messages in other languages such as "Anda membatalkan", "交易已取消" and "Транзакция отменена". A wallet that hasn't authorized the site (4100) and Bitget's Solana code 5001, which it sends for every failure, are still reported as errors.
+- a235105: Links in the dark theme now lighten on hover instead of turning darker and harder to read. Themes that set `anchor.hover.color` are unaffected.
+- 5ae3034: Remove the Abstract Global Wallet (AGW) recipient check ahead of the Abstract shutdown on December 15, 2026. The swap widget no longer reads the AGW registry on Abstract to restrict AGW recipients to Abstract, `onAnalyticEvent` no longer emits `AGW_CHECK_ERROR`, and the `abstract` wallet connector is no longer limited to chain 2741.
+- Updated dependencies [27a9756]
+  - @relayprotocol/relay-sdk@9.3.1
+  - @relayprotocol/relay-kit-hooks@7.1.9
+
 ## 13.2.1
 
 ### Patch Changes
