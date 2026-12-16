@@ -153,6 +153,10 @@ describe('SwapWidgetRenderer wallet rejections', () => {
         error: { code: 4001, message: 'User rejected the request.' }
       })
     ],
+    [
+      'Solflare rejecting with a description',
+      { code: '-1', description: 'User rejected' }
+    ],
     ['TronLink declining', 'Confirmation declined by user'],
     [
       'Trust Wallet disapproving',

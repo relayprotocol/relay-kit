@@ -37,7 +37,7 @@ export const isUserRejection = (error: any, depth = 0): boolean => {
     USER_REJECTION_CODES.includes(error.code) ||
     error.name === 'UserRejectedRequestError' ||
     error.reason === 'REJECTED' ||
-    [error.message, error.shortMessage, error.details].some(
+    [error.message, error.shortMessage, error.details, error.description].some(
       (message) =>
         typeof message === 'string' && USER_REJECTION_MESSAGE.test(message)
     )
