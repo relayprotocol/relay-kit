@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import {
   createWalletClient,
   custom,
@@ -295,5 +295,128 @@ describe('adaptViemWallet handleConfirmTransactionStep', () => {
     const callCount = rpc.request.mock.calls.length
     await new Promise((resolve) => setTimeout(resolve, 100))
     expect(rpc.request.mock.calls.length).toBe(callCount)
+  })
+})
+
+describe('adaptViemWallet isEOA', () => {
+  const rpcCalls: string[] = []
+  let rpcResults: Record<string, string | Error>
+
+  const eoaWallet = (address: string) =>
+    buildWallet({
+      account: { address },
+      getCapabilities: vi.fn().mockResolvedValue({})
+    })
+
+  beforeEach(() => {
+    rpcCalls.length = 0
+    rpcResults = {
+      eth_getCode: '0x',
+      eth_getBalance: '0xde0b6b3a7640000',
+      eth_getTransactionCount: '0x5'
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_url: string, init: { body: string }) => {
+        const { id, method } = JSON.parse(init.body)
+        rpcCalls.push(method)
+        const result = rpcResults[method]
+        const body =
+          result instanceof Error
+            ? { jsonrpc: '2.0', id, error: { code: -32000, message: 'nope' } }
+            : { jsonrpc: '2.0', id, result }
+        return new Response(JSON.stringify(body), {
+          headers: { 'Content-Type': 'application/json' }
+        })
+      })
+    )
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('detects an EOA and reuses the RPC results for two minutes', async () => {
+    const start = 1_700_000_000_000
+    const now = vi.spyOn(Date, 'now').mockReturnValue(start)
+    const adapted = adaptViemWallet(
+      eoaWallet('0x00000000000000000000000000000000000000a1')
+    )
+
+    await expect(adapted.isEOA!(INK_CHAIN_ID)).resolves.toEqual({
+      isEOA: true,
+      isEIP7702Delegated: false
+    })
+    expect([...rpcCalls].sort()).toEqual([
+      'eth_getBalance',
+      'eth_getCode',
+      'eth_getTransactionCount'
+    ])
+
+    now.mockReturnValue(start + 2 * 60 * 1000 - 1)
+    await expect(adapted.isEOA!(INK_CHAIN_ID)).resolves.toEqual({
+      isEOA: true,
+      isEIP7702Delegated: false
+    })
+    expect(rpcCalls).toHaveLength(3)
+
+    now.mockReturnValue(start + 2 * 60 * 1000)
+    await adapted.isEOA!(INK_CHAIN_ID)
+    expect(rpcCalls).toHaveLength(6)
+  })
+
+  it('reports EIP-7702 delegated code as delegated and not an EOA', async () => {
+    rpcResults.eth_getCode = `0xef0100${'ab'.repeat(20)}`
+    const adapted = adaptViemWallet(
+      eoaWallet('0x00000000000000000000000000000000000000a2')
+    )
+
+    await expect(adapted.isEOA!(INK_CHAIN_ID)).resolves.toEqual({
+      isEOA: false,
+      isEIP7702Delegated: true
+    })
+  })
+
+  it('falls back per lookup when an RPC call fails and retries it next time', async () => {
+    rpcResults.eth_getCode = new Error('code')
+    const adapted = adaptViemWallet(
+      eoaWallet('0x00000000000000000000000000000000000000a3')
+    )
+
+    await expect(adapted.isEOA!(INK_CHAIN_ID)).resolves.toEqual({
+      isEOA: true,
+      isEIP7702Delegated: false
+    })
+
+    rpcCalls.length = 0
+    rpcResults.eth_getCode = `0xef0100${'ab'.repeat(20)}`
+    await expect(adapted.isEOA!(INK_CHAIN_ID)).resolves.toEqual({
+      isEOA: false,
+      isEIP7702Delegated: true
+    })
+    expect(rpcCalls).toEqual(['eth_getCode'])
+
+    const freshWallet = adaptViemWallet(
+      eoaWallet('0x00000000000000000000000000000000000000a4')
+    )
+    rpcResults.eth_getCode = '0x'
+    rpcResults.eth_getBalance = new Error('balance')
+    await expect(freshWallet.isEOA!(INK_CHAIN_ID)).resolves.toEqual({
+      isEOA: false,
+      isEIP7702Delegated: false
+    })
+  })
+
+  it('is not an EOA on a chain the client does not know, without calling an RPC', async () => {
+    const adapted = adaptViemWallet(
+      eoaWallet('0x00000000000000000000000000000000000000a5')
+    )
+
+    await expect(adapted.isEOA!(1)).resolves.toEqual({
+      isEOA: false,
+      isEIP7702Delegated: false
+    })
+    expect(rpcCalls).toEqual([])
   })
 })
