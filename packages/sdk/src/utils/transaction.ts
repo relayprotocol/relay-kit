@@ -28,6 +28,8 @@ import {
   type TenderlyErrorInfo
 } from '../utils/getTenderlyDetails.js'
 
+type StepTxHashes = NonNullable<Execute['steps'][0]['items']>[0]['txHashes']
+
 /**
  * Safe txhash.wait which handles replacements when users speed up the transaction
  * @param url an URL object
@@ -38,9 +40,7 @@ export async function sendTransactionSafely(
   items: TransactionStepItem | TransactionStepItem[],
   step: Execute['steps'][0],
   wallet: AdaptedWallet,
-  setTxHashes: (
-    tx: NonNullable<Execute['steps'][0]['items']>[0]['txHashes']
-  ) => void,
+  setTxHashes: (tx: StepTxHashes) => void,
   setInternalTxHashes: (
     tx: NonNullable<Execute['steps'][0]['items']>[0]['internalTxHashes']
   ) => void,
@@ -125,30 +125,33 @@ export async function sendTransactionSafely(
     ? items.find((item) => item.check)?.check
     : items.check
 
-  // Post transaction to solver
-  postTransactionToSolver({
-    txHash,
-    chainId,
-    step,
-    request,
-    headers,
-    source: client.source
-  })
-
-  if (
-    txHash &&
-    !isBatchTransaction &&
-    !Array.isArray(items) &&
-    chainId === details?.currencyOut?.currency?.chainId
-  ) {
-    postSameChainTransactionToSolver({
-      calldata: JSON.stringify({ ...items.data, txHash }),
+  const notifySolver = (
+    hash: string,
+    sameChainHashKey: 'txHash' | 'replacementTxHash'
+  ) => {
+    postTransactionToSolver({
+      txHash: hash,
       chainId,
       step,
       request,
       headers,
       source: client.source
     })
+
+    if (
+      !isBatchTransaction &&
+      !Array.isArray(items) &&
+      chainId === details?.currencyOut?.currency?.chainId
+    ) {
+      postSameChainTransactionToSolver({
+        calldata: JSON.stringify({ ...items.data, [sameChainHashKey]: hash }),
+        chainId,
+        step,
+        request,
+        headers,
+        source: client.source
+      })
+    }
   }
 
   if (!txHash) {
@@ -156,6 +159,8 @@ export async function sendTransactionSafely(
       'Transaction hash not returned from handleSendTransactionStep method'
     )
   }
+
+  notifySolver(txHash, 'txHash')
 
   setTxHashes([
     { txHash: txHash, chainId: chainId, isBatchTx: isBatchTransaction }
@@ -174,93 +179,67 @@ export async function sendTransactionSafely(
 
     setCheckStatus?.(res.data?.status)
 
-    if (res.status === 200 && res.data && res.data.status === 'failure') {
-      throw Error('Transaction failed')
-    }
-    if (res.status === 200 && res.data && res.data.status === 'fallback') {
-      throw Error('Transaction failed: Refunded')
-    }
-    if (res.status === 200 && res.data && res.data.status === 'refund') {
-      throw Error('Transaction failed: Refunded')
-    }
-    if (res.status === 200 && res.data && res.data.status === 'pending') {
-      // Extract origin txHashes if provided
-      if (res.data.inTxHashes && res.data.inTxHashes.length > 0) {
-        const depositTxHashes: NonNullable<
-          Execute['steps'][0]['items']
-        >[0]['txHashes'] = res.data.inTxHashes.map((hash: Address) => ({
-          txHash: hash,
-          chainId: res.data.originChainId ?? chainId,
-          isBatchTx: isBatchTransaction
-        }))
-        setInternalTxHashes(depositTxHashes)
-      }
+    if (res.status !== 200 || !res.data) {
       return false
     }
-    if (res.status === 200 && res.data && res.data.status === 'submitted') {
-      // Extract destination txHashes if provided
-      if (res.data.txHashes && res.data.txHashes.length > 0) {
-        const fillTxHashes: NonNullable<
-          Execute['steps'][0]['items']
-        >[0]['txHashes'] = res.data.txHashes.map((hash: Address) => ({
-          txHash: hash,
-          chainId: res.data.destinationChainId ?? crossChainIntentChainId
-        }))
-        setTxHashes(fillTxHashes)
-      }
+    const data = res.data
+    const toDepositTxHashes = (): StepTxHashes =>
+      data.inTxHashes.map((hash: Address) => ({
+        txHash: hash,
+        chainId: data.originChainId ?? chainId,
+        isBatchTx: isBatchTransaction
+      }))
+    const toFillTxHashes = (): StepTxHashes =>
+      data.txHashes.map((hash: Address) => ({
+        txHash: hash,
+        chainId: data.destinationChainId ?? crossChainIntentChainId
+      }))
+    const hasHashes = (hashes?: Address[]) =>
+      Boolean(hashes && hashes.length > 0)
 
-      // Extract origin txHashes if provided
-      if (res.data.inTxHashes && res.data.inTxHashes.length > 0) {
-        const depositTxHashes: NonNullable<
-          Execute['steps'][0]['items']
-        >[0]['txHashes'] = res.data.inTxHashes.map((hash: Address) => ({
-          txHash: hash,
-          chainId: res.data.originChainId ?? chainId,
-          isBatchTx: isBatchTransaction
-        }))
-        setInternalTxHashes(depositTxHashes)
-      }
+    switch (data.status) {
+      case 'failure':
+        throw Error('Transaction failed')
+      case 'fallback':
+      case 'refund':
+        throw Error('Transaction failed: Refunded')
+      case 'pending':
+        if (hasHashes(data.inTxHashes)) {
+          setInternalTxHashes(toDepositTxHashes())
+        }
+        return false
+      case 'submitted': {
+        if (hasHashes(data.txHashes)) {
+          setTxHashes(toFillTxHashes())
+        }
+        if (hasHashes(data.inTxHashes)) {
+          setInternalTxHashes(toDepositTxHashes())
+        }
 
-      // For Bitcoin destinations, stop polling at 'submitted' since Bitcoin confirmations take 10+ minutes
-      // For other chains, continue polling until 'success'
-      const isBitcoinDestination =
-        details?.currencyOut?.currency?.chainId === 8253038
-      return isBitcoinDestination
+        // For Bitcoin destinations, stop polling at 'submitted' since Bitcoin confirmations take 10+ minutes
+        // For other chains, continue polling until 'success'
+        const isBitcoinDestination =
+          details?.currencyOut?.currency?.chainId === 8253038
+        return isBitcoinDestination
+      }
+      case 'success':
+        if (txHash) {
+          setInternalTxHashes([
+            { txHash: txHash, chainId: chainId, isBatchTx: isBatchTransaction }
+          ])
+        } else if (data.inTxHashes) {
+          setInternalTxHashes(toDepositTxHashes())
+        }
+        if (hasHashes(data.txHashes)) {
+          setTxHashes(toFillTxHashes())
+        }
+
+        setCheckStatus?.('success')
+
+        return true
+      default:
+        return false
     }
-    if (res.status === 200 && res.data && res.data.status === 'success') {
-      if (txHash) {
-        setInternalTxHashes([
-          { txHash: txHash, chainId: chainId, isBatchTx: isBatchTransaction }
-        ])
-      } else if (res?.data?.inTxHashes) {
-        const depositTxHashes: NonNullable<
-          Execute['steps'][0]['items']
-        >[0]['txHashes'] = res.data?.inTxHashes?.map((hash: Address) => {
-          return {
-            txHash: hash,
-            chainId: res?.data?.originChainId ?? chainId,
-            isBatchTx: isBatchTransaction
-          }
-        })
-        setInternalTxHashes(depositTxHashes)
-      }
-      if (res.data?.txHashes && res.data.txHashes.length > 0) {
-        const fillTxHashes: NonNullable<
-          Execute['steps'][0]['items']
-        >[0]['txHashes'] = res.data.txHashes.map((hash: Address) => {
-          return {
-            txHash: hash,
-            chainId: res?.data?.destinationChainId ?? crossChainIntentChainId
-          }
-        })
-        setTxHashes(fillTxHashes)
-      }
-
-      setCheckStatus?.('success')
-
-      return true
-    }
-    return false
   }
 
   const fetchStatus = (endpoint: string) => {
@@ -468,29 +447,7 @@ export async function sendTransactionSafely(
               ['Transaction replaced', replacementTxHash],
               LogLevel.Verbose
             )
-            postTransactionToSolver({
-              txHash: replacementTxHash,
-              chainId,
-              step,
-              request,
-              headers,
-              source: client.source
-            })
-
-            if (
-              !isBatchTransaction &&
-              !Array.isArray(items) &&
-              chainId === details?.currencyOut?.currency?.chainId
-            ) {
-              postSameChainTransactionToSolver({
-                calldata: JSON.stringify({ ...items.data, replacementTxHash }),
-                chainId,
-                step,
-                request,
-                headers,
-                source: client.source
-              })
-            }
+            notifySolver(replacementTxHash, 'replacementTxHash')
           },
           () => {
             if (signal.aborted) {
@@ -663,48 +620,21 @@ const postSameChainTransactionToSolver = async ({
   source?: string
 }) => {
   if (calldata && step.requestId && chainId) {
-    getClient()?.log(
-      ['Posting same chain transaction to notify the solver'],
-      LogLevel.Verbose
-    )
-    try {
-      const triggerData: paths['/transactions/single']['post']['requestBody']['content']['application/json'] & {
-        referrer?: string
-      } = {
-        tx: calldata,
-        chainId: chainId.toString(),
-        requestId: step.requestId,
-        referrer: source
-      }
-
-      axios
-        .request({
-          url: `${request.baseURL}/transactions/single`,
-          method: 'POST',
-          headers: {
-            ...getApiKeyHeader(getClient(), request.baseURL),
-            ...headers
-          },
-          data: triggerData
-        })
-        .then(() => {
-          getClient()?.log(
-            ['Same chain transaction notified to the solver'],
-            LogLevel.Verbose
-          )
-        })
-        .catch((e) => {
-          getClient()?.log(
-            ['Failed to post same chain transaction to solver', e],
-            LogLevel.Warn
-          )
-        })
-    } catch (e) {
-      getClient()?.log(
-        ['Failed to post same chain transaction to solver', e],
-        LogLevel.Warn
-      )
+    const triggerData: paths['/transactions/single']['post']['requestBody']['content']['application/json'] & {
+      referrer?: string
+    } = {
+      tx: calldata,
+      chainId: chainId.toString(),
+      requestId: step.requestId,
+      referrer: source
     }
+    postToSolver({
+      path: '/transactions/single',
+      data: triggerData,
+      label: 'Same chain transaction',
+      request,
+      headers
+    })
   }
 }
 
@@ -724,46 +654,64 @@ const postTransactionToSolver = async ({
   source?: string
 }) => {
   if (step.id === 'deposit' && txHash) {
-    getClient()?.log(
-      ['Posting transaction to notify the solver'],
-      LogLevel.Verbose
-    )
-    try {
-      const triggerData: NonNullable<
-        paths['/transactions/index']['post']['requestBody']
-      >['content']['application/json'] & { referrer?: string } = {
-        txHash,
-        chainId: chainId.toString(),
-        referrer: source
-      }
-
-      axios
-        .request({
-          url: `${request.baseURL}/transactions/index`,
-          method: 'POST',
-          headers: {
-            ...getApiKeyHeader(getClient(), request.baseURL),
-            ...headers
-          },
-          data: triggerData
-        })
-        .then(() => {
-          getClient()?.log(
-            ['Transaction notified to the solver'],
-            LogLevel.Verbose
-          )
-        })
-        .catch((e) => {
-          getClient()?.log(
-            ['Failed to post transaction to solver', e],
-            LogLevel.Warn
-          )
-        })
-    } catch (e) {
-      getClient()?.log(
-        ['Failed to post transaction to solver', e],
-        LogLevel.Warn
-      )
+    const triggerData: NonNullable<
+      paths['/transactions/index']['post']['requestBody']
+    >['content']['application/json'] & { referrer?: string } = {
+      txHash,
+      chainId: chainId.toString(),
+      referrer: source
     }
+    postToSolver({
+      path: '/transactions/index',
+      data: triggerData,
+      label: 'Transaction',
+      request,
+      headers
+    })
+  }
+}
+
+const postToSolver = ({
+  path,
+  data,
+  label,
+  request,
+  headers
+}: {
+  path: '/transactions/single' | '/transactions/index'
+  data: object
+  label: 'Same chain transaction' | 'Transaction'
+  request: AxiosRequestConfig
+  headers?: AxiosRequestHeaders
+}) => {
+  getClient()?.log(
+    [`Posting ${label.toLowerCase()} to notify the solver`],
+    LogLevel.Verbose
+  )
+  try {
+    axios
+      .request({
+        url: `${request.baseURL}${path}`,
+        method: 'POST',
+        headers: {
+          ...getApiKeyHeader(getClient(), request.baseURL),
+          ...headers
+        },
+        data
+      })
+      .then(() => {
+        getClient()?.log([`${label} notified to the solver`], LogLevel.Verbose)
+      })
+      .catch((e) => {
+        getClient()?.log(
+          [`Failed to post ${label.toLowerCase()} to solver`, e],
+          LogLevel.Warn
+        )
+      })
+  } catch (e) {
+    getClient()?.log(
+      [`Failed to post ${label.toLowerCase()} to solver`, e],
+      LogLevel.Warn
+    )
   }
 }
