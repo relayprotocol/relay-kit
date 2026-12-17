@@ -1,5 +1,13 @@
 # @reservoir0x/relay-sdk
 
+## 9.3.2
+
+### Patch Changes
+
+- 11c03bf: `isEOA` on wallets from `adaptViemWallet` no longer prints cache and RPC debug messages such as `FETCHING BALANCE FROM RPC` to the console on every EOA check. Its result, its two-minute cache of code, balance and nonce lookups, and its fallbacks when a lookup fails are unchanged.
+- cbed9f2: The `/quote/v3` response types now include `metadata.rwa` (`{ assetType, issuer }`) on every quote currency, including `fees.currency`, `details.currencyIn`, `details.currencyOut` and the route legs. The API sets it when a currency is a tokenized real-world asset and omits it otherwise, matching `/currencies/v2`.
+- 64a57ae: [internal] Share the transaction hash updates, state snapshot and status control type across the SDK's websocket status handlers. Behavior is unchanged.
+
 ## 9.3.1
 
 ### Patch Changes
