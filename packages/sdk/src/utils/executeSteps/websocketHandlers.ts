@@ -7,6 +7,13 @@ import type { RelayClient } from '../../client.js'
 // Grace period before a websocket failure status is treated as terminal
 export const FAILURE_STATUS_GRACE_MS = 2000
 
+interface WebSocketStatusControl {
+  closeWebSocket?: () => void
+  lastKnownStatus?: string
+  websocketFailureTimeoutId?: ReturnType<typeof setTimeout> | null
+  abortReceiptWait?: () => void
+}
+
 interface WebSocketUpdateHandlerParams {
   data: RequestStatusUpdatedPayload
   stepItems: Execute['steps'][0]['items']
@@ -14,12 +21,7 @@ interface WebSocketUpdateHandlerParams {
   setState: (data: SetStateData) => void
   json: Execute
   client: RelayClient
-  statusControl: {
-    closeWebSocket?: () => void
-    lastKnownStatus?: string
-    websocketFailureTimeoutId?: ReturnType<typeof setTimeout> | null
-    abortReceiptWait?: () => void
-  }
+  statusControl: WebSocketStatusControl
   onTerminalError?: (error: Error) => void
   onTerminalSuccess?: () => void
 }
@@ -106,15 +108,12 @@ function handlePendingStatus(
   client: RelayClient
 ): void {
   // Update internalTxHashes if provided
-  if (data.inTxHashes && data.inTxHashes.length > 0) {
-    const internalTxHashes = data.inTxHashes.map((hash: string) => ({
-      txHash: hash,
-      chainId: data.originChainId ?? data.destinationChainId
-    }))
-    updateIncompleteItems(stepItems, (item) => {
-      item.internalTxHashes = internalTxHashes
-    })
-  }
+  setIncompleteItemsTxHashes(
+    stepItems,
+    'internalTxHashes',
+    data.inTxHashes,
+    data.originChainId ?? data.destinationChainId
+  )
 
   // Mark step items as pending
   updateIncompleteItems(stepItems, (item) => {
@@ -124,12 +123,7 @@ function handlePendingStatus(
   })
 
   // Update state with pending status
-  setState({
-    steps: [...json.steps],
-    fees: { ...json?.fees },
-    breakdown: json?.breakdown,
-    details: json?.details
-  })
+  emitState(setState, json)
 
   client.log(
     ['WebSocket: Origin tx confirmed, backend processing', data],
@@ -145,26 +139,20 @@ function handleSubmittedStatus(
   client: RelayClient
 ): void {
   // Update txHashes if provided (partial updates during submitted state)
-  if (data.txHashes && data.txHashes.length > 0) {
-    const txHashes = data.txHashes.map((hash: string) => ({
-      txHash: hash,
-      chainId: data.destinationChainId ?? data.originChainId
-    }))
-    updateIncompleteItems(stepItems, (item) => {
-      item.txHashes = txHashes
-    })
-  }
+  setIncompleteItemsTxHashes(
+    stepItems,
+    'txHashes',
+    data.txHashes,
+    data.destinationChainId ?? data.originChainId
+  )
 
   // Update internalTxHashes if provided
-  if (data.inTxHashes && data.inTxHashes.length > 0) {
-    const internalTxHashes = data.inTxHashes.map((hash: string) => ({
-      txHash: hash,
-      chainId: data.originChainId ?? data.destinationChainId
-    }))
-    updateIncompleteItems(stepItems, (item) => {
-      item.internalTxHashes = internalTxHashes
-    })
-  }
+  setIncompleteItemsTxHashes(
+    stepItems,
+    'internalTxHashes',
+    data.inTxHashes,
+    data.originChainId ?? data.destinationChainId
+  )
 
   // Mark step items as submitted (intermediate state, not complete)
   updateIncompleteItems(stepItems, (item) => {
@@ -174,12 +162,7 @@ function handleSubmittedStatus(
   })
 
   // Update state with submitted status
-  setState({
-    steps: [...json.steps],
-    fees: { ...json?.fees },
-    breakdown: json?.breakdown,
-    details: json?.details
-  })
+  emitState(setState, json)
 
   client.log(
     ['WebSocket: Step submitted to relay, waiting for completion', data],
@@ -196,26 +179,20 @@ function handleSuccessStatus(
   client: RelayClient
 ): void {
   // Update txHashes if provided
-  if (data.txHashes && data.txHashes.length > 0) {
-    const txHashes = data.txHashes.map((hash: string) => ({
-      txHash: hash,
-      chainId: data.destinationChainId ?? chainId
-    }))
-    updateIncompleteItems(stepItems, (item) => {
-      item.txHashes = txHashes
-    })
-  }
+  setIncompleteItemsTxHashes(
+    stepItems,
+    'txHashes',
+    data.txHashes,
+    data.destinationChainId ?? chainId
+  )
 
   // Update internalTxHashes if provided
-  if (data.inTxHashes && data.inTxHashes.length > 0) {
-    const internalTxHashes = data.inTxHashes.map((hash: string) => ({
-      txHash: hash,
-      chainId: data.originChainId ?? chainId
-    }))
-    updateIncompleteItems(stepItems, (item) => {
-      item.internalTxHashes = internalTxHashes
-    })
-  }
+  setIncompleteItemsTxHashes(
+    stepItems,
+    'internalTxHashes',
+    data.inTxHashes,
+    data.originChainId ?? chainId
+  )
 
   // Mark step items as complete
   updateIncompleteItems(stepItems, (item) => {
@@ -225,12 +202,7 @@ function handleSuccessStatus(
   })
 
   // Update state with completed steps
-  setState({
-    steps: [...json.steps],
-    fees: { ...json?.fees },
-    breakdown: json?.breakdown,
-    details: json?.details
-  })
+  emitState(setState, json)
 
   client.log(['WebSocket: Step completed successfully', data], LogLevel.Verbose)
 }
@@ -265,11 +237,7 @@ function handleRefundStatus(
 function handleFailureStatusWithDelay(
   stepItems: Execute['steps'][0]['items'],
   client: RelayClient,
-  statusControl: {
-    closeWebSocket?: () => void
-    lastKnownStatus?: string
-    websocketFailureTimeoutId?: ReturnType<typeof setTimeout> | null
-  },
+  statusControl: WebSocketStatusControl,
   onTerminalError?: (error: Error) => void
 ): void {
   // Clear any existing failure timeout to handle multiple failure statuses
@@ -319,10 +287,34 @@ function updateIncompleteItems(
   })
 }
 
+function setIncompleteItemsTxHashes(
+  stepItems: Execute['steps'][0]['items'],
+  key: 'txHashes' | 'internalTxHashes',
+  hashes: string[] | undefined,
+  chainId: number | undefined
+): void {
+  if (hashes && hashes.length > 0) {
+    const txHashes = hashes.map((hash) => ({ txHash: hash, chainId }))
+    updateIncompleteItems(stepItems, (item) => {
+      item[key] = txHashes
+    })
+  }
+}
+
+function emitState(
+  setState: (data: SetStateData) => void,
+  json: Execute
+): void {
+  setState({
+    steps: [...json.steps],
+    fees: { ...json?.fees },
+    breakdown: json?.breakdown,
+    details: json?.details
+  })
+}
+
 function clearFailureTimeout(
-  statusControl: {
-    websocketFailureTimeoutId?: ReturnType<typeof setTimeout> | null
-  },
+  statusControl: WebSocketStatusControl,
   client: RelayClient,
   reason: string
 ): void {
