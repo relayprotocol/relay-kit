@@ -6970,6 +6970,16 @@ export interface paths {
                                         logoURI?: string;
                                         verified?: boolean;
                                         isNative?: boolean;
+                                        /** @description Present when the token is a tokenized real-world asset. Omitted for other tokens and for tokens that could not be classified. */
+                                        rwa?: {
+                                            /**
+                                             * @description Kind of asset the token represents, or null when unknown.
+                                             * @enum {string|null}
+                                             */
+                                            assetType?: "stock" | "etf" | "pre_ipo" | "commodity" | "treasury" | null;
+                                            /** @description Issuer of the tokenized asset, or null when unknown. */
+                                            issuer?: string | null;
+                                        } | null;
                                     };
                                 };
                             };
@@ -6985,6 +6995,16 @@ export interface paths {
                                         logoURI?: string;
                                         verified?: boolean;
                                         isNative?: boolean;
+                                        /** @description Present when the token is a tokenized real-world asset. Omitted for other tokens and for tokens that could not be classified. */
+                                        rwa?: {
+                                            /**
+                                             * @description Kind of asset the token represents, or null when unknown.
+                                             * @enum {string|null}
+                                             */
+                                            assetType?: "stock" | "etf" | "pre_ipo" | "commodity" | "treasury" | null;
+                                            /** @description Issuer of the tokenized asset, or null when unknown. */
+                                            issuer?: string | null;
+                                        } | null;
                                     };
                                 };
                                 amount?: string;
@@ -7353,6 +7373,16 @@ export interface paths {
                                             logoURI?: string;
                                             verified?: boolean;
                                             isNative?: boolean;
+                                            /** @description Present when the token is a tokenized real-world asset. Omitted for other tokens and for tokens that could not be classified. */
+                                            rwa?: {
+                                                /**
+                                                 * @description Kind of asset the token represents, or null when unknown.
+                                                 * @enum {string|null}
+                                                 */
+                                                assetType?: "stock" | "etf" | "pre_ipo" | "commodity" | "treasury" | null;
+                                                /** @description Issuer of the tokenized asset, or null when unknown. */
+                                                issuer?: string | null;
+                                            } | null;
                                         };
                                     };
                                     amount?: string;
@@ -7372,6 +7402,16 @@ export interface paths {
                                             logoURI?: string;
                                             verified?: boolean;
                                             isNative?: boolean;
+                                            /** @description Present when the token is a tokenized real-world asset. Omitted for other tokens and for tokens that could not be classified. */
+                                            rwa?: {
+                                                /**
+                                                 * @description Kind of asset the token represents, or null when unknown.
+                                                 * @enum {string|null}
+                                                 */
+                                                assetType?: "stock" | "etf" | "pre_ipo" | "commodity" | "treasury" | null;
+                                                /** @description Issuer of the tokenized asset, or null when unknown. */
+                                                issuer?: string | null;
+                                            } | null;
                                         };
                                     };
                                     amount?: string;
@@ -7391,6 +7431,16 @@ export interface paths {
                                             logoURI?: string;
                                             verified?: boolean;
                                             isNative?: boolean;
+                                            /** @description Present when the token is a tokenized real-world asset. Omitted for other tokens and for tokens that could not be classified. */
+                                            rwa?: {
+                                                /**
+                                                 * @description Kind of asset the token represents, or null when unknown.
+                                                 * @enum {string|null}
+                                                 */
+                                                assetType?: "stock" | "etf" | "pre_ipo" | "commodity" | "treasury" | null;
+                                                /** @description Issuer of the tokenized asset, or null when unknown. */
+                                                issuer?: string | null;
+                                            } | null;
                                         };
                                     };
                                     amount?: string;
@@ -7410,6 +7460,16 @@ export interface paths {
                                             logoURI?: string;
                                             verified?: boolean;
                                             isNative?: boolean;
+                                            /** @description Present when the token is a tokenized real-world asset. Omitted for other tokens and for tokens that could not be classified. */
+                                            rwa?: {
+                                                /**
+                                                 * @description Kind of asset the token represents, or null when unknown.
+                                                 * @enum {string|null}
+                                                 */
+                                                assetType?: "stock" | "etf" | "pre_ipo" | "commodity" | "treasury" | null;
+                                                /** @description Issuer of the tokenized asset, or null when unknown. */
+                                                issuer?: string | null;
+                                            } | null;
                                         };
                                     };
                                     amount?: string;
@@ -7470,6 +7530,16 @@ export interface paths {
                                                     logoURI?: string;
                                                     verified?: boolean;
                                                     isNative?: boolean;
+                                                    /** @description Present when the token is a tokenized real-world asset. Omitted for other tokens and for tokens that could not be classified. */
+                                                    rwa?: {
+                                                        /**
+                                                         * @description Kind of asset the token represents, or null when unknown.
+                                                         * @enum {string|null}
+                                                         */
+                                                        assetType?: "stock" | "etf" | "pre_ipo" | "commodity" | "treasury" | null;
+                                                        /** @description Issuer of the tokenized asset, or null when unknown. */
+                                                        issuer?: string | null;
+                                                    } | null;
                                                 };
                                             };
                                             amount?: string;
@@ -7489,6 +7559,16 @@ export interface paths {
                                                     logoURI?: string;
                                                     verified?: boolean;
                                                     isNative?: boolean;
+                                                    /** @description Present when the token is a tokenized real-world asset. Omitted for other tokens and for tokens that could not be classified. */
+                                                    rwa?: {
+                                                        /**
+                                                         * @description Kind of asset the token represents, or null when unknown.
+                                                         * @enum {string|null}
+                                                         */
+                                                        assetType?: "stock" | "etf" | "pre_ipo" | "commodity" | "treasury" | null;
+                                                        /** @description Issuer of the tokenized asset, or null when unknown. */
+                                                        issuer?: string | null;
+                                                    } | null;
                                                 };
                                             };
                                             amount?: string;
@@ -7513,6 +7593,16 @@ export interface paths {
                                                     logoURI?: string;
                                                     verified?: boolean;
                                                     isNative?: boolean;
+                                                    /** @description Present when the token is a tokenized real-world asset. Omitted for other tokens and for tokens that could not be classified. */
+                                                    rwa?: {
+                                                        /**
+                                                         * @description Kind of asset the token represents, or null when unknown.
+                                                         * @enum {string|null}
+                                                         */
+                                                        assetType?: "stock" | "etf" | "pre_ipo" | "commodity" | "treasury" | null;
+                                                        /** @description Issuer of the tokenized asset, or null when unknown. */
+                                                        issuer?: string | null;
+                                                    } | null;
                                                 };
                                             };
                                             amount?: string;
@@ -7532,6 +7622,16 @@ export interface paths {
                                                     logoURI?: string;
                                                     verified?: boolean;
                                                     isNative?: boolean;
+                                                    /** @description Present when the token is a tokenized real-world asset. Omitted for other tokens and for tokens that could not be classified. */
+                                                    rwa?: {
+                                                        /**
+                                                         * @description Kind of asset the token represents, or null when unknown.
+                                                         * @enum {string|null}
+                                                         */
+                                                        assetType?: "stock" | "etf" | "pre_ipo" | "commodity" | "treasury" | null;
+                                                        /** @description Issuer of the tokenized asset, or null when unknown. */
+                                                        issuer?: string | null;
+                                                    } | null;
                                                 };
                                             };
                                             amount?: string;
