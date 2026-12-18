@@ -13,10 +13,14 @@ import {
   TransactionReceiptNotFoundError,
   WaitForTransactionReceiptTimeoutError
 } from 'viem'
-import { getTransactionCount, waitForTransactionReceipt } from 'viem/actions'
+import { waitForTransactionReceipt } from 'viem/actions'
 
 const WALLET_RPC_UNAVAILABLE =
   /rate.?limit|Non-200 status code: '(403|429)'|HTTP client error|\bUnauthorized\b|usage limit|too many errors|upstream unavailable/i
+// Lookups a wallet makes before it signs, named by MetaMask in errors such as
+// "RPC 0x89 Custom eth_gasPrice: Unauthorized."
+const WALLET_PRE_SIGN_LOOKUP =
+  /\b(eth_gasPrice|eth_estimateGas|eth_feeHistory|eth_maxPriorityFeePerGas|eth_getBlockByNumber|eth_getTransactionCount|eth_chainId)\b/
 const WALLET_RPC_RETRY_DELAY_MS = 2000
 
 /**
@@ -188,41 +192,20 @@ export const adaptViemWallet = (
         }
       }
 
-      // The pending nonce from Relay's RPC, read before sending, tells whether a
-      // failed send still reached the chain
-      const relayChain = client.chains.find((chain) => chain.id === chainId)
-      const address =
-        typeof params.account === 'string'
-          ? params.account
-          : params.account?.address
-      const getPendingNonce = () =>
-        getTransactionCount(
-          createPublicClient({
-            chain,
-            transport: http(relayChain?.httpRpcUrl)
-          }),
-          { address: address as Address, blockTag: 'pending' }
-        ).catch(() => undefined)
-      const nonceBeforeSend = getPendingNonce()
-
       try {
         return await unlockAndRetry(send)
       } catch (e) {
-        // A wallet RPC that refused the request may only be briefly rate
-        // limited. Send once more, unless the nonce shows a transaction landed.
-        if (!isWalletRpcUnavailableError(e)) {
+        // A wallet RPC that refused a lookup the wallet makes before signing may
+        // only be briefly rate limited, and nothing was sent, so send once more
+        if (
+          !isWalletRpcUnavailableError(e) ||
+          !WALLET_PRE_SIGN_LOOKUP.test(`${(e as any)?.message ?? e}`)
+        ) {
           throw e
         }
         await new Promise((resolve) =>
           setTimeout(resolve, WALLET_RPC_RETRY_DELAY_MS)
         )
-        const [before, after] = await Promise.all([
-          nonceBeforeSend,
-          getPendingNonce()
-        ])
-        if (before === undefined || after === undefined || after !== before) {
-          throw e
-        }
         client.log(
           ['Execute Steps: Wallet RPC unavailable, sending again', e],
           LogLevel.Verbose

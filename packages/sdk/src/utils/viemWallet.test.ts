@@ -11,12 +11,10 @@ import { adaptViemWallet } from './viemWallet'
 const INK_CHAIN_ID = 57073
 
 let waitForReceiptOverride: ((...args: any[]) => Promise<any>) | undefined
-const pendingNonce = vi.fn(async (): Promise<number> => 7)
 vi.mock('viem/actions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('viem/actions')>()
   return {
     ...actual,
-    getTransactionCount: () => pendingNonce(),
     waitForTransactionReceipt: (...args: any[]) =>
       (waitForReceiptOverride ?? (actual.waitForTransactionReceipt as any))(
         ...args
@@ -230,14 +228,13 @@ describe('adaptViemWallet handleSendTransactionStep', () => {
   })
 
   describe('when the wallet RPC refuses the request', () => {
-    const rateLimited = {
+    const gasPriceRateLimited = {
       code: -32005,
-      message: 'Request is being rate limited.'
+      message: 'RPC 0xdef1 Custom eth_gasPrice: Request is being rate limited.'
     }
 
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ['setTimeout'] })
-      pendingNonce.mockReset()
     })
     afterEach(() => {
       vi.useRealTimers()
@@ -254,17 +251,27 @@ describe('adaptViemWallet handleSendTransactionStep', () => {
       return result
     }
 
-    it('sends once more when the pending nonce has not moved', async () => {
-      pendingNonce.mockResolvedValue(7)
-      const { adapted, sent } = send(rateLimited)
+    it('sends once more when a lookup before signing was refused', async () => {
+      const { adapted, sent } = send(gasPriceRateLimited)
 
       expect(await handle(adapted)).toEqual({ hash: '0xabc' })
       expect(sent()).toHaveLength(2)
       expect(sent()[1].maxFeePerGas).toBe(stepItem.data.maxFeePerGas)
     })
 
-    it('does not send again when the pending nonce moved', async () => {
-      pendingNonce.mockResolvedValueOnce(7).mockResolvedValueOnce(8)
+    it('does not send again when the broadcast was refused', async () => {
+      const { adapted, sent } = send({
+        code: -32005,
+        message:
+          'RPC 0xdef1 Custom eth_sendRawTransaction: Request is being rate limited.'
+      })
+
+      const result = await handle(adapted)
+      expect((result as any).error?.message).toContain('rate limited')
+      expect(sent()).toHaveLength(1)
+    })
+
+    it('does not send again when the error does not name the lookup', async () => {
       const { adapted, sent } = send({
         code: -32603,
         message: "Non-200 status code: '403'"
@@ -275,18 +282,8 @@ describe('adaptViemWallet handleSendTransactionStep', () => {
       expect(sent()).toHaveLength(1)
     })
 
-    it('does not send again when the nonce cannot be read', async () => {
-      pendingNonce.mockRejectedValue(new Error('RPC down'))
-      const { adapted, sent } = send(rateLimited)
-
-      const result = await handle(adapted)
-      expect((result as any).error?.message).toContain('rate limited')
-      expect(sent()).toHaveLength(1)
-    })
-
     it('sends only once more when the retry also fails', async () => {
-      pendingNonce.mockResolvedValue(7)
-      const { adapted, sent } = send(rateLimited, rateLimited)
+      const { adapted, sent } = send(gasPriceRateLimited, gasPriceRateLimited)
 
       const result = await handle(adapted)
       expect((result as any).error?.message).toContain('rate limited')
