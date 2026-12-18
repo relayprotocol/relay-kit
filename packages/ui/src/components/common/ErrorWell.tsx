@@ -1,7 +1,10 @@
 import * as React from 'react'
 import { Text } from '../primitives/index.js'
 import type { AxiosError } from 'axios'
-import type { RelayChain } from '@relayprotocol/relay-sdk'
+import {
+  isWalletRpcUnavailableError,
+  type RelayChain
+} from '@relayprotocol/relay-sdk'
 import { cn } from '../../utils/cn.js'
 
 interface Props {
@@ -14,6 +17,10 @@ const ErrorWell: React.FC<Props> = ({ error, hasTxHashes, fromChain }) => {
   const renderedErrorMessage = React.useMemo((): React.ReactNode => {
     if (error && ((error as AxiosError).response?.data as any)?.message) {
       return (error as any).response?.data?.message
+    }
+    if (!hasTxHashes && error && isWalletRpcUnavailableError(error)) {
+      const chainName = fromChain?.displayName ?? 'this chain'
+      return `Your wallet's network connection for ${chainName} is failing. Wait a minute and try again, or change the RPC for ${chainName} in your wallet's network settings.`
     }
     if (
       error?.message?.includes('An internal error was received.') ||
