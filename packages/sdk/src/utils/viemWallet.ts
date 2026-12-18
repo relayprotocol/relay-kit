@@ -13,7 +13,23 @@ import {
   TransactionReceiptNotFoundError,
   WaitForTransactionReceiptTimeoutError
 } from 'viem'
-import { waitForTransactionReceipt } from 'viem/actions'
+import { getTransactionCount, waitForTransactionReceipt } from 'viem/actions'
+
+const WALLET_RPC_UNAVAILABLE =
+  /rate.?limit|Non-200 status code: '(403|429)'|HTTP client error|\bUnauthorized\b|usage limit|too many errors|upstream unavailable/i
+const WALLET_RPC_RETRY_DELAY_MS = 2000
+
+/**
+ * True when the wallet's own RPC for the chain refused the request, for example
+ * because it is rate limited or its key is no longer authorized.
+ */
+export const isWalletRpcUnavailableError = (error: any) =>
+  WALLET_RPC_UNAVAILABLE.test(
+    `${error?.message ?? error} ${error?.cause?.message ?? ''}`
+  )
+
+const isWalletLockedError = (error: any) =>
+  /controller is locked/i.test(`${error?.message ?? error}`)
 
 // Cache for expensive RPC calls (code, balance, tx count)
 interface EOACacheEntry {
@@ -53,6 +69,21 @@ export const adaptViemWallet = (
   options: AdaptViemWalletOptions = {}
 ): AdaptedWallet => {
   const { disableCapabilitiesCheck } = options
+
+  // MetaMask refuses some requests while locked instead of asking to unlock,
+  // so ask for the accounts, which opens the unlock prompt, then send again
+  const unlockAndRetry = async <T>(send: () => Promise<T>) => {
+    try {
+      return await send()
+    } catch (e) {
+      if (!isWalletLockedError(e)) {
+        throw e
+      }
+      await wallet.request({ method: 'eth_requestAccounts' })
+      return send()
+    }
+  }
+
   return {
     vmType: 'evm',
     getChainId: async () => {
@@ -132,27 +163,71 @@ export const adaptViemWallet = (
           })
       }
 
+      const send = async () => {
+        try {
+          return await viemClient.sendTransaction({
+            ...params,
+            ...(stepData.maxFeePerGas &&
+              client.useGasFeeEstimations && {
+                maxFeePerGas: hexToBigInt(stepData.maxFeePerGas as any)
+              }),
+            ...(stepData.maxPriorityFeePerGas &&
+              client.useGasFeeEstimations && {
+                maxPriorityFeePerGas: hexToBigInt(
+                  stepData.maxPriorityFeePerGas as any
+                )
+              })
+          })
+        } catch (e: any) {
+          // Some wallets reject EIP-1559 fee fields on chains they treat as legacy,
+          // retry once and let the wallet estimate the fees
+          if (!e?.message?.includes('does not support EIP-1559')) {
+            throw e
+          }
+          return await viemClient.sendTransaction(params)
+        }
+      }
+
+      // The pending nonce from Relay's RPC, read before sending, tells whether a
+      // failed send still reached the chain
+      const relayChain = client.chains.find((chain) => chain.id === chainId)
+      const address =
+        typeof params.account === 'string'
+          ? params.account
+          : params.account?.address
+      const getPendingNonce = () =>
+        getTransactionCount(
+          createPublicClient({
+            chain,
+            transport: http(relayChain?.httpRpcUrl)
+          }),
+          { address: address as Address, blockTag: 'pending' }
+        ).catch(() => undefined)
+      const nonceBeforeSend = getPendingNonce()
+
       try {
-        return await viemClient.sendTransaction({
-          ...params,
-          ...(stepData.maxFeePerGas &&
-            client.useGasFeeEstimations && {
-              maxFeePerGas: hexToBigInt(stepData.maxFeePerGas as any)
-            }),
-          ...(stepData.maxPriorityFeePerGas &&
-            client.useGasFeeEstimations && {
-              maxPriorityFeePerGas: hexToBigInt(
-                stepData.maxPriorityFeePerGas as any
-              )
-            })
-        })
-      } catch (e: any) {
-        // Some wallets reject EIP-1559 fee fields on chains they treat as legacy,
-        // retry once and let the wallet estimate the fees
-        if (!e?.message?.includes('does not support EIP-1559')) {
+        return await unlockAndRetry(send)
+      } catch (e) {
+        // A wallet RPC that refused the request may only be briefly rate
+        // limited. Send once more, unless the nonce shows a transaction landed.
+        if (!isWalletRpcUnavailableError(e)) {
           throw e
         }
-        return await viemClient.sendTransaction(params)
+        await new Promise((resolve) =>
+          setTimeout(resolve, WALLET_RPC_RETRY_DELAY_MS)
+        )
+        const [before, after] = await Promise.all([
+          nonceBeforeSend,
+          getPendingNonce()
+        ])
+        if (before === undefined || after === undefined || after !== before) {
+          throw e
+        }
+        client.log(
+          ['Execute Steps: Wallet RPC unavailable, sending again', e],
+          LogLevel.Verbose
+        )
+        return await send()
       }
     },
     handleConfirmTransactionStep: async (
@@ -317,11 +392,13 @@ export const adaptViemWallet = (
         throw 'Chain not found when sending transaction'
       }
 
-      const { id } = await wallet.sendCalls({
-        chain,
-        account: wallet.account as Account,
-        calls
-      })
+      const { id } = await unlockAndRetry(() =>
+        wallet.sendCalls({
+          chain,
+          account: wallet.account as Account,
+          calls
+        })
+      )
 
       return id
     },

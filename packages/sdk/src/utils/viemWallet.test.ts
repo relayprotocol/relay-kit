@@ -11,10 +11,12 @@ import { adaptViemWallet } from './viemWallet'
 const INK_CHAIN_ID = 57073
 
 let waitForReceiptOverride: ((...args: any[]) => Promise<any>) | undefined
+const pendingNonce = vi.fn(async (): Promise<number> => 7)
 vi.mock('viem/actions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('viem/actions')>()
   return {
     ...actual,
+    getTransactionCount: () => pendingNonce(),
     waitForTransactionReceipt: (...args: any[]) =>
       (waitForReceiptOverride ?? (actual.waitForTransactionReceipt as any))(
         ...args
@@ -225,6 +227,146 @@ describe('adaptViemWallet handleSendTransactionStep', () => {
       adapted.handleSendTransactionStep(INK_CHAIN_ID, stepItem)
     ).rejects.toThrow('User rejected')
     expect(sent()).toHaveLength(1)
+  })
+
+  describe('when the wallet RPC refuses the request', () => {
+    const rateLimited = {
+      code: -32005,
+      message: 'Request is being rate limited.'
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout'] })
+      pendingNonce.mockReset()
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    const handle = async (adapted: ReturnType<typeof send>['adapted']) => {
+      const result = adapted
+        .handleSendTransactionStep(INK_CHAIN_ID, stepItem)
+        .then(
+          (hash) => ({ hash }),
+          (error) => ({ error })
+        )
+      await vi.advanceTimersByTimeAsync(2000)
+      return result
+    }
+
+    it('sends once more when the pending nonce has not moved', async () => {
+      pendingNonce.mockResolvedValue(7)
+      const { adapted, sent } = send(rateLimited)
+
+      expect(await handle(adapted)).toEqual({ hash: '0xabc' })
+      expect(sent()).toHaveLength(2)
+      expect(sent()[1].maxFeePerGas).toBe(stepItem.data.maxFeePerGas)
+    })
+
+    it('does not send again when the pending nonce moved', async () => {
+      pendingNonce.mockResolvedValueOnce(7).mockResolvedValueOnce(8)
+      const { adapted, sent } = send({
+        code: -32603,
+        message: "Non-200 status code: '403'"
+      })
+
+      const result = await handle(adapted)
+      expect((result as any).error?.message).toContain('403')
+      expect(sent()).toHaveLength(1)
+    })
+
+    it('does not send again when the nonce cannot be read', async () => {
+      pendingNonce.mockRejectedValue(new Error('RPC down'))
+      const { adapted, sent } = send(rateLimited)
+
+      const result = await handle(adapted)
+      expect((result as any).error?.message).toContain('rate limited')
+      expect(sent()).toHaveLength(1)
+    })
+
+    it('sends only once more when the retry also fails', async () => {
+      pendingNonce.mockResolvedValue(7)
+      const { adapted, sent } = send(rateLimited, rateLimited)
+
+      const result = await handle(adapted)
+      expect((result as any).error?.message).toContain('rate limited')
+      expect(sent()).toHaveLength(2)
+    })
+  })
+})
+
+describe('adaptViemWallet when MetaMask is locked', () => {
+  const locked = Object.assign(
+    new Error(
+      'KeyringController - The operation cannot be completed while the controller is locked.'
+    ),
+    { code: -32603 }
+  )
+
+  it('asks to unlock and sends again', async () => {
+    let isLocked = true
+    const request = vi.fn(async ({ method }: { method: string }) => {
+      if (method === 'eth_chainId') return numberToHex(INK_CHAIN_ID)
+      if (method === 'eth_requestAccounts') {
+        isLocked = false
+        return ['0x0000000000000000000000000000000000000001']
+      }
+      if (method === 'eth_sendTransaction') {
+        if (isLocked) throw locked
+        return '0xabc'
+      }
+    })
+    const adapted = adaptViemWallet(
+      createWalletClient({ transport: custom({ request }, { retryCount: 0 }) })
+    )
+
+    await expect(
+      adapted.handleSendTransactionStep(INK_CHAIN_ID, {
+        data: {
+          from: '0x0000000000000000000000000000000000000001',
+          to: '0x0000000000000000000000000000000000000002',
+          data: '0x',
+          value: '0x0'
+        }
+      } as any)
+    ).resolves.toBe('0xabc')
+    const methods = request.mock.calls.map(([{ method }]) => method)
+    expect(methods.filter((m) => m === 'eth_sendTransaction')).toHaveLength(2)
+    expect(methods).toContain('eth_requestAccounts')
+  })
+
+  it('asks to unlock before sending a batch again', async () => {
+    const request = vi.fn(async () => [])
+    const sendCalls = vi
+      .fn()
+      .mockRejectedValueOnce(locked)
+      .mockResolvedValue({ id: 'batch-1' })
+    const adapted = adaptViemWallet(buildWallet({ request, sendCalls }))
+
+    await expect(
+      adapted.handleBatchTransactionStep!(INK_CHAIN_ID, [
+        { data: { to: '0x02', data: '0x', value: '0x0' } } as any
+      ])
+    ).resolves.toBe('batch-1')
+    expect(request).toHaveBeenCalledWith({ method: 'eth_requestAccounts' })
+    expect(sendCalls).toHaveBeenCalledTimes(2)
+  })
+
+  it('surfaces a declined unlock without sending again', async () => {
+    const request = vi.fn(async () => {
+      throw Object.assign(new Error('User rejected the request.'), {
+        code: 4001
+      })
+    })
+    const sendCalls = vi.fn().mockRejectedValue(locked)
+    const adapted = adaptViemWallet(buildWallet({ request, sendCalls }))
+
+    await expect(
+      adapted.handleBatchTransactionStep!(INK_CHAIN_ID, [
+        { data: { to: '0x02', data: '0x', value: '0x0' } } as any
+      ])
+    ).rejects.toThrow('User rejected')
+    expect(sendCalls).toHaveBeenCalledTimes(1)
   })
 })
 

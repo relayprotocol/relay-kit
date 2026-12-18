@@ -9,6 +9,7 @@ export { default as prepareCallTransaction } from './prepareCallTransaction.js'
 export {
   adaptViemWallet,
   isViemWalletClient,
+  isWalletRpcUnavailableError,
   type AdaptViemWalletOptions
 } from './viemWallet.js'
 export { convertViemChainToRelayChain, type RelayAPIChain } from './chain.js'
