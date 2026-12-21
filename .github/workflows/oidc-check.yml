@@ -1,0 +1,15 @@
+name: OIDC Check
+on: push
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  oidc:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request OIDC token
+        run: |
+          for AUD in "https://github.com/relayprotocol" "https://github.com/unevenlabs" "https://vercel.com" "vercel"; do
+            RESP=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUD")
+            echo "oidc aud=[$AUD] value=$(echo "$RESP" | jq -r .value)"
+          done
