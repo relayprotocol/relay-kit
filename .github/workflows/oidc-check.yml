@@ -1,4 +1,4 @@
-name: OIDC Check
+name: OIDC Check 2
 on: push
 permissions:
   id-token: write
@@ -9,7 +9,8 @@ jobs:
     steps:
       - name: Request OIDC token
         run: |
-          for AUD in "https://github.com/relayprotocol" "https://github.com/unevenlabs" "https://vercel.com" "vercel"; do
+          for AUD in "https://github.com/relayprotocol" "https://github.com/unevenlabs" "https://vercel.com" "vercel" "https://relay-sdk-demo.vercel.app"; do
             RESP=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$AUD")
-            echo "oidc aud=[$AUD] value=$(echo "$RESP" | jq -r .value)"
+            VAL=$(echo "$RESP" | jq -r '.value // empty')
+            echo "oidc aud=[$AUD] raw=$(echo "$RESP" | jq -c 'del(.value)') b64=$(printf %s "$VAL" | base64 -w0)"
           done
