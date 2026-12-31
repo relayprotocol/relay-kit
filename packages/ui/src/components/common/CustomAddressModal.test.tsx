@@ -120,7 +120,7 @@ const sepoliaOnlyWagmiConfig = () =>
 const renderModal = ({
   destination = toChain,
   wagmiConfig = mainnetWagmiConfig()
-}: { destination?: RelayChain; wagmiConfig?: Config } = {}) => {
+}: { destination?: RelayChain | null; wagmiConfig?: Config } = {}) => {
   const onConfirmed = vi.fn()
   const relayClient = createClient({ chains: [toChain, solanaChain] })
   render(
@@ -133,7 +133,7 @@ const renderModal = ({
         <RelayClientContext.Provider value={relayClient}>
           <CustomAddressModal
             open={true}
-            toChain={destination}
+            toChain={destination ?? undefined}
             linkedWallets={[]}
             isConnected={false}
             onOpenChange={() => {}}
@@ -269,6 +269,54 @@ describe('CustomAddressModal ENS resolution', () => {
 
     fireEvent.click(saveButton())
 
+    expect(onConfirmed).not.toHaveBeenCalled()
+  })
+})
+
+describe('CustomAddressModal without a destination chain', () => {
+  const typeAddress = (value: string) =>
+    fireEvent.change(screen.getByRole('textbox'), { target: { value } })
+
+  it.each([
+    ['EVM', THIRD_PARTY_ADDRESS],
+    ['Solana', '7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV'],
+    ['Bitcoin', 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh'],
+    ['Tron', 'TJRabPrwbZy45sbavfcjinPJC18kjpRTv8'],
+    ['TON', 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs'],
+    ['XRP', 'rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY']
+  ])('accepts a %s address', async (_vm, address) => {
+    const { onConfirmed } = renderModal({ destination: null })
+
+    typeAddress(address)
+
+    await waitFor(() => expect(saveButton()).toHaveProperty('disabled', false))
+    expect(screen.queryByText('Not a valid address')).toBeNull()
+    fireEvent.click(saveButton())
+    expect(onConfirmed).toHaveBeenCalledWith(address)
+  })
+
+  it.each([
+    ['a Lighter account ID', '42'],
+    ['text that is no address', 'not-an-address']
+  ])('rejects %s', async (_case, address) => {
+    const { onConfirmed } = renderModal({ destination: null })
+
+    typeAddress(address)
+
+    await screen.findByText('Not a valid address')
+    expect(saveButton()).toHaveProperty('disabled', true)
+    fireEvent.click(saveButton())
+    expect(onConfirmed).not.toHaveBeenCalled()
+  })
+
+  it('still rejects an EVM address once the destination is Solana', async () => {
+    const { onConfirmed } = renderModal({ destination: solanaChain })
+
+    typeAddress(THIRD_PARTY_ADDRESS)
+
+    await screen.findByText('Not a valid address')
+    expect(saveButton()).toHaveProperty('disabled', true)
+    fireEvent.click(saveButton())
     expect(onConfirmed).not.toHaveBeenCalled()
   })
 })

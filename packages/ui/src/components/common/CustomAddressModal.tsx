@@ -20,7 +20,11 @@ import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons/faTrian
 import { faClipboard } from '@fortawesome/free-solid-svg-icons/faClipboard'
 import { faCircleXmark } from '@fortawesome/free-solid-svg-icons/faCircleXmark'
 import { AnchorButton } from '../primitives/Anchor.js'
-import type { AdaptedWallet, RelayChain } from '@relayprotocol/relay-sdk'
+import type {
+  AdaptedWallet,
+  ChainVM,
+  RelayChain
+} from '@relayprotocol/relay-sdk'
 import type { LinkedWallet } from '../../types/index.js'
 import { truncateAddress } from '../../utils/truncate.js'
 import { addressesEqual, isValidAddress } from '../../utils/address.js'
@@ -34,6 +38,16 @@ import {
   getCustomAddresses
 } from '../../utils/localStorage.js'
 import { isLighterAddress } from '../../utils/lighter.js'
+
+// Lighter account IDs are excluded: they only mean something on a known Lighter chain
+const destinationVmTypes: ChainVM[] = [
+  'evm',
+  'svm',
+  'bvm',
+  'tvm',
+  'tonvm',
+  'xrpvm'
+]
 
 type Props = {
   open: boolean
@@ -74,6 +88,19 @@ export const CustomAddressModal: FC<Props> = ({
   const providerOptionsContext = useContext(ProviderOptionsContext)
   const connectorKeyOverrides = providerOptionsContext.vmConnectorKeyOverrides
 
+  // Until a destination token sets the chain, accept an address any destination
+  // VM can receive; the swap checks it against the chain once one is picked
+  const isValidRecipient = (value?: string, connector?: string) =>
+    toChain
+      ? isValidAddress(
+          toChain.vmType,
+          value,
+          toChain.id,
+          connector,
+          connectorKeyOverrides
+        )
+      : destinationVmTypes.some((vmType) => isValidAddress(vmType, value))
+
   // Lighter: allow resolving EVM address to Lighter account ID (and vice versa)
   const isLighterChain = toChain?.vmType === 'lvm'
   const isEvmInput = isAddress(input)
@@ -100,13 +127,7 @@ export const CustomAddressModal: FC<Props> = ({
   const availableWallets = useMemo(
     () =>
       linkedWallets.filter((wallet) =>
-        isValidAddress(
-          toChain?.vmType,
-          wallet.address,
-          toChain?.id,
-          wallet.connector,
-          connectorKeyOverrides
-        )
+        isValidRecipient(wallet.address, wallet.connector)
       ),
     [toChain, linkedWallets]
   )
@@ -114,9 +135,7 @@ export const CustomAddressModal: FC<Props> = ({
   const filteredRecentCustomAddresses = useMemo(
     () =>
       recentCustomAddresses.filter(
-        (address) =>
-          isValidAddress(toChain?.vmType, address, toChain?.id) &&
-          !isDeadAddress(address)
+        (address) => isValidRecipient(address) && !isDeadAddress(address)
       ),
     [recentCustomAddresses, toChain]
   )
@@ -143,7 +162,7 @@ export const CustomAddressModal: FC<Props> = ({
       setAddress('')
       setInput('')
     } else {
-      if (isValidAddress(toChain?.vmType, toAddress ?? '', toChain?.id)) {
+      if (isValidRecipient(toAddress ?? '')) {
         setAddress(toAddress ? toAddress : '')
         setInput(toAddress ? toAddress : '')
       }
@@ -161,7 +180,7 @@ export const CustomAddressModal: FC<Props> = ({
   const resolvedENSAddress =
     ensAddress &&
     !isDeadAddress(ensAddress.toLowerCase()) &&
-    isValidAddress(toChain?.vmType, ensAddress, toChain?.id)
+    isValidRecipient(ensAddress)
       ? ensAddress
       : undefined
 
@@ -208,10 +227,7 @@ export const CustomAddressModal: FC<Props> = ({
   useEffect(() => {
     if (isLighterChain && isEvmInput) {
       setAddress(resolvedLighterIndex ?? '')
-    } else if (
-      isValidAddress(toChain?.vmType, input, toChain?.id) &&
-      !isDeadAddress(input)
-    ) {
+    } else if (isValidRecipient(input) && !isDeadAddress(input)) {
       setAddress(input)
     } else if (resolvedENSAddress) {
       setAddress(resolvedENSAddress)
@@ -495,18 +511,10 @@ export const CustomAddressModal: FC<Props> = ({
         </Flex>
         <Button
           cta={true}
-          disabled={
-            isLoading ||
-            isBlockedAddress ||
-            !isValidAddress(toChain?.vmType, address, toChain?.id)
-          }
+          disabled={isLoading || isBlockedAddress || !isValidRecipient(address)}
           className="relay:justify-center"
           onClick={() => {
-            if (
-              !isLoading &&
-              !isBlockedAddress &&
-              isValidAddress(toChain?.vmType, address, toChain?.id)
-            ) {
+            if (!isLoading && !isBlockedAddress && isValidRecipient(address)) {
               // Save the address to custom addresses if it's not a connected wallet address
               const isConnectedWallet = availableWallets.some(
                 (wallet) => wallet.address === address

@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor
+} from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { WagmiProvider, createConfig, http } from 'wagmi'
 import { base, mainnet } from 'viem/chains'
@@ -215,6 +221,59 @@ describe('SwapWidget recipient', () => {
     rerender(widget(BASE_ETH))
 
     await waitFor(() => expect(quotedRecipients.at(-1)).toBe(NEW_WALLET))
+  })
+
+  it('takes a Solana address before a destination token is chosen and uses it only for a Solana destination', async () => {
+    const quotedRecipients: string[] = []
+    const onAnalyticEvent = (eventName: string, data?: any) => {
+      if (eventName === EventNames.QUOTE_REQUESTED) {
+        quotedRecipients.push(data.parameters.recipient)
+      }
+    }
+    const widget = (toToken?: Token) => (
+      <WagmiProvider config={wagmiConfig}>
+        <QueryClientProvider
+          client={
+            new QueryClient({ defaultOptions: { queries: { retry: false } } })
+          }
+        >
+          <RelayClientContext.Provider value={relayClient}>
+            <SwapWidget
+              fromToken={ETH}
+              setFromToken={() => {}}
+              toToken={toToken}
+              setToToken={() => {}}
+              defaultAmount="0.1"
+              wallet={wallet}
+              onConnectWallet={() => {}}
+              supportedWalletVMs={['evm', 'svm']}
+              onAnalyticEvent={onAnalyticEvent}
+            />
+          </RelayClientContext.Provider>
+        </QueryClientProvider>
+      </WagmiProvider>
+    )
+
+    const { rerender } = render(widget())
+    fireEvent.click(await screen.findByRole('button', { name: '0x44…4444' }))
+    fireEvent.change(screen.getByPlaceholderText('Enter address'), {
+      target: { value: SOLANA_WALLET }
+    })
+    await waitFor(() =>
+      expect(screen.getByTestId('save-button')).toHaveProperty(
+        'disabled',
+        false
+      )
+    )
+    fireEvent.click(screen.getByTestId('save-button'))
+
+    rerender(widget(BASE_ETH))
+    await waitFor(() => expect(quotedRecipients.length).toBeGreaterThan(0))
+    await screen.findByText('Enter Address')
+    expect(quotedRecipients).not.toContain(SOLANA_WALLET)
+
+    rerender(widget(SOL))
+    await waitFor(() => expect(quotedRecipients.at(-1)).toBe(SOLANA_WALLET))
   })
 })
 
